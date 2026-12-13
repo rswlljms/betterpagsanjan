@@ -140,17 +140,12 @@ export default function HomePage() {
               <WeatherCard />
             </div>
             <div className="lg:col-span-3">
-              <CivicMapLoader locations={homeLocations} showFilters={false} />
-              <p className="mt-3 text-xs leading-relaxed text-muted">
-                Municipal Hall pin is approximate — confirm on site.{" "}
-                <Link
-                  href="/map"
-                  className="font-medium text-link hover:underline"
-                >
-                  Open the full civic map
-                  <span aria-hidden> →</span>
-                </Link>
-              </p>
+              <CivicMapLoader
+                locations={homeLocations}
+                showFilters={false}
+                fullMapHref="/map"
+                pinNote="Municipal Hall pin is approximate — confirm on site."
+              />
             </div>
           </div>
         </Container>

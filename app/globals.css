@@ -304,13 +304,57 @@ html {
 }
 
 /*
- * Civic map (Leaflet + OpenStreetMap).
- * Pins are CSS divIcons so no marker image assets are needed.
- * The stacking context keeps Leaflet panes below sticky site chrome.
+ * Civic vector map (Pagsanjan-only SVG silhouette from vendored OSM boundaries).
+ * Default barangays render in BP ink (#101010) with crisp white dividing lines;
+ * hover/focus raises the active barangay in BP action blue (#0099ff) with an
+ * ink border so boundaries never clip against neighboring polygons.
+ */
+.bp-map-canvas {
+  isolation: isolate;
+}
+
+.bp-vector-map-shape {
+  filter: drop-shadow(0 8px 18px rgba(16, 16, 16, 0.09));
+}
+
+.bp-brgy-path {
+  fill: var(--bp-color-ink);
+  stroke: var(--bp-color-white);
+  stroke-width: 1.35;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  transition:
+    fill 150ms ease,
+    stroke 150ms ease;
+}
+
+.bp-brgy-link:hover .bp-brgy-path,
+.bp-brgy-link:focus-visible .bp-brgy-path,
+.bp-brgy-link[data-active="true"] .bp-brgy-path {
+  fill: var(--bp-color-action-blue);
+}
+
+.bp-brgy-link:focus-visible .bp-brgy-path {
+  stroke: var(--bp-color-ink);
+  stroke-width: 2.5;
+}
+
+.bp-brgy-highlight {
+  fill: var(--bp-color-action-blue);
+  stroke: var(--bp-color-ink);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+/*
+ * Full civic map (/map — styled Leaflet + OpenStreetMap).
+ * Subtle desaturation keeps real roads and neighboring towns legible while
+ * letting BetterPagsanjan's ink boundaries, action-blue hover, and markers pop.
  */
 .civic-map {
   isolation: isolate;
-  background-color: #e5e7eb;
+  background-color: var(--bp-color-paper);
 }
 
 .civic-map.leaflet-container {
@@ -318,66 +362,128 @@ html {
   font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 }
 
-.bp-pin-wrap {
+.civic-map .leaflet-tile-pane {
+  filter: saturate(0.78) contrast(1.03);
+}
+
+.civic-map .leaflet-control-attribution {
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--bp-color-slate);
+  font-size: 11px;
+  padding: 2px 8px;
+  border-top-left-radius: 8px;
+}
+
+.civic-map .leaflet-control-attribution a {
+  color: var(--color-link);
+}
+
+.bp-leaflet-marker-wrap {
   background: none;
   border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
-.bp-pin {
-  position: relative;
-  display: block;
-  width: 22px;
-  height: 22px;
-  border-radius: 50% 50% 50% 0;
-  transform: rotate(-45deg);
-  border: 2px solid;
-}
-
-.bp-pin--verified {
-  background-color: #4285f4;
-  border-color: #174ea6;
-}
-
-.bp-pin--pending {
-  background-color: #fbbc04;
-  border-color: #92400e;
-}
-
-.bp-pin::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  margin: auto;
-  width: 8px;
-  height: 8px;
-  border-radius: 9999px;
-  background-color: #ffffff;
-}
-
-.bp-pin--pending::after {
-  background-color: #101010;
-}
-
-.bp-pin-wrap:focus-visible {
-  outline: 2px solid #101010;
+.bp-leaflet-marker-wrap:focus-visible {
+  outline: 2px solid var(--bp-color-ink);
   outline-offset: 2px;
+  border-radius: 8px;
 }
 
-/* Barangay hover labels: white pill, civic type. */
+.bp-leaflet-logo-pin {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 2px;
+  border-radius: 8px;
+  background-color: #ffffff;
+  box-shadow:
+    0 0 0 2px var(--color-link),
+    0 4px 10px rgba(16, 16, 16, 0.22);
+  transition:
+    transform 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.bp-leaflet-logo-pin img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 5px;
+  object-fit: contain;
+}
+
+.bp-leaflet-logo-pin.is-selected {
+  transform: scale(1.1);
+  box-shadow:
+    0 0 0 2.5px var(--bp-color-action-blue),
+    0 6px 14px rgba(16, 16, 16, 0.28);
+}
+
+.bp-leaflet-amber-pin {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background-color: var(--bp-color-google-yellow);
+  border: 2px solid var(--bp-color-ink);
+  box-shadow:
+    0 0 0 2px #ffffff,
+    0 3px 8px rgba(16, 16, 16, 0.22);
+  transition:
+    transform 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.bp-leaflet-amber-pin > span {
+  display: block;
+  width: 4px;
+  height: 4px;
+  border-radius: 9999px;
+  background-color: var(--bp-color-ink);
+}
+
+.bp-leaflet-amber-pin.is-selected {
+  transform: scale(1.25);
+  box-shadow:
+    0 0 0 2.5px var(--bp-color-action-blue),
+    0 4px 10px rgba(16, 16, 16, 0.26);
+}
+
+/* Barangay & marker hover tooltips on the full civic map */
 .bp-brgy-tip.leaflet-tooltip {
   background-color: #ffffff;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--bp-color-silver);
   border-radius: 8px;
-  box-shadow: rgba(34, 42, 53, 0.12) 0 4px 8px 0;
-  color: #101010;
+  box-shadow: rgba(34, 42, 53, 0.14) 0 4px 10px 0;
+  color: var(--bp-color-ink);
   font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  font-size: 13px;
-  font-weight: 500;
-  padding: 4px 10px;
+  padding: 6px 10px;
 }
 
 .bp-brgy-tip.leaflet-tooltip::before {
   border-top-color: #ffffff;
+}
+
+.bp-tip-title {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--bp-color-ink);
+}
+
+.bp-tip-sub {
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.35;
+  color: var(--bp-color-slate);
 }
 
 /*

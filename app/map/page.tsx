@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CivicMapLoader } from "@/components/civic/civic-map-loader";
+import { FullCivicMapLoader } from "@/components/civic/full-civic-map-loader";
 import { PageHero } from "@/components/civic/page-hero";
 import { LocationCard } from "@/components/civic/location-card";
 import { SourceAttribution } from "@/components/civic/source-attribution";
@@ -34,7 +34,7 @@ export default function MapPage() {
       <PageHero
         eyebrow="Civic map"
         title="Civic map of Pagsanjan"
-        description="All 16 barangays plus verified and pending facility locations in Pagsanjan — every entry carries its source. Hover a barangay for its name, or select it to open its directory page. Blue pins are verified; amber pins are candidate leads not yet confirmed."
+        description="All 16 barangays plus verified and pending facility locations in Pagsanjan — every entry carries its source. Hover a barangay for its name, or select it to open its directory page. Verified locations carry the blue-ringed BetterPagsanjan marker; amber markers are candidate leads not yet confirmed."
       />
       <Container className="py-10 sm:py-12">
         {mappable.length > 0 ? (
@@ -43,18 +43,18 @@ export default function MapPage() {
               Showing {mappable.length} pinned{" "}
               {mappable.length === 1 ? "location" : "locations"}:{" "}
               {verifiedCount} verified · {pendingCount} pending verification.
-              Blue pins are verified; amber pins are candidate leads not yet
-              confirmed.
+              Verified locations carry the blue-ringed BetterPagsanjan marker;
+              amber markers are candidate leads not yet confirmed.
             </p>
             <div className="mt-3">
-              <CivicMapLoader locations={mappable} />
+              <FullCivicMapLoader locations={mappable} />
             </div>
             <p className="mt-3 text-xs leading-relaxed text-muted">
               Map tiles and barangay boundaries © OpenStreetMap contributors
               (boundaries under ODbL — community-mapped and approximate, not a
-              legal survey). Pins show approximate locations — amber pins are
-              unverified leads. The directory below is the text alternative for
-              screen readers and offline use.
+              legal survey). Markers show approximate locations — amber markers
+              are unverified leads. The directory below is the text alternative
+              for screen readers and offline use.
             </p>
           </>
         ) : (
