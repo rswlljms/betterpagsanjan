@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ExternalLink } from "lucide-react";
 import { Breadcrumbs } from "@/components/civic/breadcrumbs";
+import { CivicNotice } from "@/components/civic/civic-notice";
 import { SourceAttribution } from "@/components/civic/source-attribution";
 import { VerificationBadge } from "@/components/civic/verification-badge";
 import { Badge } from "@/components/ui/badge";
@@ -75,13 +76,19 @@ export default async function ConsultationPage({
           {consultation.description}
         </p>
 
-        <p className="mt-6 rounded-lg border border-line bg-surface p-4 text-sm leading-relaxed text-slate-600">
-          BetterPagsanjan provides information{" "}
-          <strong className="font-semibold text-ink">about</strong> this
-          consultation. It is not the official government consultation system —
-          follow the official document and participation steps below to take
-          part through the responsible office.
-        </p>
+        <CivicNotice
+          className="mt-6"
+          title="Independent consultation guide"
+          titleAs="h2"
+        >
+          <p>
+            BetterPagsanjan provides information{" "}
+            <strong className="font-semibold text-ink">about</strong> this
+            consultation. It is not the official government consultation system
+            — follow the official document and participation steps below to take
+            part through the responsible office.
+          </p>
+        </CivicNotice>
 
         <dl className="mt-6 divide-y divide-line rounded-lg border border-line text-sm">
           <div className="flex gap-3 px-4 py-3">

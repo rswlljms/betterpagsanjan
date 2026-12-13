@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { AnnouncementCard } from "@/components/civic/announcement-card";
 import { CivicMapLoader } from "@/components/civic/civic-map-loader";
+import { CivicNotice } from "@/components/civic/civic-notice";
 import Image from "next/image";
 import { ArrowRight, Compass, Search } from "lucide-react";
 import { AnnouncementFreshness } from "@/components/civic/announcement-freshness";
@@ -22,7 +23,7 @@ import { ServiceCard } from "@/components/civic/service-card";
 import { StatCard } from "@/components/civic/stat-card";
 import { WeatherCard } from "@/components/civic/weather-card";
 import { SectionHeading } from "@/components/ui/section-heading";
-import { Button, ButtonLink } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import {
   announcements,
@@ -337,26 +338,21 @@ export default function HomePage() {
       {/* Independent project notice — informational banner treatment */}
       <section className="py-9 sm:py-12">
         <Container>
-          <div className="rounded-xl bg-bp-info-banner-bg p-5 sm:p-8">
-            <h2 className="font-display text-lg font-semibold text-ink">
-              An independent civic project
-            </h2>
-            <p className="mt-2 max-w-[60ch] text-sm leading-relaxed text-bp-graphite">
+          <CivicNotice
+            title="An independent civic project"
+            links={[
+              { label: "About the project", href: "/about" },
+              { label: "View sources", href: "/sources" },
+            ]}
+          >
+            <p>
               BetterPagsanjan is not an official website of the Municipality of
               Pagsanjan. It is an independent project that organizes publicly
               available information, clearly labels what has and has not been
               verified, and directs official transactions to the appropriate
               government office.
             </p>
-            <div className="mt-4 flex flex-wrap gap-2">
-              <ButtonLink href="/about" variant="secondary" size="sm">
-                About the project
-              </ButtonLink>
-              <ButtonLink href="/sources" variant="secondary" size="sm">
-                View sources
-              </ButtonLink>
-            </div>
-          </div>
+          </CivicNotice>
         </Container>
       </section>
     </>

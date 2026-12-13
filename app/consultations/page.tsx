@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ExternalLink, MessagesSquare } from "lucide-react";
+import { CivicNotice } from "@/components/civic/civic-notice";
 import { PageHero } from "@/components/civic/page-hero";
 import { EmptyState } from "@/components/civic/empty-state";
 import { SourceAttribution } from "@/components/civic/source-attribution";
@@ -33,13 +34,25 @@ export default function ConsultationsPage() {
         description="Draft ordinances, public notices, and community consultations that affect Pagsanjan — with opening dates, official documents, and how to participate through official channels."
       />
       <Container className="py-10 sm:py-12">
-        <p className="mb-8 max-w-3xl rounded-lg border border-line bg-surface p-4 text-sm leading-relaxed text-slate-600">
-          BetterPagsanjan provides information{" "}
-          <strong className="font-semibold text-ink">about</strong> a
-          consultation. It is not the official government consultation system —
-          participation always happens through the official channel listed on
-          each record.
-        </p>
+        <CivicNotice
+          className="mb-8"
+          title="Independent consultation guide"
+          links={[
+            {
+              label: "Official municipal portal",
+              href: site.officialWebsite,
+              external: true,
+            },
+          ]}
+        >
+          <p>
+            BetterPagsanjan provides information{" "}
+            <strong className="font-semibold text-ink">about</strong> a
+            consultation. It is not the official government consultation system
+            — participation always happens through the official channel listed
+            on each record.
+          </p>
+        </CivicNotice>
 
         {consultations.length === 0 ? (
           <div className="max-w-2xl">

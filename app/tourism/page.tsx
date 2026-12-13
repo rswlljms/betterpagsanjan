@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ExternalLink, Info } from "lucide-react";
+import { CivicNotice } from "@/components/civic/civic-notice";
 import { PageHero } from "@/components/civic/page-hero";
 import { SourceAttribution } from "@/components/civic/source-attribution";
 import { VerificationBadge } from "@/components/civic/verification-badge";
@@ -61,23 +61,24 @@ export default function TourismPage() {
           ))}
         </ul>
 
-        <div className="mt-8 flex max-w-3xl items-start gap-2 rounded-lg border border-primary-200 bg-primary-50 p-4 text-sm leading-relaxed text-primary-900">
-          <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
+        <CivicNotice
+          className="mt-8"
+          title="Planning to visit?"
+          links={[
+            {
+              label: "Official municipal portal",
+              href: site.officialWebsite,
+              external: true,
+            },
+            { label: "Emergency contacts", href: "/emergency" },
+          ]}
+        >
           <p>
-            Planning to visit? Confirm current conditions, rates, and accredited
-            operators with official channels — start with the{" "}
-            <a
-              href={site.officialWebsite}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 font-semibold underline"
-            >
-              official municipal website
-              <ExternalLink className="size-3.5" aria-hidden />
-            </a>
-            . BetterPagsanjan does not book tours or collect payments.
+            Confirm current conditions, rates, and accredited operators with
+            official channels. BetterPagsanjan does not book tours or collect
+            payments.
           </p>
-        </div>
+        </CivicNotice>
 
         <section
           id="photo-credits"

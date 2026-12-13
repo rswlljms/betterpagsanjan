@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { Check, ExternalLink, X } from "lucide-react";
+import { Check, X } from "lucide-react";
+import { CivicNotice } from "@/components/civic/civic-notice";
 import { PageHero } from "@/components/civic/page-hero";
 import { SourceAttribution } from "@/components/civic/source-attribution";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -201,30 +202,22 @@ export default function AboutPage() {
           </div>
         </section>
 
-        <section aria-labelledby="disclaimer-heading">
-          <h2
-            id="disclaimer-heading"
-            className="text-xl font-bold tracking-tight text-ink"
-          >
-            Independent project disclaimer
-          </h2>
-          <div className="mt-4 max-w-3xl space-y-2 rounded-lg border border-primary-200 bg-primary-50 p-5 text-sm leading-relaxed text-primary-900">
-            {independence.footer.map((line) => (
-              <p key={line}>{line}</p>
-            ))}
-            <p>
-              <a
-                href={site.officialWebsite}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 font-semibold underline"
-              >
-                Municipality of Pagsanjan — official website
-                <ExternalLink className="size-3.5" aria-hidden />
-              </a>
-            </p>
-          </div>
-        </section>
+        <CivicNotice
+          title="Independent project disclaimer"
+          titleId="disclaimer-heading"
+          links={[
+            {
+              label: "Municipality of Pagsanjan — official portal",
+              href: site.officialWebsite,
+              external: true,
+            },
+            { label: "Full source registry", href: "/sources" },
+          ]}
+        >
+          {independence.footer.map((line) => (
+            <p key={line}>{line}</p>
+          ))}
+        </CivicNotice>
       </Container>
     </>
   );

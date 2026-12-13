@@ -3,6 +3,10 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { ArrowRight, BadgeCheck, Clock, ExternalLink } from "lucide-react";
 import {
+  CivicNotice,
+  type CivicNoticeLink,
+} from "@/components/civic/civic-notice";
+import {
   TransparencyFinder,
   type EnrichedTransparencyRecord,
   type TransparencyArea,
@@ -104,6 +108,28 @@ export default function TransparencyPage() {
   const projectsCount = projects.length + floodControlProjects.length;
   const legacyArchive = getSource("pagsanjan-lgu-website");
   const officialPortal = getSource("pagsanjan-legislative-portal");
+
+  const noticeLinks: CivicNoticeLink[] = [
+    ...(officialPortal?.url
+      ? [
+          {
+            label: "Official portal (pagsanjanlaguna.com)",
+            href: officialPortal.url,
+            external: true,
+          },
+        ]
+      : []),
+    ...(legacyArchive?.url
+      ? [
+          {
+            label: "Legacy .gov.ph transparency archive",
+            href: "https://pagsanjan.gov.ph/?page_id=802",
+            external: true,
+          },
+        ]
+      : []),
+    { label: "Full source registry", href: "/sources" },
+  ];
 
   const relatedSections = [
     {
@@ -356,52 +382,20 @@ export default function TransparencyPage() {
             ))}
           </ul>
 
-          <aside
-            aria-label="Independence and sources"
-            className="mt-10 rounded-xl bg-bp-info-banner-bg p-5 sm:p-6"
+          <CivicNotice
+            className="mt-10"
+            title="Independent civic index"
+            ariaLabel="Independence and sources"
+            links={noticeLinks}
           >
-            <h2 className="text-base font-semibold text-ink">
-              Independent civic index
-            </h2>
-            <p className="mt-1.5 max-w-[70ch] text-sm leading-relaxed text-graphite">
+            <p>
               BetterPagsanjan is an independent project and is not operated by
               the Municipality of Pagsanjan. Every transparency record links to
               its original official document with verification and review dates.
               Nothing in this section is created or estimated by
               BetterPagsanjan.
             </p>
-            <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm">
-              {officialPortal?.url ? (
-                <a
-                  href={officialPortal.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-link hover:underline"
-                >
-                  Official portal (pagsanjanlaguna.com)
-                  <ExternalLink className="size-4 shrink-0" aria-hidden />
-                </a>
-              ) : null}
-              {legacyArchive?.url ? (
-                <a
-                  href="https://pagsanjan.gov.ph/?page_id=802"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-link hover:underline"
-                >
-                  Legacy .gov.ph transparency archive
-                  <ExternalLink className="size-4 shrink-0" aria-hidden />
-                </a>
-              ) : null}
-              <Link
-                href="/sources"
-                className="inline-flex min-h-11 items-center gap-1 font-semibold text-link hover:underline"
-              >
-                Full source registry
-                <ArrowRight className="size-4 shrink-0" aria-hidden />
-              </Link>
-            </div>
-          </aside>
+          </CivicNotice>
         </Container>
       </section>
     </div>
