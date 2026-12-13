@@ -1,5 +1,7 @@
 "use client";
 
+import { FilterSelect } from "@/components/ui/filter-select";
+
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Search, X } from "lucide-react";
@@ -99,8 +101,7 @@ export function SearchControls({
           <span className="max-[360px]:sr-only">
             Filter<span className="sr-only"> by {param}</span>
           </span>
-          <select
-            className="min-h-11 min-w-0 rounded-lg border border-slate-500 bg-white px-2 text-base text-ink"
+          <FilterSelect
             value={filter}
             name={param}
             onChange={(event) => update(query, event.target.value)}
@@ -113,7 +114,7 @@ export function SearchControls({
                 {option.label}
               </option>
             ))}
-          </select>
+          </FilterSelect>
         </label>
       </div>
     </form>

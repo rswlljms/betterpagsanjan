@@ -1,5 +1,7 @@
 "use client";
 
+import { FilterSelect } from "@/components/ui/filter-select";
+
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
@@ -127,11 +129,11 @@ export function TransparencyFinder({
             >
               Year
             </label>
-            <select
+            <FilterSelect
+              year
               id="transparency-year"
               value={year}
               onChange={(event) => update({ year: event.target.value })}
-              className="min-h-9 rounded-lg border border-slate-300 bg-white px-2.5 text-sm text-slate-900"
             >
               <option value="">All years</option>
               {years.map((y) => (
@@ -139,7 +141,7 @@ export function TransparencyFinder({
                   {y}
                 </option>
               ))}
-            </select>
+            </FilterSelect>
           </>
         ) : null}
       </div>

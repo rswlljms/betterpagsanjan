@@ -1,5 +1,7 @@
 "use client";
 
+import { FilterSelect } from "@/components/ui/filter-select";
+
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { Search, SearchX, X } from "lucide-react";
@@ -139,11 +141,11 @@ export function LegislativeFinder({
           >
             Year
           </label>
-          <select
+          <FilterSelect
+            year
             id={`${documentType}-year`}
             value={year}
             onChange={(event) => update({ year: event.target.value })}
-            className="min-h-9 rounded-lg border border-slate-300 bg-white px-2.5 text-sm text-slate-900"
           >
             <option value="">All years</option>
             {years.map((y) => (
@@ -151,7 +153,7 @@ export function LegislativeFinder({
                 {y}
               </option>
             ))}
-          </select>
+          </FilterSelect>
           {topics.length > 0 ? (
             <>
               <span className="sr-only" id={`${documentType}-topic-label`}>

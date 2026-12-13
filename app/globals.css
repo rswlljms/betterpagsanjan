@@ -504,3 +504,62 @@ input[type="search"]::-ms-clear {
     font-size: 10pt;
   }
 }
+
+/* Keep platform pickers on touch devices. Supporting desktop browsers
+   can style the native option list without replacing its keyboard model. */
+.civic-select:open + svg {
+  transform: rotate(180deg);
+}
+
+@supports (appearance: base-select) {
+  @media (pointer: fine) {
+    .civic-select,
+    .civic-select::picker(select) {
+      appearance: base-select;
+    }
+    .civic-select {
+      align-items: center;
+    }
+    .civic-select::picker-icon {
+      display: none;
+    }
+    .civic-select::picker(select) {
+      margin-block: 6px;
+      padding: 5px;
+      border: 1px solid var(--color-line);
+      border-radius: 12px;
+      background: white;
+      box-shadow: 0 10px 28px rgb(20 39 80 / 14%);
+      min-inline-size: anchor-size(width);
+      max-height: min(26rem, 60dvh);
+      overscroll-behavior: contain;
+    }
+    .civic-select option {
+      min-height: 44px;
+      padding-inline: 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-radius: 8px;
+      font-size: 14px;
+      color: var(--color-ink);
+      cursor: pointer;
+    }
+    .civic-select option:hover {
+      background: var(--color-surface);
+    }
+    .civic-select option:checked {
+      background: var(--color-primary-50);
+      color: var(--color-link);
+      font-weight: 600;
+    }
+    .civic-select option::checkmark {
+      order: 1;
+      margin-inline-start: auto;
+    }
+    .civic-select option:focus-visible {
+      outline: 2px solid var(--color-link);
+      outline-offset: -2px;
+    }
+  }
+}
