@@ -34,9 +34,9 @@ export default function MapPage() {
       <PageHero
         eyebrow="Civic map"
         title="Civic map of Pagsanjan"
-        description="All 16 barangays plus verified and pending facility locations in Pagsanjan — every entry carries its source. Hover a barangay for its name, or select it to open its directory page. Verified locations carry the blue-ringed BetterPagsanjan marker; amber markers are candidate leads not yet confirmed."
+        description="Select a barangay to open its directory page, or browse the locations below the map. Each entry includes its source."
       />
-      <Container className="py-10 sm:py-12">
+      <Container className="py-6 sm:py-8">
         {mappable.length > 0 ? (
           <>
             <p className="max-w-2xl text-sm leading-relaxed text-muted">
@@ -49,7 +49,7 @@ export default function MapPage() {
             <div className="mt-3">
               <FullCivicMapLoader locations={mappable} />
             </div>
-            <p className="mt-3 text-xs leading-relaxed text-muted">
+            <p className="mt-3 max-w-[72ch] text-xs leading-relaxed text-muted">
               Map tiles and barangay boundaries © OpenStreetMap contributors
               (boundaries under ODbL — community-mapped and approximate, not a
               legal survey). Markers show approximate locations — amber markers
@@ -76,21 +76,16 @@ export default function MapPage() {
         {civicLocations.length > 0 ? (
           <ul className="mt-4 grid list-none gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {civicLocations.map((location) => (
-              <li key={location.id} className="h-full">
+              <li
+                key={location.id}
+                id={`location-${location.id}`}
+                tabIndex={-1}
+                className="h-full rounded-xl target:outline-2 target:outline-link"
+              >
                 <LocationCard location={location} />
               </li>
             ))}
           </ul>
-        ) : null}
-
-        {mappable.length === 0 ? (
-          <p className="mt-6 max-w-2xl rounded-lg border border-line bg-surface p-4 text-sm leading-relaxed text-slate-600">
-            No map pins yet — coordinates have not been verified for any
-            location, so no decorative map is shown. Locations above are listed
-            with their verified addresses. When coordinates are confirmed, pins
-            will appear here on an OpenStreetMap-based map, each carrying its
-            own source.
-          </p>
         ) : null}
 
         <div className="mt-8 max-w-2xl rounded-lg border border-line bg-surface p-4">

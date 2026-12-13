@@ -20,9 +20,9 @@ export default function SearchPage() {
       <PageHero
         eyebrow="Search"
         title="Search BetterPagsanjan"
-        description="One search across services, government offices, barangays, and civic information."
+        description="Find services, offices, barangays and public records."
       />
-      <Container className="py-10 sm:py-12">
+      <Container className="py-6 sm:py-8">
         <Suspense fallback={<CardGridSkeleton />}>
           <SiteSearch records={searchIndex} />
         </Suspense>

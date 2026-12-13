@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   ...canonical("/ask"),
   title: "Ask BetterPagsanjan",
   description:
-    "Chat with Ask BetterPagsanjan about permits, offices, barangays, and civic information. Retrieval-only — it never guesses requirements, fees, or policies.",
+    "Chat with Ask BetterPagsanjan about permits, offices, barangays, and civic information. See matching pages and check their sources.",
 };
 
 export default function AskPage() {
@@ -17,7 +17,7 @@ export default function AskPage() {
       <PageHero
         eyebrow="Assistant"
         title="Ask BetterPagsanjan"
-        description="Chat about permits, offices, barangays, and civic information. Replies come only from pages already published on this site."
+        description="Chat about permits, offices, barangays, and civic information. Check the linked sources before acting on an AI summary."
       />
       <Container className="py-10 sm:py-12">
         <AskAssistant />

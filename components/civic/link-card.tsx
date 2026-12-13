@@ -22,7 +22,7 @@ export function LinkCard({
   return (
     <Link
       href={href}
-      className="group flex h-full flex-col rounded-xl bg-white p-6 shadow-bp-sm-4 transition hover:shadow-bp-sm"
+      className="group flex h-full flex-col rounded-xl border border-line bg-white p-5 transition-colors hover:border-link"
     >
       <span className="flex size-10 items-center justify-center rounded-lg bg-bp-paper text-bp-graphite">
         <Icon className="size-5" aria-hidden />
@@ -34,7 +34,7 @@ export function LinkCard({
       <span className="mt-1 text-sm leading-relaxed text-bp-graphite">
         {description}
       </span>
-      <span className="mt-auto flex items-center gap-1 pt-4 text-sm font-semibold text-bp-graphite group-hover:text-bp-ink">
+      <span className="mt-auto flex items-center gap-1 pt-4 text-sm font-semibold text-link group-hover:underline">
         Open
         <ArrowRight
           className="size-4 transition-transform group-hover:translate-x-0.5"

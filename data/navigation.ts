@@ -107,12 +107,10 @@ export const emergencyNav: NavItem = {
 
 export const mobileNav: NavItem[] = [
   ...mainNav,
-  emergencyNav,
   // Announcements, Projects, Statistics, and Civic Map live inside the
   // desktop dropdowns above, so the mobile list only adds the pages that
   // have no other home in the header.
-  { title: "Search", href: "/search" },
-  { title: "Ask", href: "/ask" },
+  { title: "Ask BetterPagsanjan", href: "/ask" },
   { title: "About", href: "/about" },
   { title: "Sources", href: "/sources" },
 ];

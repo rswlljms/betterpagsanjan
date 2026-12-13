@@ -87,14 +87,14 @@ export default function TourismPage() {
             Photo Credits
           </h2>
           <p className="mt-2 text-sm text-bp-graphite">
-            Photographs of Pagsanjan landmarks appearing on the homepage hero
-            mosaic are used under Creative Commons licenses. Full attribution
-            and file provenance:
+            The homepage uses a cropped photograph from this collection. Each
+            entry links to the original image and its Creative Commons license.
           </p>
           <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {heroPhotos.map((photo) => (
               <li
                 key={photo.id}
+                id={photo.id}
                 className="rounded-lg border border-line bg-white p-3 text-xs text-bp-graphite"
               >
                 <p className="font-semibold text-ink">{photo.subject}</p>

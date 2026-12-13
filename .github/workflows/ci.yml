@@ -32,6 +32,9 @@ jobs:
       - name: Check civic data integrity
         run: npm run check:data
 
+      - name: Check discovery and emergency results
+        run: npm run check:discovery
+
       - name: Check assistant rate limiting
         run: npm run check:rate-limit
 

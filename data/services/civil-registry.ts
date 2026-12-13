@@ -14,6 +14,7 @@ export const civilRegistryServices: GovernmentService[] = [
     description:
       "A Certificate of Live Birth records a person's birth. The Local Civil Registry Office keeps birth records registered in Pagsanjan and issues a certified true copy (CTC) of the local record. Copies for nationwide use are requested separately from the Philippine Statistics Authority (PSA).",
     aliases: [
+      "sertipiko ng kapanganakan",
       "certificate of live birth",
       "certified true copy of birth certificate",
       "local civil registry birth certificate",
@@ -73,6 +74,7 @@ export const civilRegistryServices: GovernmentService[] = [
     description:
       "The Local Civil Registry Office issues a certified true copy (CTC) of a marriage certificate registered in Pagsanjan. This guide covers the local copy; PSA-issued copies, marriage registration, and a Certificate of No Marriage (CENOMAR) follow separate procedures.",
     aliases: [
+      "sertipiko ng kasal",
       "certificate of marriage",
       "psa marriage certificate",
       "marriage registration",
@@ -128,6 +130,7 @@ export const civilRegistryServices: GovernmentService[] = [
     description:
       "The Local Civil Registry Office issues a certified true copy (CTC) of a death certificate registered in Pagsanjan. This guide covers an existing local record; death registration and PSA-issued copies follow separate procedures.",
     aliases: [
+      "sertipiko ng kamatayan",
       "certificate of death",
       "psa death certificate",
       "death registration",

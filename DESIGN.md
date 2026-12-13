@@ -1,0 +1,115 @@
+---
+name: BetterPagsanjan
+description: An independent civic guide for Pagsanjan, Laguna.
+colors:
+  primary: "#0032a0"
+  primary-deep: "#002473"
+  gold: "#ffc72c"
+  selection: "#ffdf83"
+  tooltip-shadow: "rgba(34, 42, 53, 0.14)"
+  ink: "#101010"
+  graphite: "#242424"
+  muted: "#515f72"
+  paper: "#f6f8fb"
+  surface: "#ffffff"
+  border: "#dce3ec"
+  source: "#eff6fe"
+typography:
+  display:
+    fontFamily: "Poppins, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "3.5rem"
+    fontWeight: 600
+    lineHeight: 1.09
+    letterSpacing: "-0.035em"
+  display-mobile:
+    fontFamily: "Poppins, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "2.5rem"
+    fontWeight: 600
+    lineHeight: 1.09
+  display-compact:
+    fontFamily: "Poppins, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "2.125rem"
+    fontWeight: 600
+    lineHeight: 1.09
+  title-mobile:
+    fontFamily: "Poppins, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "1.65rem"
+    fontWeight: 600
+    lineHeight: 1.25
+  body:
+    fontFamily: "Inter, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "1rem"
+    fontWeight: 400
+    lineHeight: 1.625
+  supporting:
+    fontFamily: "Inter, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "14px"
+    fontWeight: 400
+    lineHeight: 1.625
+  map-label:
+    fontFamily: "Inter, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "13px"
+    fontWeight: 600
+    lineHeight: 1.3
+  caption:
+    fontFamily: "Inter, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "12px"
+    fontWeight: 400
+    lineHeight: 1.35
+rounded:
+  marker-image: "5px"
+  pill: "9999px"
+  control: "8px"
+  card: "12px"
+spacing:
+  small: "8px"
+  gutter: "16px"
+  panel: "20px"
+  section: "48px"
+components:
+  button-primary:
+    backgroundColor: "{colors.primary}"
+    textColor: "{colors.surface}"
+    rounded: "{rounded.control}"
+    padding: "12px 24px"
+---
+
+# BetterPagsanjan design system
+
+## Overview
+
+BetterPagsanjan is an independent civic guide for Pagsanjan, Laguna. Residents should be able to find a service, understand what to prepare, and reach its source on a small screen. The waterfall and sun mark, local photograph and barangay map establish the place. Search and emergency access take priority.
+
+## Colors
+
+Use the tokens in `app/globals.css`. Deep logo blue marks links and primary actions. Gold marks a small detail in the photo caption. Use ink for headings, graphite for body text and muted slate for supporting information on light surfaces. Use white panels on pale paper and a blue tint for source attribution.
+
+Reserve emergency red for urgent actions and warnings. Pair green or amber with a verification label and icon. The map also uses distinct marker shapes and a text directory. Normal text and placeholders need at least 4.5:1 contrast. Large text and control boundaries need at least 3:1.
+
+## Typography
+
+Use self-hosted Poppins for headings and Inter for reading and controls. The homepage heading scales from 34px to 56px. Interior page titles scale from about 26px to 36px. Section headings are 24–30px. Use 16px for inputs and primary prose, 14px for supporting text and at least 12px for metadata. Balance headings and aim for 65–75 characters per line of prose. Allow long addresses to wrap.
+
+## Layout
+
+The shared container is at most 1200px wide. Gutters progress from 16px to 24px and 32px. Put the homepage search before the photograph on mobile. At 768px the image sits beside the search. Keep photo attribution linked to the author, license and original file. Show desktop navigation from 1024px. Keep Search and Emergency outside the mobile menu.
+
+## Elevation & Depth
+
+Separate content with white space and thin borders. Reserve stronger shadows for menus, map controls and the open assistant. The desktop assistant launcher appears only when there is room outside the reading column. Narrow screens use the Ask page.
+
+## Shapes
+
+Use 8px corners on actions and 12px on cards and the photograph. Use compact pills for badges. Aim for 44px or larger tap targets and visible keyboard outlines. Account for the sticky header when linking to a section.
+
+## Components
+
+- **Emergency** keeps call links stationary and available in the initial HTML. Show the source and date. Only verified records get call actions. Keep conflicts and pending information visibly separate.
+- **Discovery** pairs a labeled search field with a result count and native filter. Preserve the query when clearing a restrictive filter. Offer a guided route for residents unsure of the service name.
+- **Service guides** link directly to available sections and the responsible office. Show printable checklists only for verified requirements. Retain the service name, sources, date and independent status in print.
+- **Ask** separates AI summaries from matching pages. Urgent messages display local verified contact data immediately.
+- **Announcements** share the same review date and stale-content notice across the homepage and directory.
+
+## Do's and Don'ts
+
+Write plain-language instructions and identify the office responsible for transactions. Never imply municipal ownership or acceptance of a request. Preserve visible focus, keyboard use, reduced motion and a readable emergency page without JavaScript. Use loading indicators only where content is pending. Avoid rotating links, decorative animation and full-screen loading overlays.

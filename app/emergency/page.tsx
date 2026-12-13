@@ -1,6 +1,11 @@
 import type { Metadata } from "next";
-import { Backpack, Droplets, House, TriangleAlert } from "lucide-react";
-import { PageHero } from "@/components/civic/page-hero";
+import {
+  PhoneCall,
+  Backpack,
+  Droplets,
+  House,
+  TriangleAlert,
+} from "lucide-react";
 import { SourceAttribution } from "@/components/civic/source-attribution";
 import { VerificationBadge } from "@/components/civic/verification-badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -52,24 +57,45 @@ const kitItems = [
 export default function EmergencyPage() {
   return (
     <>
-      <PageHero
-        eyebrow="Emergency"
-        title="Emergency & disaster information"
-        description="Verified hotlines and practical preparedness guidance for Pagsanjan residents. Local numbers are shown with their sources — anything unverified is clearly labeled."
-      />
-
-      <Container className="space-y-12 py-10 sm:py-12">
+      <Container className="space-y-8 py-6 sm:py-10">
+        <section aria-labelledby="hotline-911">
+          <h1 className="text-2xl font-semibold tracking-tight sm:text-4xl">
+            Emergency &amp; disaster information
+          </h1>
+          <div className="mt-5 flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-6">
+            <a
+              className="inline-flex min-h-16 shrink-0 items-center gap-3 rounded-lg bg-red-700 px-6 text-3xl font-bold text-white hover:bg-red-800"
+              href={`tel:${nationalHotline.number}`}
+            >
+              <PhoneCall aria-hidden className="size-6" /> Call{" "}
+              {nationalHotline.number}
+            </a>
+            <div>
+              <h2 id="hotline-911" className="font-semibold">
+                National emergency hotline
+              </h2>
+              <p className="mt-1 max-w-[64ch] text-sm leading-relaxed">
+                {nationalHotline.description}
+              </p>
+            </div>
+          </div>
+          <SourceAttribution
+            className="mt-4 max-w-3xl"
+            sourceId={nationalHotline.sourceId}
+            sourceUrl={nationalHotline.sourceUrl}
+            lastChecked={nationalHotline.lastChecked}
+          />
+        </section>
         {/* Cached-copy notice: emergency numbers change — cached pages go stale. */}
         <div
           role="note"
-          className="max-w-3xl rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm leading-relaxed text-amber-900"
+          className="max-w-[60ch] rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm leading-relaxed text-amber-900"
         >
           <p>
             <strong>Check the date before you rely on these numbers.</strong>{" "}
-            Local hotlines can change. This page was last checked in{" "}
-            {nationalHotline.lastChecked}. If you saved or printed it earlier,
-            confirm time-sensitive numbers once you are back online — and in a
-            life-threatening emergency, call{" "}
+            Local hotlines can change. If you saved or printed this page, check
+            each source and date when you’re back online. For life-threatening
+            emergencies, call{" "}
             <a
               href="tel:911"
               className="font-bold underline underline-offset-2"
@@ -80,34 +106,12 @@ export default function EmergencyPage() {
           </p>
         </div>
 
-        {/* National hotline */}
-        <section aria-labelledby="hotline-911">
-          <h2 id="hotline-911" className="sr-only">
-            National emergency hotline
-          </h2>
-          <div className="rounded-lg border-2 border-red-700 bg-red-50 p-6 sm:p-8">
-            <p className="text-xs font-semibold uppercase tracking-wider text-red-800">
-              National emergency hotline
-            </p>
-            <p className="mt-2 text-5xl font-bold tracking-tight text-red-800 sm:text-6xl">
-              {nationalHotline.number}
-            </p>
-            <p className="mt-3 max-w-2xl text-sm leading-relaxed text-red-900">
-              {nationalHotline.description}
-            </p>
-          </div>
-          <SourceAttribution
-            className="mt-3 max-w-3xl"
-            sourceId={nationalHotline.sourceId}
-            sourceUrl={nationalHotline.sourceUrl}
-            lastChecked={nationalHotline.lastChecked}
-            note="Verified from the DILG announcement of the nationwide Unified 911 launch."
-          />
-        </section>
-
         {/* Local contacts */}
         <section aria-labelledby="local-contacts">
-          <h2 className="text-xl font-bold tracking-tight text-ink">
+          <h2
+            id="local-contacts"
+            className="text-xl font-bold tracking-tight text-ink"
+          >
             Local contacts
           </h2>
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
@@ -120,21 +124,28 @@ export default function EmergencyPage() {
                   <p className="text-sm leading-relaxed text-muted">
                     {contact.description}
                   </p>
-                  <ul className="mt-3 list-none space-y-1.5">
+                  <div className="mt-3">
+                    <VerificationBadge verification={contact.verification} />
+                  </div>
+                  <ul className="mt-2 list-none space-y-1.5">
                     {contact.numbers.map((number) => (
                       <li
                         key={number.value}
-                        className="flex items-center justify-between gap-4 text-sm"
+                        className="flex flex-wrap items-center justify-between gap-x-4 text-sm tabular-nums"
                       >
                         <span className="text-muted">
                           {number.label ?? "Phone"}
                         </span>
-                        <a
-                          href={`tel:${number.value.replace(/[^0-9+]/g, "")}`}
-                          className="font-semibold text-primary-800 hover:underline"
-                        >
-                          {number.value}
-                        </a>
+                        {contact.verification.status === "verified" ? (
+                          <a
+                            href={`tel:${number.value.replace(/[^0-9+]/g, "")}`}
+                            className="inline-flex min-h-11 items-center font-semibold text-link underline"
+                          >
+                            {number.value}
+                          </a>
+                        ) : (
+                          <span>{number.value}</span>
+                        )}
                       </li>
                     ))}
                   </ul>
@@ -150,7 +161,7 @@ export default function EmergencyPage() {
                   {contact.previouslyPosted &&
                   contact.previouslyPosted.length > 0 ? (
                     <details className="mt-3 text-xs">
-                      <summary className="cursor-pointer font-medium text-muted hover:text-ink">
+                      <summary className="min-h-11 cursor-pointer font-medium text-muted hover:text-ink">
                         Previously posted numbers (do not use — kept for
                         transparency)
                       </summary>
@@ -163,19 +174,17 @@ export default function EmergencyPage() {
                       </p>
                     </details>
                   ) : null}
-                  <div className="mt-3 flex flex-wrap items-center gap-2">
-                    <VerificationBadge verification={contact.verification} />
-                    {contact.lastChecked ? (
-                      <span className="text-xs text-muted">
-                        Last checked: {contact.lastChecked}
-                      </span>
-                    ) : null}
-                  </div>
+                  <SourceAttribution
+                    className="mt-3 bg-transparent p-0"
+                    sourceId={contact.verification.sourceId}
+                    sourceUrl={contact.verification.sourceUrl}
+                    lastChecked={contact.lastChecked}
+                  />
                 </CardContent>
               </Card>
             ))}
           </div>
-          <p className="mt-4 max-w-3xl text-sm leading-relaxed text-muted">
+          <p className="mt-4 max-w-[60ch] text-sm leading-relaxed text-muted">
             Local numbers can change. BetterPagsanjan reproduces them exactly as
             posted by the cited source, with a caution when the transcription
             still needs confirmation. For life-threatening emergencies, always
@@ -184,11 +193,14 @@ export default function EmergencyPage() {
         </section>
 
         {/* Preparedness */}
-        <section aria-labelledby="preparedness">
-          <h2 className="text-xl font-bold tracking-tight text-ink">
+        <section aria-labelledby="preparedness" className="[&_li]:text-pretty">
+          <h2
+            id="preparedness"
+            className="text-xl font-bold tracking-tight text-ink"
+          >
             Disaster preparedness
           </h2>
-          <p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted">
+          <p className="mt-2 max-w-[60ch] text-sm leading-relaxed text-muted">
             General guidance prepared by BetterPagsanjan for Philippine
             disasters. Always follow official advisories from the MDRRMO,
             PAGASA, and the NDRRMC.
@@ -253,14 +265,14 @@ export default function EmergencyPage() {
             </Card>
           </div>
 
-          <Card className="mt-4">
+          <Card lang="fil" className="mt-4">
             <CardHeader>
               <CardTitle className="text-base">
                 Sa panahon ng kalamidad
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="max-w-3xl text-sm leading-relaxed text-slate-700">
+              <p className="max-w-[60ch] text-sm leading-relaxed text-slate-700">
                 Kapag may bagyo, baha, o lindol: tumawag sa 911 kapag may
                 emergency. Maghanda ng tubig, pagkain, gamot, flashlight, at
                 mahahalagang dokumento sa waterproof na supot. Manatiling

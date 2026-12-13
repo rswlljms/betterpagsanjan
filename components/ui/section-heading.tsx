@@ -24,7 +24,7 @@ export function SectionHeading({
   return (
     <div
       className={cn(
-        "flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between",
+        "flex flex-wrap items-center justify-between gap-x-3 gap-y-1",
         className,
       )}
       {...props}
@@ -39,13 +39,15 @@ export function SectionHeading({
           {title}
         </Tag>
         {description ? (
-          <p className="mt-2 text-sm text-bp-graphite sm:text-base">{description}</p>
+          <p className="mt-2 max-w-[70ch] text-sm text-bp-graphite sm:text-base">
+            {description}
+          </p>
         ) : null}
       </div>
       {action ? (
         <Link
           href={action.href}
-          className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-bp-graphite hover:text-bp-ink"
+          className="inline-flex min-h-11 shrink-0 items-center gap-1 text-sm font-semibold text-link hover:underline"
         >
           {action.label}
           <ArrowRight className="size-4" aria-hidden />

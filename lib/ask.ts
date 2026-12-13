@@ -20,8 +20,21 @@ export const emergencyKeywords = [
   "disaster",
   "rescue",
   "ambulance",
+  "ambulansya",
+  "sunog",
+  "pulis",
+  "bumbero",
+  "emerhensiya",
   "flood",
   "baha",
+  "binaha",
+  "pagbaha",
+  "bumabaha",
+  "nasusunog",
+  "flooded",
+  "flooding",
+  "emergencyhotline",
+  "emergency911",
   "typhoon",
   "bagyo",
   "earthquake",
@@ -31,6 +44,7 @@ export const emergencyKeywords = [
 ];
 
 export function isEmergencyQuery(query: string): boolean {
-  const lowered = query.toLowerCase();
-  return emergencyKeywords.some((keyword) => lowered.includes(keyword));
+  // Match whole words so "bahay" (house) doesn't trigger "baha" (flood).
+  const words = query.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
+  return words.some((word) => emergencyKeywords.includes(word));
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { ArrowLeft, ArrowRight, RotateCcw } from "lucide-react";
 import { ServiceCard } from "@/components/civic/service-card";
 import { getServiceBySlug } from "@/data/services";
@@ -67,7 +67,7 @@ const needs: GuideNeed[] = [
       {
         id: "civil-birth",
         label: "Birth certificate",
-        hint: "For a newborn or a certified copy",
+        hint: "Certified copy of a local birth record",
         services: ["birth-certificate"],
       },
       {
@@ -100,8 +100,8 @@ const needs: GuideNeed[] = [
   },
   {
     id: "senior",
-    label: "Senior citizen ID or assistance",
-    hint: "Benefits for residents aged 60 and above",
+    label: "Apply for a first senior citizen ID",
+    hint: "First-time applicants aged 60 and above",
     category: "social",
     services: ["senior-citizen-id"],
   },
@@ -131,10 +131,17 @@ export function ServiceGuide() {
   const step = !need ? 1 : showResult ? 3 : 2;
   const stepLabel =
     step === 1
-      ? "Step 1 of 2 — What do you need to do?"
+      ? "What do you need to do?"
       : step === 2
-        ? "Step 2 of 2 — Tell us a little more"
+        ? "Which option fits your situation?"
         : "Your service";
+
+  const heading = useRef<HTMLHeadingElement>(null);
+  const previousStep = useRef(step);
+  useEffect(() => {
+    if (previousStep.current !== step) heading.current?.focus();
+    previousStep.current = step;
+  }, [step]);
 
   function reset() {
     setNeedId(null);
@@ -143,9 +150,13 @@ export function ServiceGuide() {
 
   return (
     <div>
-      <p className="text-xs font-semibold uppercase tracking-wider text-muted">
+      <h2
+        ref={heading}
+        tabIndex={-1}
+        className="w-fit text-xl font-semibold tracking-tight"
+      >
         {stepLabel}
-      </p>
+      </h2>
 
       {step === 1 ? (
         <ul className="mt-4 grid max-w-2xl list-none gap-3">
@@ -206,7 +217,7 @@ export function ServiceGuide() {
           <button
             type="button"
             onClick={() => setNeedId(null)}
-            className="mt-4 inline-flex min-h-9 items-center gap-1.5 text-sm font-medium text-muted hover:text-ink"
+            className="mt-4 inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-muted hover:text-ink"
           >
             <ArrowLeft className="size-4" aria-hidden />
             Back to all needs
@@ -224,9 +235,11 @@ export function ServiceGuide() {
                 ))}
               </div>
               <p className="mt-4 max-w-2xl text-sm leading-relaxed text-muted">
-                Each page explains the requirements and points you to the
-                responsible office. BetterPagsanjan never processes applications
-                or payments.
+                {results.some(
+                  (service) => service.verification.status === "pending",
+                )
+                  ? "Some details still need verification. Confirm requirements and fees with the responsible office."
+                  : "Review what to prepare, then apply or pay through the responsible office."}
               </p>
             </>
           ) : (
@@ -237,20 +250,38 @@ export function ServiceGuide() {
             </p>
           )}
           <div className="mt-4 flex flex-wrap gap-2">
-            <Link
-              href={`/services?category=${need.category}`}
-              className="inline-flex min-h-11 items-center rounded-full bg-bp-ink px-6 text-sm font-semibold text-white hover:opacity-90"
-            >
-              Open in Service Finder
-            </Link>
+            {results.length === 1 ? (
+              <Link
+                href={`/services/${results[0].slug}`}
+                className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-link px-5 py-2 text-sm font-semibold text-white hover:bg-primary-800"
+              >
+                Open service guide <ArrowRight className="size-4" aria-hidden />
+              </Link>
+            ) : (
+              <Link
+                className="inline-flex min-h-11 items-center text-link underline"
+                href={`/services?category=${need.category}`}
+              >
+                Browse this category
+              </Link>
+            )}
             <button
               type="button"
-              onClick={reset}
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-line bg-white px-6 text-sm font-semibold text-bp-graphite hover:border-bp-stone hover:text-bp-ink"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-line bg-white px-4 text-sm font-semibold text-link hover:border-link"
+              onClick={() => (refinement ? setRefinementId(null) : reset())}
             >
-              <RotateCcw className="size-4" aria-hidden />
-              Start over
+              <ArrowLeft className="size-4" aria-hidden /> Change answer
             </button>
+            {refinement && (
+              <button
+                type="button"
+                onClick={reset}
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-line bg-white px-4 text-sm font-semibold text-bp-graphite hover:border-bp-stone hover:text-bp-ink"
+              >
+                <RotateCcw className="size-4" aria-hidden />
+                Start over
+              </button>
+            )}
           </div>
         </div>
       ) : null}

@@ -2,15 +2,23 @@
 
 import { useEffect, useRef, useState } from "react";
 import { MessageCircleQuestion, X } from "lucide-react";
-import { AskAssistant } from "@/components/civic/ask-assistant";
+import dynamic from "next/dynamic";
+import { usePathname } from "next/navigation";
 
-/**
- * Site-wide floating chat widget (AGENTS.md §16). The same retrieval-only
- * Ask assistant, available from every page via a floating button that
- * expands into a chat panel. Non-modal: it never blocks page content,
- * Escape closes it, and focus returns to the toggle button.
- */
+const AskAssistant = dynamic(
+  () => import("./ask-assistant").then((module) => module.AskAssistant),
+  {
+    loading: () => <p role="status">Loading assistant…</p>,
+  },
+);
+
 export function AskWidget() {
+  const pathname = usePathname();
+  if (pathname === "/ask" || pathname === "/emergency") return null;
+  return <ChatPanel key={pathname} />;
+}
+
+function ChatPanel() {
   const [open, setOpen] = useState(false);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const wasOpen = useRef(false);
@@ -22,7 +30,7 @@ export function AskWidget() {
       (window.matchMedia("(pointer: coarse)").matches ||
         window.innerWidth < 640);
     if (!isTouch) {
-      document.getElementById("ask-widget-input")?.focus();
+      document.getElementById("ask-widget-panel")?.focus();
     }
     function onKey(event: KeyboardEvent) {
       if (event.key === "Escape") setOpen(false);
@@ -39,26 +47,27 @@ export function AskWidget() {
   }, [open]);
 
   return (
-    <>
+    <div className="hidden min-[1360px]:block print:hidden">
       {open ? (
         <section
           id="ask-widget-panel"
+          tabIndex={-1}
           role="dialog"
           aria-label="Ask BetterPagsanjan chat"
-          className="fixed inset-x-3 bottom-[calc(5rem+env(safe-area-inset-bottom,0px))] z-50 flex max-h-[70vh] flex-col overflow-hidden overscroll-contain rounded-2xl border border-line bg-surface shadow-bp-sm sm:inset-x-auto sm:bottom-24 sm:right-6 sm:w-[400px] sm:max-h-[600px]"
+          className="fixed inset-x-3 bottom-[calc(5rem+env(safe-area-inset-bottom,0px))] z-50 flex max-h-[70vh] flex-col overflow-hidden overscroll-contain rounded-2xl border border-line bg-surface shadow-bp-sm sm:inset-x-auto sm:bottom-24 sm:right-6 sm:w-[400px] sm:max-h-[min(600px,70vh)]"
         >
           <header className="flex items-center justify-between gap-3 border-b border-line bg-white px-4 py-3">
             <div>
               <p className="text-sm font-bold text-ink">Ask BetterPagsanjan</p>
               <p className="text-xs text-muted">
-                Answers from site pages — never guesses
+                Site links and optional AI summaries
               </p>
             </div>
             <button
               type="button"
               onClick={() => setOpen(false)}
               aria-label="Close chat"
-              className="flex size-9 shrink-0 items-center justify-center rounded-full text-muted hover:bg-bp-paper hover:text-ink"
+              className="flex size-11 shrink-0 items-center justify-center rounded-full text-muted hover:bg-bp-paper hover:text-ink"
             >
               <X className="size-5" aria-hidden />
             </button>
@@ -88,6 +97,6 @@ export function AskWidget() {
           <MessageCircleQuestion className="size-6" aria-hidden />
         )}
       </button>
-    </>
+    </div>
   );
 }

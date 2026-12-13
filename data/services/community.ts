@@ -12,6 +12,7 @@ export const communityServices: GovernmentService[] = [
     description:
       "Pay real property tax (amilyar) at the Municipal Treasurer's Office based on your property's assessed value. The 2026 charter lists annual payment or quarterly payments on or before March 31, June 30, September 30, and December 31. Confirm the current assessment and any applicable adjustments with the Treasurer.",
     aliases: [
+      "buwis sa lupa",
       "rpt",
       "amilyar",
       "property tax",
@@ -77,6 +78,7 @@ export const communityServices: GovernmentService[] = [
     description:
       "The Municipal Health Office provides general consultation, examination, and referrals when needed. This guide summarizes the charter's general consultation service; vaccination, maternal care, and other health programs have separate procedures. Clinic schedules have not yet been verified.",
     aliases: [
+      "pagpapatingin sa doktor",
       "rural health unit",
       "rhu",
       "medical consultation",
@@ -133,11 +135,13 @@ export const communityServices: GovernmentService[] = [
   {
     id: "senior-citizen-id",
     slug: "senior-citizen-id",
-    title: "Senior Citizen ID and Assistance",
+    title: "Senior Citizen ID (First Application)",
     category: "social",
     description:
       "Pagsanjan's Office for Senior Citizens Affairs (OSCA) issues senior citizen IDs to qualified Filipino residents aged 60 and above. The requirements below cover a first-time ID application; replacement IDs and assistance programs have separate procedures.",
     aliases: [
+      "senior citizen assistance",
+      "tulong sa nakatatanda",
       "osca",
       "senior id",
       "senior citizen discount",
@@ -192,6 +196,7 @@ export const communityServices: GovernmentService[] = [
     description:
       "A barangay clearance certifies that a person is a resident of good standing in a barangay. It is commonly required for employment, school enrollment, and business applications, and is issued by the barangay where you live. The municipal Citizen's Charter lists it as a requirement for some municipal services but does not publish barangay-level requirements or fees.",
     aliases: [
+      "sertipikasyon ng barangay",
       "barangay certificate",
       "barangay business clearance",
       "certificate of residency",

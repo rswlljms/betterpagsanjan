@@ -9,11 +9,11 @@
   --bp-color-ink: #101010;
   --bp-color-action-blue: #0099ff;
   --bp-color-white: #ffffff;
-  --bp-color-paper: #f4f4f4;
+  --bp-color-paper: #f6f8fb;
   --bp-color-graphite: #242424;
-  --bp-color-slate: #6b7280;
-  --bp-color-stone: #898989;
-  --bp-color-silver: #e5e7eb;
+  --bp-color-slate: #515f72;
+  --bp-color-stone: #5a6779;
+  --bp-color-silver: #dce3ec;
   --bp-color-info-banner-bg: #eff6fe;
   --bp-color-google-blue: #4285f4;
   --bp-color-google-yellow: #fbbc04;
@@ -108,45 +108,36 @@
   --color-bp-ink: #101010;
   --color-bp-action-blue: #0099ff;
   --color-bp-white: #ffffff;
-  --color-bp-paper: #f4f4f4;
+  --color-bp-paper: #f6f8fb;
   --color-bp-graphite: #242424;
-  --color-bp-slate: #6b7280;
-  --color-bp-stone: #898989;
-  --color-bp-silver: #e5e7eb;
+  --color-bp-slate: #515f72;
+  --color-bp-stone: #5a6779;
+  --color-bp-silver: #dce3ec;
   --color-bp-info-banner-bg: #eff6fe;
   --color-bp-google-blue: #4285f4;
   --color-bp-google-yellow: #fbbc04;
   --color-bp-google-green: #34a853;
   --color-bp-google-red: #ea4335;
 
-  /*
-   * Semantic aliases remapped onto the BP monochrome system.
-   * AGENTS.md §39 lists the civic-blue palette as a "suggested foundation",
-   * so adopting the guide's paper/ink hierarchy here is within scope.
-   * The primary-* ramp is intentionally neutralized so the ~50 existing
-   * `primary-*` usages (buttons, eyebrows, hovers) render monochrome
-   * without touching every page; blue returns only via `bp-action-blue`
-   * for tertiary/info links. Link running text keeps a darkened
-   * accessible blue (#0068b5) instead of #0099ff so WCAG 2.1 AA (§34)
-   * contrast still passes — a deliberate, documented deviation.
-   */
-  --color-surface: #f4f4f4;
+  /* Deep blue for actions, gold for decorative details. */
+  --color-gold: #ffc72c;
+  --color-surface: #f6f8fb;
   --color-ink: #101010;
   --color-graphite: #242424;
-  --color-muted: #6b7280;
-  --color-stone: #898989;
-  --color-line: #e5e7eb;
+  --color-muted: #515f72;
+  --color-stone: #5a6779;
+  --color-line: #dce3ec;
 
   --color-primary-50: #eff6fe;
-  --color-primary-100: #e5e7eb;
-  --color-primary-200: #e5e7eb;
-  --color-primary-300: #898989;
-  --color-primary-400: #6b7280;
+  --color-primary-100: #dce3ec;
+  --color-primary-200: #dce3ec;
+  --color-primary-300: #92ade0;
+  --color-primary-400: #515f72;
   --color-primary-500: #242424;
-  --color-primary-600: #242424;
-  --color-primary-700: #242424;
-  --color-primary-800: #101010;
-  --color-primary-900: #101010;
+  --color-primary-600: #0032a0;
+  --color-primary-700: #0032a0;
+  --color-primary-800: #002473;
+  --color-primary-900: #001945;
 
   /* Local identity teal kept sparingly per AGENTS.md §27 (outranks refs). */
   --color-accent-50: #ecfeff;
@@ -174,11 +165,15 @@
     rgba(0, 0, 0, 0.1) 0px 1px 3px 0px, rgba(0, 0, 0, 0.06) 0px 0px 2px 0px;
 
   /* Accessible running-text link blue (darkened action-blue for AA). */
-  --color-link: #0068b5;
+  --color-link: #0032a0;
 }
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-block-start: 5.5rem;
+  accent-color: var(--color-link);
+  caret-color: var(--color-link);
+  scrollbar-color: var(--color-muted) var(--color-surface);
 }
 
 /*
@@ -205,10 +200,36 @@ html {
     -webkit-font-smoothing: antialiased;
   }
 
+  li[id]:focus {
+    outline: 2px solid var(--color-link);
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background: #ffdf83;
+    color: var(--color-ink);
+  }
+
+  p a[href] {
+    text-decoration: underline;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  button:not(:disabled),
+  summary,
+  select {
+    cursor: pointer;
+  }
+
   /* Headings use the display face (Poppins), max 600. */
   h1,
   h2,
   h3 {
+    text-wrap: balance;
+    overflow-wrap: anywhere;
     font-family:
       var(--font-poppins),
       ui-sans-serif,
@@ -245,61 +266,6 @@ html {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
-  }
-}
-
-/*
- * Emergency ticker (EmergencyStrip): seamless horizontal loop.
- * The track holds an even number of identical copies and translates -50%,
- * so the second half slides exactly into the first half's place. Pause on
- * hover/focus keeps tap-to-call links usable while moving.
- */
-.bp-ticker-track {
-  animation: bp-ticker-scroll 32s linear infinite;
-  will-change: transform;
-}
-
-.bp-ticker:hover .bp-ticker-track,
-.bp-ticker:focus-within .bp-ticker-track,
-.bp-ticker--paused .bp-ticker-track {
-  animation-play-state: paused;
-}
-
-@keyframes bp-ticker-scroll {
-  to {
-    transform: translateX(-50%);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .bp-ticker-track {
-    animation: none;
-    flex-wrap: wrap;
-    width: 100%;
-  }
-
-  .bp-ticker-copy-hidden {
-    display: none;
-  }
-}
-
-/* Utility-bar rate rotation: one fading slot, like the reference info bar. */
-.bp-rate-fade {
-  animation: bp-rate-fade-in 0.4s ease-out;
-}
-
-@keyframes bp-rate-fade-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .bp-rate-fade {
-    animation: none;
   }
 }
 
@@ -369,13 +335,14 @@ html {
 .civic-map .leaflet-control-attribution {
   background: rgba(255, 255, 255, 0.92);
   color: var(--bp-color-slate);
-  font-size: 11px;
+  font-size: 12px;
   padding: 2px 8px;
   border-top-left-radius: 8px;
 }
 
 .civic-map .leaflet-control-attribution a {
   color: var(--color-link);
+  text-decoration: underline;
 }
 
 .bp-leaflet-marker-wrap {
@@ -480,7 +447,7 @@ html {
 }
 
 .bp-tip-sub {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 400;
   line-height: 1.35;
   color: var(--bp-color-slate);
@@ -501,51 +468,39 @@ input[type="search"]::-ms-clear {
   display: none;
 }
 
-/*
- * HeroMosaic (components/civic/hero-mosaic): seamless horizontal marquee.
- * Each row track holds 4 identical photo strips and loops by exactly one
- * strip width (-25%), so the scroll never jumps. Rows run at different
- * speeds/directions via `--bp-marquee-duration` and the reverse modifier.
- * Transform-only (compositor-friendly); the global prefers-reduced-motion
- * rule above reduces it to a static mosaic.
- */
-.bp-marquee-track {
-  animation: bp-marquee-scroll var(--bp-marquee-duration, 70s) linear infinite;
-  will-change: transform;
-}
-
-.bp-marquee-track--reverse {
-  animation-direction: reverse;
-}
-
-.bp-hero-paused .bp-marquee-track {
-  animation-play-state: paused;
-}
-
-@keyframes bp-marquee-scroll {
-  to {
-    transform: translateX(-25%);
-  }
-}
-
-/*
- * LoaderOne (components/ui/loader): three-dot bounce.
- * Pure-CSS equivalent of the Aceternity "Simple Loader" stagger — each dot
- * runs the same 1s loop with a 0.2s incremental delay set inline. The global
- * prefers-reduced-motion rule above neutralizes the motion automatically.
- */
-.bp-loader-one-dot {
-  animation: bp-loader-one-bounce 1s ease-in-out infinite;
-  will-change: transform;
-}
-
-@keyframes bp-loader-one-bounce {
-  0%,
-  100% {
-    transform: translateY(0);
+@media print {
+  body {
+    background: white;
   }
 
-  50% {
-    transform: translateY(10px);
+  body > footer,
+  .service-guide nav {
+    display: none;
+  }
+
+  .service-guide:has(#requirements) section:not(#requirements) {
+    display: none;
+  }
+
+  .service-guide #office,
+  .service-guide #requirements {
+    margin-block: 1rem;
+  }
+
+  .service-guide #office > *,
+  .service-guide li {
+    break-inside: avoid;
+  }
+
+  .service-guide #office a[href^="https"]::after {
+    content: " (" attr(href) ")";
+    font-size: 10pt;
+    overflow-wrap: anywhere;
+  }
+
+  .service-guide::after {
+    content: "BetterPagsanjan is an independent civic guide. Confirm requirements with the responsible office.";
+    display: block;
+    font-size: 10pt;
   }
 }

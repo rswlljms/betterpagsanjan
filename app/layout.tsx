@@ -3,12 +3,10 @@ import localFont from "next/font/local";
 import "./globals.css";
 import { PwaRegister } from "@/components/civic/pwa-register";
 import { AskWidget } from "@/components/civic/ask-widget";
-import { BootSplash } from "@/components/civic/boot-splash";
 import { EmergencyStrip } from "@/components/civic/emergency-strip";
 import { SiteFooter } from "@/components/civic/site-footer";
 import { SiteHeader } from "@/components/civic/site-header";
 import { SkipLink } from "@/components/civic/skip-link";
-import { UtilityBar } from "@/components/civic/utility-bar";
 import { site } from "@/data/site";
 import { faviconSet } from "@/data/sources";
 
@@ -82,11 +80,9 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={`${poppins.variable} ${inter.variable} font-ui`}>
-        <BootSplash />
         <SkipLink />
         <EmergencyStrip />
         <SiteHeader />
-        <UtilityBar />
         <main
           id="main-content"
           tabIndex={-1}

@@ -343,7 +343,7 @@ export function FullCivicMap({ locations }: FullCivicMapProps) {
   };
 
   return (
-    <div className="overflow-hidden rounded-xl border border-line bg-white shadow-bp-sm-4">
+    <div className="overflow-hidden rounded-xl border border-line bg-white">
       {categories.length > 1 ? (
         <div
           className="flex flex-wrap items-center gap-1.5 border-b border-line bg-white px-4 py-3"
@@ -355,7 +355,7 @@ export function FullCivicMap({ locations }: FullCivicMapProps) {
             aria-pressed={activeCategory === "all"}
             onClick={() => setActiveCategory("all")}
             className={cn(
-              "rounded-full border px-3 py-1.5 text-sm font-medium transition-colors",
+              "min-h-11 rounded-full border px-3 py-1.5 text-sm font-medium transition-colors",
               activeCategory === "all"
                 ? "border-ink bg-ink text-white"
                 : "border-line bg-white text-bp-graphite hover:border-bp-graphite",
@@ -373,7 +373,7 @@ export function FullCivicMap({ locations }: FullCivicMapProps) {
                 aria-pressed={active}
                 onClick={() => setActiveCategory(active ? "all" : value)}
                 className={cn(
-                  "rounded-full border px-3 py-1.5 text-sm font-medium transition-colors",
+                  "min-h-11 rounded-full border px-3 py-1.5 text-sm font-medium transition-colors",
                   active
                     ? "border-ink bg-ink text-white"
                     : "border-line bg-white text-bp-graphite hover:border-bp-graphite",
@@ -405,8 +405,8 @@ export function FullCivicMap({ locations }: FullCivicMapProps) {
               height={463}
               className="h-5 w-auto sm:h-6"
             />
-            <span className="text-[10px] font-medium tracking-tight text-muted">
-              Pagsanjan, Laguna · 16 barangays
+            <span className="text-xs font-medium tracking-tight text-muted">
+              16 barangays
             </span>
           </div>
 
@@ -420,7 +420,7 @@ export function FullCivicMap({ locations }: FullCivicMapProps) {
               type="button"
               onClick={handleZoomIn}
               aria-label="Zoom in"
-              className="flex size-8 items-center justify-center text-bp-graphite transition-colors hover:bg-bp-paper hover:text-ink"
+              className="flex size-11 items-center justify-center text-bp-graphite transition-colors hover:bg-bp-paper hover:text-ink"
             >
               <Plus className="size-4" aria-hidden />
             </button>
@@ -428,7 +428,7 @@ export function FullCivicMap({ locations }: FullCivicMapProps) {
               type="button"
               onClick={handleZoomOut}
               aria-label="Zoom out"
-              className="flex size-8 items-center justify-center border-t border-line text-bp-graphite transition-colors hover:bg-bp-paper hover:text-ink"
+              className="flex size-11 items-center justify-center border-t border-line text-bp-graphite transition-colors hover:bg-bp-paper hover:text-ink"
             >
               <Minus className="size-4" aria-hidden />
             </button>
@@ -437,14 +437,14 @@ export function FullCivicMap({ locations }: FullCivicMapProps) {
               onClick={handleResetView}
               aria-label="Fit Pagsanjan boundaries"
               title="Fit Pagsanjan boundaries"
-              className="flex size-8 items-center justify-center border-t border-line text-bp-graphite transition-colors hover:bg-bp-paper hover:text-ink"
+              className="flex size-11 items-center justify-center border-t border-line text-bp-graphite transition-colors hover:bg-bp-paper hover:text-ink"
             >
               <RotateCcw className="size-3.5" aria-hidden />
             </button>
           </div>
 
           {/* Bottom-left marker legend pill */}
-          <div className="pointer-events-none absolute bottom-3 left-3 z-[400] flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-line bg-white/95 px-2.5 py-1 text-[11px] font-medium text-bp-graphite shadow-bp-subtle-3 backdrop-blur-sm sm:left-3.5">
+          <div className="pointer-events-none absolute bottom-3 left-3 z-[400] flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-line bg-white/95 px-2.5 py-1 text-xs font-medium text-bp-graphite shadow-bp-subtle-3 backdrop-blur-sm sm:left-3.5">
             <span className="inline-flex items-center gap-1.5">
               <span className="inline-flex size-4 items-center justify-center overflow-hidden rounded bg-white p-[1px] ring-1 ring-link">
                 <Image
@@ -475,7 +475,7 @@ export function FullCivicMap({ locations }: FullCivicMapProps) {
         >
           {hoveredBarangay ? (
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-link">
+              <p className="text-xs font-semibold uppercase tracking-wider text-link">
                 Barangay preview
               </p>
               <h3 className="mt-1 text-xl font-semibold tracking-tight text-ink">
@@ -507,7 +507,7 @@ export function FullCivicMap({ locations }: FullCivicMapProps) {
               </dl>
               <Link
                 href={`/barangays/${hoveredBarangay.slug}`}
-                className="mt-4 inline-flex min-h-10 w-full items-center justify-center gap-1.5 rounded-lg bg-ink px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-bp-graphite"
+                className="mt-4 inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg bg-ink px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-bp-graphite"
               >
                 Open barangay page
                 <ArrowUpRight className="size-4" aria-hidden />
@@ -516,12 +516,12 @@ export function FullCivicMap({ locations }: FullCivicMapProps) {
           ) : selected ? (
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-muted">
+                <span className="text-xs font-semibold uppercase tracking-wider text-muted">
                   {locationCategoryLabels[selected.category]}
                 </span>
                 <span
                   className={cn(
-                    "rounded-full px-2 py-0.5 text-[11px] font-medium",
+                    "rounded-full px-2 py-0.5 text-xs font-medium",
                     selected.verification.status === "verified"
                       ? "bg-bp-info-banner-bg text-link"
                       : "bg-amber-50 text-amber-900",

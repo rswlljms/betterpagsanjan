@@ -113,3 +113,7 @@ export const emergencyContacts: EmergencyContact[] = [
     },
   },
 ];
+
+export const verifiedEmergencyContacts = emergencyContacts.filter(
+  (contact) => contact.verification.status === "verified",
+);

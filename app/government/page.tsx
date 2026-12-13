@@ -67,7 +67,7 @@ export default function GovernmentPage() {
             Municipal Hall
           </h2>
           <Card className="mt-4">
-            <CardContent className="grid gap-4 pt-5 text-sm sm:grid-cols-2 sm:pt-6">
+            <CardContent className="grid grid-cols-1 gap-4 pt-5 text-sm [overflow-wrap:anywhere] sm:grid-cols-2 sm:pt-6">
               <p className="flex items-start gap-2 text-slate-700">
                 <MapPin
                   className="mt-0.5 size-4 shrink-0 text-primary-700"
@@ -205,7 +205,12 @@ export default function GovernmentPage() {
                 </h3>
                 <ul className="mt-3 grid list-none gap-4 sm:grid-cols-2 lg:grid-cols-3">
                   {groupOffices.map((office) => (
-                    <li key={office.id} className="h-full">
+                    <li
+                      key={office.id}
+                      id={`office-${office.id}`}
+                      tabIndex={-1}
+                      className="h-full rounded-xl target:outline-2 target:outline-link"
+                    >
                       <Card className="h-full">
                         <CardContent className="flex h-full flex-col pt-5">
                           <p className="font-semibold leading-snug text-ink">

@@ -30,14 +30,11 @@ export function SourceAttribution({
   return (
     <aside
       aria-label="Source information"
-      className={cn(
-        "rounded-lg bg-bp-info-banner-bg p-4 text-sm",
-        className,
-      )}
+      className={cn("rounded-lg bg-bp-info-banner-bg p-4 text-sm", className)}
     >
-      <h2 className="text-xs font-semibold uppercase tracking-wider text-muted">
+      <p className="text-xs font-semibold uppercase tracking-wider text-muted">
         Source
-      </h2>
+      </p>
       {source ? (
         <p className="mt-1 font-medium text-bp-graphite">
           {href ? (
@@ -45,7 +42,7 @@ export function SourceAttribution({
               href={href}
               target="_blank"
               rel="noopener noreferrer"
-              className="font-medium text-link hover:underline"
+              className="font-medium text-link underline hover:decoration-2"
             >
               {source.name}
             </a>
@@ -61,7 +58,9 @@ export function SourceAttribution({
       {lastChecked ? (
         <p className="mt-1 text-muted">Last checked: {lastChecked}</p>
       ) : null}
-      {note ? <p className="mt-2 leading-relaxed text-bp-graphite">{note}</p> : null}
+      {note ? (
+        <p className="mt-2 leading-relaxed text-bp-graphite">{note}</p>
+      ) : null}
     </aside>
   );
 }

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Building2, ExternalLink, MapPin } from "lucide-react";
+import { PrintChecklist } from "@/components/civic/print-checklist";
 import { Breadcrumbs } from "@/components/civic/breadcrumbs";
 import { ServiceCard } from "@/components/civic/service-card";
 import { SourceAttribution } from "@/components/civic/source-attribution";
@@ -65,8 +66,20 @@ export default async function ServicePage({ params }: ServicePageProps) {
   );
   const isVerified = service.verification.status === "verified";
 
+  const sections = [
+    {
+      id: "requirements",
+      title: "Requirements",
+      show: isVerified && service.requirements?.length,
+    },
+    { id: "steps", title: "Steps", show: service.steps?.length },
+    { id: "fees", title: "Fees", show: service.fees?.length },
+    { id: "time", title: "Processing time", show: service.processingTime },
+    { id: "office", title: "Responsible office", show: true },
+  ].filter((section) => section.show);
+
   return (
-    <Container className="py-8 sm:py-10">
+    <Container className="service-guide py-8 sm:py-10">
       <Breadcrumbs
         items={[
           { label: "Home", href: "/" },
@@ -82,11 +95,11 @@ export default async function ServicePage({ params }: ServicePageProps) {
         </h1>
         <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted">
           <VerificationBadge verification={service.verification} />
-          {service.lastChecked ? (
+          {service.lastChecked && !service.verification.verifiedAt ? (
             <span>Last checked: {service.lastChecked}</span>
           ) : null}
         </div>
-        <p className="mt-5 text-base leading-relaxed text-slate-700">
+        <p className="mt-5 max-w-[72ch] text-base leading-relaxed text-slate-700">
           {service.description}
         </p>
       </div>
@@ -102,7 +115,21 @@ export default async function ServicePage({ params }: ServicePageProps) {
         </div>
       ) : null}
 
-      <div className="mt-10 grid gap-10 lg:grid-cols-[2fr_1fr]">
+      <nav
+        aria-label="On this page"
+        className="mt-5 flex flex-wrap gap-x-5 border-y border-line text-sm font-semibold text-link"
+      >
+        {sections.map(({ id, title }) => (
+          <a
+            key={id}
+            className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-primary-900"
+            href={`#${id}`}
+          >
+            {title}
+          </a>
+        ))}
+      </nav>
+      <div className="mt-8 grid gap-8 lg:grid-cols-[2fr_1fr] print:block">
         <div className="space-y-10">
           {hasProcedureDetails ? (
             <>
@@ -117,19 +144,34 @@ export default async function ServicePage({ params }: ServicePageProps) {
                 </section>
               ) : null}
 
-              {service.requirements ? (
-                <section>
-                  <h2 className={sectionTitleClass}>Requirements</h2>
-                  <ul className="mt-4 list-disc space-y-2 pl-5 text-sm leading-relaxed text-slate-700">
+              {isVerified && service.requirements?.length ? (
+                <section id="requirements" tabIndex={-1}>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h2 className={sectionTitleClass}>Requirements</h2>
+                    <PrintChecklist />
+                  </div>
+                  <ul className="mt-3 divide-y divide-line text-sm leading-relaxed text-slate-800">
                     {service.requirements.map((item) => (
-                      <li key={item}>{item}</li>
+                      <li key={item} className="break-inside-avoid">
+                        <label className="flex min-h-11 cursor-pointer items-start gap-3 py-3">
+                          <input
+                            type="checkbox"
+                            className="mt-0.5 size-5 shrink-0 accent-link"
+                          />
+                          {item}
+                        </label>
+                      </li>
                     ))}
                   </ul>
+                  <p className="mt-2 text-xs text-muted print:hidden">
+                    Use this checklist while you prepare. Your selections are
+                    not submitted or saved.
+                  </p>
                 </section>
               ) : null}
 
               {service.steps ? (
-                <section>
+                <section id="steps" tabIndex={-1}>
                   <h2 className={sectionTitleClass}>How to apply</h2>
                   <ol className="mt-4 space-y-4">
                     {service.steps.map((step, index) => (
@@ -150,7 +192,7 @@ export default async function ServicePage({ params }: ServicePageProps) {
               ) : null}
 
               {service.fees ? (
-                <section>
+                <section id="fees" tabIndex={-1}>
                   <h2 className={sectionTitleClass}>Fees</h2>
                   <ul className="mt-4 divide-y divide-line rounded-lg border border-line">
                     {service.fees.map((fee) => (
@@ -178,7 +220,7 @@ export default async function ServicePage({ params }: ServicePageProps) {
               ) : null}
 
               {service.processingTime ? (
-                <section>
+                <section id="time" tabIndex={-1}>
                   <h2 className={sectionTitleClass}>Processing time</h2>
                   <p className="mt-4 text-sm leading-relaxed text-slate-700">
                     {service.processingTime}
@@ -214,7 +256,7 @@ export default async function ServicePage({ params }: ServicePageProps) {
                         href={site.officialWebsite}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-primary-700 hover:underline"
+                        className="text-link underline hover:decoration-2"
                       >
                         official municipal website
                       </a>{" "}
@@ -270,7 +312,7 @@ export default async function ServicePage({ params }: ServicePageProps) {
           </section>
         </div>
 
-        <aside className="space-y-6">
+        <aside id="office" tabIndex={-1} className="space-y-6">
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-base">
@@ -296,7 +338,7 @@ export default async function ServicePage({ params }: ServicePageProps) {
                   contact details are on the{" "}
                   <Link
                     href="/government"
-                    className="text-primary-700 hover:underline"
+                    className="text-link underline hover:decoration-2"
                   >
                     Government page
                   </Link>
@@ -317,12 +359,14 @@ export default async function ServicePage({ params }: ServicePageProps) {
                 </p>
               ) : null}
               <a
-                href={site.officialWebsite}
+                href={service.officialChannel?.url ?? site.officialWebsite}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 font-medium text-primary-700 hover:underline"
+                className="inline-flex items-center gap-1.5 font-medium text-link underline hover:decoration-2"
               >
-                Municipality of Pagsanjan — official website
+                {service.officialChannel?.url
+                  ? "Open official service information"
+                  : "Municipality of Pagsanjan website"}
                 <ExternalLink className="size-3.5" aria-hidden />
               </a>
               <p className="text-xs leading-relaxed text-muted">
@@ -342,7 +386,7 @@ export default async function ServicePage({ params }: ServicePageProps) {
       </div>
 
       {related.length > 0 ? (
-        <section className="mt-14">
+        <section className="mt-14 print:hidden">
           <h2 className={sectionTitleClass}>Related services</h2>
           <ul className="mt-4 grid list-none gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {related.map((candidate) => (

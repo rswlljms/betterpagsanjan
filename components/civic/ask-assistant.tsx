@@ -12,8 +12,12 @@ import {
   TriangleAlert,
 } from "lucide-react";
 import { Badge, type BadgeVariant } from "@/components/ui/badge";
-import { emergencyContacts, nationalHotline } from "@/data/emergency/contacts";
 import {
+  verifiedEmergencyContacts,
+  nationalHotline,
+} from "@/data/emergency/contacts";
+import {
+  emergencyMatches,
   searchIndex,
   searchRecordsRanked,
   type SearchRecord,
@@ -59,7 +63,6 @@ interface ChatMessage {
   text: string;
   showEmergency: boolean;
   matches: SearchRecord[];
-  /** AI-generated reply from /api/ask; null means deterministic mode. */
   reply?: string | null;
   pending?: boolean;
 }
@@ -70,38 +73,35 @@ interface AskResponse {
   reply: string | null;
 }
 
-/**
- * Ask BetterPagsanjan — chat UI (AGENTS.md §16, §48).
- *
- * Conversational presentation: every reply renders retrieved site pages
- * plus the verified emergency panel when urgent. When /api/ask answers,
- * its grounded AI reply leads; otherwise the deterministic page matches
- * cover it — nothing is ever guessed.
- */
 export function AskAssistant({ idPrefix = "ask" }: { idPrefix?: string }) {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [draft, setDraft] = useState("");
   const nextId = useRef(1);
-  const pendingId = useRef<number | null>(null);
-  const bottomRef = useRef<HTMLDivElement>(null);
+  const pendingRequest = useRef<AbortController | null>(null);
+  useEffect(() => () => pendingRequest.current?.abort(), []);
+  function clearChat() {
+    pendingRequest.current?.abort();
+    pendingRequest.current = null;
+    setDraft("");
+    setMessages([]);
+  }
+  const latestReply = useRef<HTMLDivElement>(null);
   const awaitingReply = messages.some((message) => message.pending);
 
   useEffect(() => {
-    const prefersReducedMotion =
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    bottomRef.current?.scrollIntoView({
-      behavior: prefersReducedMotion ? "auto" : "smooth",
-      block: "end",
-    });
+    if (messages.length)
+      latestReply.current?.scrollIntoView({
+        behavior: "instant",
+        block: messages.at(-1)?.showEmergency ? "start" : "nearest",
+      });
   }, [messages]);
 
   async function send(raw: string) {
     const text = raw.trim();
-    if (text === "" || pendingId.current !== null) return;
+    const urgent = isEmergencyQuery(text);
+    if (!text || (!urgent && pendingRequest.current !== null)) return;
     const userId = nextId.current++;
     const assistantId = nextId.current++;
-    pendingId.current = assistantId;
     setMessages((prev) => [
       ...prev,
       {
@@ -115,37 +115,38 @@ export function AskAssistant({ idPrefix = "ask" }: { idPrefix?: string }) {
         id: assistantId,
         role: "assistant",
         text,
-        showEmergency: false,
-        matches: [],
+        showEmergency: urgent,
+        matches: urgent ? emergencyMatches(text) : [],
         reply: null,
-        pending: true,
+        pending: !urgent,
       },
     ]);
     setDraft("");
+    if (urgent) return;
 
     const fallback = (): ChatMessage => ({
       id: assistantId,
       role: "assistant",
       text,
-      showEmergency: isEmergencyQuery(text),
-      // Same relevance gate as /api/ask: no title-anchored page, no answer.
+      showEmergency: false,
       matches: searchRecordsRanked(searchIndex, text, 4, 30),
       reply: null,
       pending: false,
     });
 
+    const controller = new AbortController();
+    pendingRequest.current = controller;
+    const timer = setTimeout(() => controller.abort(), 35000);
     try {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 35000);
       const response = await fetch("/api/ask", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ message: text }),
         signal: controller.signal,
       });
-      clearTimeout(timer);
       if (!response.ok) throw new Error(`Ask API ${response.status}`);
       const data = (await response.json()) as AskResponse;
+      if (pendingRequest.current !== controller) return;
       setMessages((prev) =>
         prev.map((message) =>
           message.id === assistantId
@@ -160,6 +161,7 @@ export function AskAssistant({ idPrefix = "ask" }: { idPrefix?: string }) {
         ),
       );
     } catch {
+      if (pendingRequest.current !== controller) return;
       // Model unavailable, over quota, or offline — the deterministic
       // reply covers it so users never see an error.
       setMessages((prev) =>
@@ -168,12 +170,13 @@ export function AskAssistant({ idPrefix = "ask" }: { idPrefix?: string }) {
         ),
       );
     } finally {
-      pendingId.current = null;
+      clearTimeout(timer);
+      if (pendingRequest.current === controller) pendingRequest.current = null;
     }
   }
 
   return (
-    <div className="max-w-3xl">
+    <div className="max-w-3xl [overflow-wrap:anywhere]">
       <div
         role="log"
         aria-live="polite"
@@ -187,10 +190,7 @@ export function AskAssistant({ idPrefix = "ask" }: { idPrefix?: string }) {
           </span>
           <div className="min-w-0 flex-1 rounded-2xl rounded-tl-sm border border-line bg-white p-4 shadow-bp-sm-4">
             <p className="text-sm leading-relaxed text-ink">
-              Hi! Ask me about permits, offices, barangays, and civic
-              information in Pagsanjan. I answer with links to pages already
-              published on this site — I never guess requirements, fees, or
-              policies.
+              What do you need help finding?
             </p>
           </div>
         </div>
@@ -203,7 +203,11 @@ export function AskAssistant({ idPrefix = "ask" }: { idPrefix?: string }) {
               </p>
             </div>
           ) : (
-            <div key={message.id} className="flex gap-3">
+            <div
+              ref={latestReply}
+              key={message.id}
+              className="flex gap-3 scroll-mt-24"
+            >
               <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-bp-ink text-white">
                 <Bot className="size-4" aria-hidden />
               </span>
@@ -213,23 +217,15 @@ export function AskAssistant({ idPrefix = "ask" }: { idPrefix?: string }) {
                     className="flex items-center gap-1.5 text-sm text-muted"
                     aria-label="Finding pages to answer"
                   >
-                    <span className="flex gap-1" aria-hidden>
-                      <span className="size-1.5 animate-bounce rounded-full bg-bp-stone" />
-                      <span
-                        className="size-1.5 animate-bounce rounded-full bg-bp-stone"
-                        style={{ animationDelay: "150ms" }}
-                      />
-                      <span
-                        className="size-1.5 animate-bounce rounded-full bg-bp-stone"
-                        style={{ animationDelay: "300ms" }}
-                      />
-                    </span>
                     Finding pages…
                   </p>
                 ) : (
                   <>
                     {message.reply ? (
                       <p className="whitespace-pre-wrap text-sm leading-relaxed text-ink">
+                        <strong className="mb-1 block text-link">
+                          AI summary · Check against sources
+                        </strong>
                         {message.reply}
                       </p>
                     ) : null}
@@ -247,17 +243,17 @@ export function AskAssistant({ idPrefix = "ask" }: { idPrefix?: string }) {
                             National emergency hotline
                           </p>
                           <a
-                            href="tel:911"
-                            className="mt-1 inline-block text-3xl font-bold tracking-tight text-red-800 underline-offset-4 hover:underline"
+                            href={`tel:${nationalHotline.number}`}
+                            className="mt-1 inline-flex min-h-11 items-center text-3xl font-bold tracking-tight text-red-800 underline-offset-4 hover:underline"
                           >
-                            911
+                            Call {nationalHotline.number}
                           </a>
                           <p className="mx-auto mt-1 text-xs leading-relaxed text-red-900">
                             {nationalHotline.description}
                           </p>
                         </div>
                         <ul className="mt-2 list-none space-y-2">
-                          {emergencyContacts.map((contact) => (
+                          {verifiedEmergencyContacts.map((contact) => (
                             <li
                               key={contact.id}
                               className="rounded-lg border border-line p-3"
@@ -269,20 +265,33 @@ export function AskAssistant({ idPrefix = "ask" }: { idPrefix?: string }) {
                                 {contact.numbers.map((number) => (
                                   <li
                                     key={number.value}
-                                    className="flex items-center justify-between gap-3 text-sm"
+                                    className="flex flex-wrap items-center justify-between gap-x-3 text-sm"
                                   >
                                     <span className="text-muted">
                                       {number.label ?? "Phone"}
                                     </span>
                                     <a
                                       href={`tel:${number.value.replace(/[^0-9+]/g, "")}`}
-                                      className="font-semibold text-primary-800 hover:underline"
+                                      className="inline-flex min-h-11 items-center font-semibold text-link underline"
                                     >
                                       {number.value}
                                     </a>
                                   </li>
                                 ))}
                               </ul>
+                              <p className="text-xs text-muted">
+                                Verified · Last checked {contact.lastChecked}{" "}
+                                {contact.verification.sourceUrl && (
+                                  <a
+                                    href={contact.verification.sourceUrl}
+                                    className="inline-flex min-h-11 items-center text-link underline"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                  >
+                                    Source
+                                  </a>
+                                )}
+                              </p>
                             </li>
                           ))}
                         </ul>
@@ -294,14 +303,14 @@ export function AskAssistant({ idPrefix = "ask" }: { idPrefix?: string }) {
                         <p className="text-sm font-bold text-ink">
                           {message.showEmergency
                             ? "Related pages"
-                            : "Here's what I found"}
+                            : "Matching pages"}
                         </p>
                         <ul className="mt-2 list-none space-y-2">
                           {message.matches.map((record) => (
                             <li key={record.id}>
                               <Link
                                 href={record.href}
-                                className="group flex items-start gap-2.5 rounded-xl border border-line p-3 transition hover:border-bp-stone"
+                                className="group flex flex-col items-start gap-2.5 rounded-xl border border-line p-3 transition hover:border-bp-stone"
                               >
                                 <Badge
                                   variant={typeBadgeVariant[record.type]}
@@ -317,9 +326,15 @@ export function AskAssistant({ idPrefix = "ask" }: { idPrefix?: string }) {
                                       aria-hidden
                                     />
                                   </span>
-                                  <span className="mt-0.5 line-clamp-2 block text-xs leading-relaxed text-bp-graphite">
+                                  <span className="mt-0.5 line-clamp-2 text-xs leading-relaxed text-bp-graphite">
                                     {record.description}
                                   </span>
+                                  {record.verification?.status ===
+                                    "pending" && (
+                                    <span className="text-xs text-amber-900">
+                                      Verification pending
+                                    </span>
+                                  )}
                                 </span>
                               </Link>
                             </li>
@@ -333,8 +348,7 @@ export function AskAssistant({ idPrefix = "ask" }: { idPrefix?: string }) {
                             <Search className="size-3.5" aria-hidden />
                             See everything in Search
                           </Link>{" "}
-                          · Summarized from site pages — verify official details
-                          with the responsible office.
+                          · Verify official details with the responsible office.
                         </p>
                       </div>
                     ) : (
@@ -376,7 +390,6 @@ export function AskAssistant({ idPrefix = "ask" }: { idPrefix?: string }) {
             </div>
           ),
         )}
-        <div ref={bottomRef} />
       </div>
 
       {messages.length === 0 ? (
@@ -388,7 +401,7 @@ export function AskAssistant({ idPrefix = "ask" }: { idPrefix?: string }) {
                 key={question}
                 type="button"
                 onClick={() => send(question)}
-                className="rounded-full border border-line bg-white px-3 py-1.5 text-left text-sm text-bp-graphite hover:border-bp-stone hover:text-bp-ink"
+                className="min-h-11 rounded-full border border-line bg-white px-3 py-1.5 text-left text-sm text-bp-graphite hover:border-bp-stone hover:text-bp-ink"
               >
                 {question}
               </button>
@@ -399,8 +412,8 @@ export function AskAssistant({ idPrefix = "ask" }: { idPrefix?: string }) {
         <div className="mt-4 flex justify-end">
           <button
             type="button"
-            onClick={() => setMessages([])}
-            className="text-sm font-medium text-muted hover:text-ink"
+            onClick={clearChat}
+            className="min-h-11 text-sm font-medium text-muted hover:text-ink"
           >
             Clear chat
           </button>
@@ -422,13 +435,16 @@ export function AskAssistant({ idPrefix = "ask" }: { idPrefix?: string }) {
           type="text"
           value={draft}
           onChange={(event) => setDraft(event.target.value)}
-          placeholder="Ask about a permit, office, barangay…"
+          placeholder="Ask a question…"
           autoComplete="off"
-          className="min-h-11 flex-1 rounded-full border border-line bg-white px-4 text-sm text-ink placeholder:text-bp-stone"
+          maxLength={500}
+          className="min-h-11 min-w-0 flex-1 rounded-full border border-slate-500 bg-white px-4 text-base text-ink placeholder:text-bp-stone"
         />
         <button
           type="submit"
-          disabled={draft.trim() === "" || awaitingReply}
+          disabled={
+            draft.trim() === "" || (awaitingReply && !isEmergencyQuery(draft))
+          }
           aria-label="Send message"
           className="flex size-11 shrink-0 items-center justify-center rounded-full bg-bp-ink text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
         >
@@ -437,9 +453,9 @@ export function AskAssistant({ idPrefix = "ask" }: { idPrefix?: string }) {
       </form>
       <p className="mt-2 flex items-start gap-1.5 text-xs leading-relaxed text-muted">
         <TriangleAlert className="mt-0.5 size-3.5 shrink-0" aria-hidden />
-        AI answers are generated only from site pages — never guesses. If live
-        answers are unavailable you&apos;ll get matching pages instead. In a
-        life-threatening emergency, call 911 first.
+        AI summaries can contain mistakes. Check linked sources. If AI is
+        unavailable, you’ll still see matching pages. In a life-threatening
+        emergency, call 911 first.
       </p>
     </div>
   );

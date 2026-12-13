@@ -14,6 +14,7 @@ export const businessServices: GovernmentService[] = [
     description:
       "A business permit — sometimes called a mayor's permit — is required before legally operating a business in a Philippine municipality. In Pagsanjan, new permits are processed at the Municipal Treasurer's Office through the Business One-Stop Shop. The 2026 Citizen's Charter says processing takes about one hour when requirements are complete.",
     aliases: [
+      "bagong permit sa negosyo",
       "mayors permit",
       "business registration",
       "start a business",
@@ -70,6 +71,7 @@ export const businessServices: GovernmentService[] = [
     description:
       "Business permits in Pagsanjan are renewed annually. Renewals are processed at the Municipal Treasurer's Office through the Business One-Stop Shop; the 2026 Citizen's Charter says processing takes about one hour when requirements are complete.",
     aliases: [
+      "pag-renew ng permit sa negosyo",
       "renew business permit",
       "mayors permit renewal",
       "business permit renewal schedule",
@@ -122,6 +124,7 @@ export const businessServices: GovernmentService[] = [
     description:
       "Apply to Pagsanjan's Office of the Building Official (OBO) before starting work that requires a building permit. The 2026 charter distinguishes simple, complex, and highly technical applications. Ask OBO to confirm the classification and permits required for your project.",
     aliases: [
+      "permiso sa pagpapatayo",
       "construction permit",
       "building clearance",
       "renovation permit",

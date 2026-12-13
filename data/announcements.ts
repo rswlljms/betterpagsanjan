@@ -267,3 +267,9 @@ export const announcementsReviewedWithoutSummary: {
       "The post contains only a title and an image, so there are no verifiable details to summarize.",
   },
 ];
+
+export const newestReviewedAt = announcements.reduce<string | undefined>(
+  (latest, item) =>
+    !latest || item.lastChecked > latest ? item.lastChecked : latest,
+  undefined,
+);

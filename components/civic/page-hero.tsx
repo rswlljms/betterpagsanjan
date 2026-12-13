@@ -12,7 +12,6 @@ interface PageHeroProps {
 }
 
 export function PageHero({
-  eyebrow,
   title,
   description,
   children,
@@ -20,17 +19,12 @@ export function PageHero({
 }: PageHeroProps) {
   return (
     <div className={cn("border-b border-line bg-surface", className)}>
-      <Container className="py-10 sm:py-14">
-        {eyebrow ? (
-          <p className="text-xs font-semibold uppercase tracking-wider text-muted">
-            {eyebrow}
-          </p>
-        ) : null}
-        <h1 className="font-display mt-1 text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
+      <Container className="py-6 sm:py-9">
+        <h1 className="font-display text-[1.65rem] leading-tight font-semibold tracking-tight text-ink sm:text-4xl">
           {title}
         </h1>
         {description ? (
-          <p className="mt-3 max-w-3xl text-sm leading-relaxed text-bp-graphite sm:text-base">
+          <p className="mt-3 max-w-[70ch] text-sm leading-relaxed text-bp-graphite sm:text-base">
             {description}
           </p>
         ) : null}

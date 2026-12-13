@@ -12,8 +12,11 @@ import {
 } from "lucide-react";
 import { AnnouncementCard } from "@/components/civic/announcement-card";
 import { CivicMapLoader } from "@/components/civic/civic-map-loader";
-import { HeroMosaic } from "@/components/civic/hero-mosaic";
-import { HeroMotionToggle } from "@/components/civic/hero-motion-toggle";
+import Image from "next/image";
+import { ArrowRight, Compass, Search } from "lucide-react";
+import { AnnouncementFreshness } from "@/components/civic/announcement-freshness";
+import { LocalTime } from "@/components/civic/local-time";
+import { heroPhotos } from "@/data/tourism/hero-photos";
 import { LinkCard } from "@/components/civic/link-card";
 import { ServiceCard } from "@/components/civic/service-card";
 import { StatCard } from "@/components/civic/stat-card";
@@ -21,7 +24,11 @@ import { WeatherCard } from "@/components/civic/weather-card";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
-import { announcements } from "@/data/announcements";
+import {
+  announcements,
+  newestReviewedAt,
+  ANNOUNCEMENT_STALE_AFTER_DAYS,
+} from "@/data/announcements";
 import { getMappableLocations } from "@/data/locations/locations";
 import { getFeaturedServices } from "@/data/services";
 import { site } from "@/data/site";
@@ -30,12 +37,14 @@ import { canonical } from "@/lib/metadata";
 
 export const metadata: Metadata = canonical("/");
 
-const popularSearches = [
-  "Business permit",
-  "Barangay clearance",
-  "Birth certificate",
-  "Real property tax",
+const shortcuts = [
+  { label: "New business permit", slug: "business-permit" },
+  { label: "Birth certificate", slug: "birth-certificate" },
+  { label: "Barangay clearance", slug: "barangay-clearance" },
+  { label: "Property tax", slug: "real-property-tax" },
 ];
+
+const photograph = heroPhotos.find((photo) => photo.id === "pagsanjan-falls-1");
 
 export default function HomePage() {
   const featured = getFeaturedServices();
@@ -66,99 +75,129 @@ export default function HomePage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      {/* Hero — photo mosaic of Pagsanjan landmarks behind the civic card */}
-      <section className="relative overflow-hidden">
-        <HeroMosaic />
-        <Container className="relative py-10 sm:py-16">
-          <div className="rounded-xl bg-white px-6 py-12 text-center shadow-bp-sm-4 sm:px-12 sm:py-16">
-            <p className="text-xs font-semibold uppercase tracking-wider text-muted">
-              Welcome to BetterPagsanjan
-            </p>
-            <h1 className="font-display mx-auto mt-3 max-w-3xl text-4xl font-semibold tracking-tight text-ink sm:text-5xl">
-              {site.tagline}
+      <section className="border-b border-line bg-white">
+        <Container className="grid items-center gap-5 py-7 sm:gap-8 sm:py-10 md:grid-cols-[1.2fr_1fr] lg:gap-16 lg:py-12">
+          <div className="min-w-0">
+            <h1 className="text-[2.125rem] font-semibold leading-[1.09] tracking-[-0.035em] min-[380px]:text-[2.5rem] lg:text-[3.5rem]">
+              How can we help you <span className="text-link">today?</span>
             </h1>
-            <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-bp-graphite">
-              Access government services, information, and resources for the
-              people of Pagsanjan, Laguna.
+            <p className="mt-3 max-w-md text-base leading-relaxed text-muted sm:text-lg">
+              An independent guide to public services and local information in
+              Pagsanjan, Laguna.
             </p>
             <form
               action="/search"
               method="get"
               role="search"
-              className="mx-auto mt-8 flex max-w-xl flex-col gap-2 sm:flex-row"
+              className="mt-5 flex items-center rounded-xl border border-slate-500 bg-white p-1.5 focus-within:ring-2 focus-within:ring-link sm:mt-7"
             >
-              <label htmlFor="home-search" className="sr-only">
+              <label className="sr-only" htmlFor="home-search">
                 Search BetterPagsanjan
               </label>
+              <Search
+                aria-hidden
+                className="ml-2 hidden size-5 shrink-0 text-muted min-[380px]:block"
+              />
               <input
                 id="home-search"
-                name="q"
                 type="search"
                 autoComplete="off"
-                placeholder="Try “business permit” or “birth certificate”…"
-                className="min-h-12 flex-1 rounded-lg border border-line bg-white px-4 text-sm text-ink placeholder:text-bp-stone"
+                name="q"
+                placeholder="Services, offices…"
+                className="min-h-11 min-w-0 flex-1 px-2 text-base text-ink placeholder:text-muted focus-visible:outline-none sm:px-3"
               />
-              <Button type="submit" size="lg">
+              <Button type="submit" className="px-4 sm:px-6">
                 Search
               </Button>
             </form>
-            <div className="mt-5 flex flex-wrap items-center justify-center gap-2 text-sm">
-              <span className="text-muted">Popular:</span>
-              {popularSearches.map((term) => (
+            <nav
+              aria-label="Common service guides"
+              className="mt-2 grid grid-cols-[1.2fr_1fr] gap-x-2 text-sm min-[360px]:gap-x-4 sm:flex sm:flex-wrap sm:gap-x-5 md:grid lg:flex"
+            >
+              {shortcuts.map(({ label, slug }) => (
                 <Link
-                  key={term}
-                  href={`/services?q=${encodeURIComponent(term)}`}
-                  className="rounded-full border border-line bg-white px-3 py-1.5 text-bp-graphite hover:border-bp-graphite hover:text-bp-ink"
+                  key={slug}
+                  href={`/services/${slug}`}
+                  className="inline-flex min-h-11 items-center font-medium text-link underline decoration-primary-300 underline-offset-4 hover:decoration-current"
                 >
-                  {term}
+                  {label}
                 </Link>
               ))}
-            </div>
-          </div>
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 px-1 text-xs text-white">
-            <HeroMotionToggle />
+            </nav>
             <Link
-              href="/tourism#photo-credits"
-              className="inline-flex min-h-9 items-center rounded-full bg-bp-ink/85 px-3 font-medium text-white backdrop-blur-sm hover:bg-bp-ink focus-visible:outline-white"
+              href="/services/guide"
+              className="group mt-2 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-ink hover:text-link sm:text-base"
             >
-              Photo credits (CC BY)
+              <Compass aria-hidden className="size-5 text-link" /> Find the
+              service you need
+              <ArrowRight
+                aria-hidden
+                className="size-4 transition-transform group-hover:translate-x-1"
+              />
             </Link>
           </div>
+          {photograph && (
+            <figure className="relative aspect-[1.8] w-full overflow-hidden rounded-xl bg-surface md:aspect-auto md:h-full md:min-h-80">
+              <Image
+                src={photograph.src}
+                alt={photograph.subject}
+                fill
+                priority
+                sizes="(min-width: 1200px) 488px, (min-width: 768px) 42vw, 100vw"
+                className="object-cover object-[center_58%] md:object-[center_66%]"
+              />
+              <figcaption className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-2 bg-black/70 px-3 text-xs text-white sm:px-4">
+                <span className="flex items-center gap-2 font-medium">
+                  <span aria-hidden className="size-2 rounded-full bg-gold" />
+                  Pagsanjan Falls
+                </span>
+                <Link
+                  className="inline-flex min-h-11 items-center underline underline-offset-2 focus-visible:outline-white"
+                  href={`/tourism#${photograph.id}`}
+                >
+                  <span className="sr-only">Photo credits · </span>
+                  {photograph.license}
+                </Link>
+              </figcaption>
+            </figure>
+          )}
         </Container>
       </section>
 
-      {/* Today in Pagsanjan — live weather + civic map */}
-      <section className="py-16 sm:py-24">
+      {/* Popular services */}
+      <section className="py-9 sm:py-12">
         <Container>
           <SectionHeading
-            eyebrow="Today in Pagsanjan"
-            title="Weather & map of Pagsanjan"
-            description="Live conditions and barangay map — Pagsanjan, Laguna."
+            title="Popular services"
+            action={{ label: "Browse all services", href: "/services" }}
           />
-          <div className="mt-8 grid gap-3 lg:grid-cols-5">
-            <div className="lg:col-span-2">
-              <WeatherCard />
-            </div>
-            <div className="lg:col-span-3">
-              <CivicMapLoader
-                locations={homeLocations}
-                showFilters={false}
-                fullMapHref="/map"
-                pinNote="Municipal Hall pin is approximate — confirm on site."
-              />
-            </div>
-          </div>
+          <ul className="mt-5 grid list-none gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {featured.map((service) => (
+              <li key={service.id} className="h-full">
+                <ServiceCard service={service} />
+              </li>
+            ))}
+          </ul>
         </Container>
       </section>
 
-      {/* Latest announcements & updates */}
-      <section className="pb-16 sm:pb-24">
+      {/* Latest announcements */}
+      <section className="border-y border-line bg-white py-10 sm:py-14">
         <Container>
           <SectionHeading
             title="Latest announcements & updates"
-            description="Reviewed summaries of municipal news and public notices for Pagsanjan, each linked to its official source. Dates are publication dates, not event schedules."
+            description="Summaries of municipal news and notices. Dates show when each item was published."
             action={{ label: "View all updates", href: "/announcements" }}
           />
+          {newestReviewedAt && (
+            <div className="mt-5">
+              <AnnouncementFreshness
+                reviewedAt={newestReviewedAt}
+                staleAfterDays={ANNOUNCEMENT_STALE_AFTER_DAYS}
+                officialUrl={site.officialWebsite}
+              />
+            </div>
+          )}
           {announcements.length === 0 ? (
             <p className="mt-8 max-w-3xl text-sm leading-relaxed text-muted">
               No announcements yet — see the{" "}
@@ -180,7 +219,7 @@ export default function HomePage() {
               .
             </p>
           ) : (
-            <ul className="mt-8 grid list-none gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="mt-4 grid list-none gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {announcements.slice(0, 3).map((announcement) => (
                 <li key={announcement.id} className="h-full">
                   <AnnouncementCard announcement={announcement} />
@@ -191,34 +230,37 @@ export default function HomePage() {
         </Container>
       </section>
 
-      {/* Popular services */}
-      <section className="border-y border-line bg-surface py-16 sm:py-24">
+      {/* Today in Pagsanjan — live weather + civic map */}
+      <section className="py-9 sm:py-12">
         <Container>
-          <SectionHeading
-            eyebrow="Service finder"
-            title="Popular services"
-            description="Plain-language guides for the most common Pagsanjan services. Details are verified step by step — anything unverified is clearly labeled."
-            action={{ label: "Browse all services", href: "/services" }}
-          />
-          <ul className="mt-8 grid list-none gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {featured.map((service) => (
-              <li key={service.id} className="h-full">
-                <ServiceCard service={service} />
-              </li>
-            ))}
-          </ul>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <SectionHeading title="Today in Pagsanjan" />
+            <LocalTime />
+          </div>
+          <div className="mt-5 grid gap-3 lg:grid-cols-5">
+            <div className="lg:col-span-2">
+              <WeatherCard />
+            </div>
+            <div className="lg:col-span-3">
+              <CivicMapLoader
+                locations={homeLocations}
+                showFilters={false}
+                fullMapHref="/map"
+                pinNote="Municipal Hall pin is approximate — confirm on site."
+              />
+            </div>
+          </div>
         </Container>
       </section>
 
       {/* Government & transparency */}
-      <section className="py-16 sm:py-24">
+      <section className="border-t border-line bg-white py-9 sm:py-12">
         <Container>
           <SectionHeading
-            eyebrow="Government"
             title="Government & transparency"
             description="Who does what in the municipal government, and where public records live."
           />
-          <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <LinkCard
               href="/government"
               title="Government directory"
@@ -248,16 +290,15 @@ export default function HomePage() {
       </section>
 
       {/* Explore Pagsanjan */}
-      <section className="border-y border-line bg-surface py-16 sm:py-24">
+      <section className="border-y border-line bg-surface py-9 sm:py-12">
         <Container>
           <SectionHeading
-            eyebrow="Explore"
             title="Pagsanjan at a glance"
             description="Verified figures and local identity — every number carries its source and year."
           />
           {/* Row 1 fills all four columns: the two headline stats, then
               All statistics with Explore Pagsanjan lined up beside it. */}
-          <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {glanceStats.map((item) => (
               <StatCard key={item.id} item={item} />
             ))}
@@ -294,13 +335,13 @@ export default function HomePage() {
       </section>
 
       {/* Independent project notice — informational banner treatment */}
-      <section className="py-16 sm:py-24">
+      <section className="py-9 sm:py-12">
         <Container>
-          <div className="max-w-3xl rounded-xl bg-bp-info-banner-bg p-6 sm:p-8">
+          <div className="rounded-xl bg-bp-info-banner-bg p-5 sm:p-8">
             <h2 className="font-display text-lg font-semibold text-ink">
               An independent civic project
             </h2>
-            <p className="mt-2 text-sm leading-relaxed text-bp-graphite">
+            <p className="mt-2 max-w-[60ch] text-sm leading-relaxed text-bp-graphite">
               BetterPagsanjan is not an official website of the Municipality of
               Pagsanjan. It is an independent project that organizes publicly
               available information, clearly labels what has and has not been

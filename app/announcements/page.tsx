@@ -8,6 +8,7 @@ import { Container } from "@/components/ui/container";
 import {
   ANNOUNCEMENT_STALE_AFTER_DAYS,
   announcements,
+  newestReviewedAt,
 } from "@/data/announcements";
 import { site } from "@/data/site";
 import { formatMonthYear } from "@/lib/format";
@@ -21,14 +22,6 @@ export const metadata: Metadata = {
 };
 
 export default function AnnouncementsPage() {
-  const newestReviewedAt = announcements.reduce<string | undefined>(
-    (newest, announcement) =>
-      !newest || announcement.lastChecked > newest
-        ? announcement.lastChecked
-        : newest,
-    undefined,
-  );
-
   return (
     <>
       <PageHero

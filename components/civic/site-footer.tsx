@@ -13,6 +13,7 @@ import packageJson from "@/package.json";
  */
 
 const quickLinks: { title: string; href: string }[] = [
+  { title: "Ask BetterPagsanjan", href: "/ask" },
   { title: "Services", href: "/services" },
   { title: "Government", href: "/government" },
   { title: "Barangays", href: "/barangays" },
@@ -61,7 +62,7 @@ export function SiteFooter() {
                 className="h-10 w-auto"
               />
             </Link>
-            <p className="mt-4 max-w-sm text-sm leading-relaxed text-neutral-400">
+            <p className="mt-4 max-w-sm text-sm leading-relaxed text-neutral-300">
               An independent civic technology project providing transparent
               access to government services, public information, and civic data
               for the people of Pagsanjan, Laguna.
@@ -70,7 +71,7 @@ export function SiteFooter() {
 
           {/* Quick links — internal pages only, so nothing 404s */}
           <nav aria-label="Quick links">
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-neutral-400">
+            <h2 className="text-xs font-semibold uppercase tracking-wider text-neutral-300">
               Quick links
             </h2>
             <ul className="mt-4 space-y-2.5">
@@ -89,7 +90,7 @@ export function SiteFooter() {
 
           {/* Resources — verified external portals only */}
           <nav aria-label="Resources">
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-neutral-400">
+            <h2 className="text-xs font-semibold uppercase tracking-wider text-neutral-300">
               Resources
             </h2>
             <ul className="mt-4 space-y-2.5">
@@ -138,7 +139,7 @@ export function SiteFooter() {
         </div>
 
         {/* Bottom bar — independence disclaimer (AGENTS.md §54) + version */}
-        <div className="mt-10 flex flex-col gap-2 border-t border-white/10 pt-6 text-xs text-neutral-400 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-10 flex flex-col gap-2 border-t border-white/10 pt-6 text-xs text-neutral-300 sm:flex-row sm:items-center sm:justify-between">
           <div className="space-y-1">
             <p>
               © {new Date().getFullYear()} {site.name} MIT | CC BY 4.0

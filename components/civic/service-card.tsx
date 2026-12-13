@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Building2 } from "lucide-react";
+import { ArrowRight, Building2 } from "lucide-react";
 import { VerificationBadge } from "@/components/civic/verification-badge";
 import { Badge } from "@/components/ui/badge";
 import { getServiceCategory } from "@/data/services";
@@ -11,12 +11,12 @@ export function ServiceCard({ service }: { service: GovernmentService }) {
   return (
     <Link
       href={`/services/${service.slug}`}
-      className="group flex h-full flex-col rounded-xl bg-white p-6 shadow-bp-sm-4 transition hover:shadow-bp-sm"
+      className="group flex h-full flex-col rounded-xl border border-line bg-white p-5 transition-colors hover:border-link"
     >
       <div className="pb-4">
         {category ? <Badge variant="primary">{category.name}</Badge> : null}
-        <h3 className="font-display mt-3 font-semibold leading-snug tracking-[0.2px] text-ink">
-          {service.title}
+        <h3 className="font-display mt-3 flex items-center justify-between gap-2 font-semibold leading-snug tracking-tight text-link group-hover:underline">
+          {service.title} <ArrowRight aria-hidden className="size-4 shrink-0" />
         </h3>
         <p className="mt-1 line-clamp-2 text-sm leading-relaxed text-bp-graphite">
           {service.description}
@@ -25,7 +25,7 @@ export function ServiceCard({ service }: { service: GovernmentService }) {
       <div className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-line pt-3 text-xs text-muted">
         {service.office ? (
           <span className="inline-flex items-center gap-1">
-            <Building2 className="size-3.5" aria-hidden />
+            <Building2 className="size-3.5 shrink-0" aria-hidden />
             {service.office.name}
           </span>
         ) : null}

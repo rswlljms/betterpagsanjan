@@ -334,7 +334,7 @@ export function CivicMap({
   const tooltipClampedX = tooltip ? clamp(tooltip.xPct, 14, 86) : 50;
 
   return (
-    <div className="flex h-full flex-col overflow-hidden rounded-xl border border-line bg-white shadow-bp-sm-4">
+    <div className="flex h-full flex-col overflow-hidden rounded-xl border border-line bg-white">
       {showFilters && categories.length > 1 ? (
         <div
           className="flex flex-wrap items-center gap-1.5 border-b border-line bg-white px-4 py-3"
@@ -412,16 +412,16 @@ export function CivicMap({
               height={463}
               className="h-6 w-auto sm:h-7"
             />
-            <span className="text-[11px] font-medium tracking-tight text-muted">
-              Pagsanjan, Laguna · 16 barangays
+            <span className="text-xs font-medium tracking-tight text-muted">
+              16 barangays
             </span>
           </div>
 
-          {/* Open full civic map link inside the compact homepage map section */}
+          {/* Open full map link inside the compact homepage map section */}
           {!showFilters && fullMapHref ? (
             <Link
               href={fullMapHref}
-              className="absolute right-3.5 top-3.5 z-20 inline-flex items-center gap-1 rounded-full border border-line bg-white px-3 py-1.5 text-xs font-medium text-ink shadow-bp-subtle-3 transition-colors hover:border-bp-graphite hover:bg-bp-ink hover:text-white sm:right-4 sm:top-4"
+              className="absolute right-3.5 top-3.5 z-20 inline-flex min-h-11 items-center gap-1 rounded-lg border border-line bg-white px-3 py-1.5 text-xs font-medium text-ink shadow-bp-subtle-3 transition-colors hover:border-bp-graphite hover:bg-bp-ink hover:text-white sm:right-4 sm:top-4"
             >
               <span>Open full civic map</span>
               <ArrowUpRight className="size-3.5 shrink-0" aria-hidden />
@@ -440,7 +440,7 @@ export function CivicMap({
                 onClick={() => adjustZoom(ZOOM_STEP)}
                 disabled={zoom >= MAX_ZOOM}
                 aria-label="Zoom in"
-                className="flex size-8 items-center justify-center text-bp-graphite transition-colors hover:bg-bp-paper hover:text-ink disabled:cursor-not-allowed disabled:opacity-40"
+                className="flex size-11 items-center justify-center text-bp-graphite transition-colors hover:bg-bp-paper hover:text-ink disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <Plus className="size-4" aria-hidden />
               </button>
@@ -449,7 +449,7 @@ export function CivicMap({
                 onClick={() => adjustZoom(-ZOOM_STEP)}
                 disabled={zoom <= MIN_ZOOM}
                 aria-label="Zoom out"
-                className="flex size-8 items-center justify-center border-t border-line text-bp-graphite transition-colors hover:bg-bp-paper hover:text-ink disabled:cursor-not-allowed disabled:opacity-40"
+                className="flex size-11 items-center justify-center border-t border-line text-bp-graphite transition-colors hover:bg-bp-paper hover:text-ink disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <Minus className="size-4" aria-hidden />
               </button>
@@ -458,7 +458,7 @@ export function CivicMap({
                   type="button"
                   onClick={resetView}
                   aria-label="Reset map view"
-                  className="flex size-8 items-center justify-center border-t border-line text-bp-graphite transition-colors hover:bg-bp-paper hover:text-ink"
+                  className="flex size-11 items-center justify-center border-t border-line text-bp-graphite transition-colors hover:bg-bp-paper hover:text-ink"
                 >
                   <RotateCcw className="size-3.5" aria-hidden />
                 </button>
@@ -639,7 +639,7 @@ export function CivicMap({
                 <p className="truncate text-xs font-semibold leading-snug text-ink sm:text-[13px]">
                   {tooltip.title}
                 </p>
-                <p className="truncate text-[11px] leading-snug text-muted">
+                <p className="truncate text-xs leading-snug text-muted">
                   {tooltip.subtitle}
                 </p>
               </div>
@@ -647,7 +647,7 @@ export function CivicMap({
           </div>
 
           {/* Bottom-left legend & boundary credit */}
-          <div className="pointer-events-none absolute bottom-3 left-3.5 z-10 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted sm:left-4">
+          <div className="pointer-events-none absolute bottom-3 left-3.5 z-10 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted sm:left-4">
             {showFilters ? (
               <>
                 <span className="inline-flex items-center gap-1.5 font-medium text-bp-graphite">
@@ -676,7 +676,7 @@ export function CivicMap({
           </div>
 
           {/* Subtle interaction hint (bottom-right, desktop) */}
-          <p className="pointer-events-none absolute bottom-3 right-3.5 z-10 hidden text-[11px] text-muted sm:block sm:right-4">
+          <p className="pointer-events-none absolute bottom-3 right-3.5 z-10 hidden text-xs text-muted lg:block sm:right-4">
             Hover a barangay · Click to open
           </p>
         </div>
@@ -689,7 +689,7 @@ export function CivicMap({
           >
             {activeBarangay ? (
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-link">
+                <p className="text-xs font-semibold uppercase tracking-wider text-link">
                   Barangay preview
                 </p>
                 <h3 className="mt-1 text-xl font-semibold tracking-tight text-ink">
@@ -721,7 +721,7 @@ export function CivicMap({
                 </dl>
                 <Link
                   href={`/barangays/${activeBarangay.slug}`}
-                  className="mt-4 inline-flex min-h-10 w-full items-center justify-center gap-1.5 rounded-lg bg-ink px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-bp-graphite"
+                  className="mt-4 inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg bg-ink px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-bp-graphite"
                 >
                   Open barangay page
                   <ArrowUpRight className="size-4" aria-hidden />
@@ -730,12 +730,12 @@ export function CivicMap({
             ) : selectedPin ? (
               <div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-[11px] font-semibold uppercase tracking-wider text-muted">
+                  <span className="text-xs font-semibold uppercase tracking-wider text-muted">
                     {locationCategoryLabels[selectedPin.category]}
                   </span>
                   <span
                     className={cn(
-                      "rounded-full px-2 py-0.5 text-[11px] font-medium",
+                      "rounded-full px-2 py-0.5 text-xs font-medium",
                       selectedPin.verification.status === "verified"
                         ? "bg-bp-info-banner-bg text-link"
                         : "bg-amber-50 text-amber-900",

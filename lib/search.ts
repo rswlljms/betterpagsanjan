@@ -11,6 +11,10 @@ import { getServiceCategory, services } from "@/data/services";
 import { transparencyRecords } from "@/data/transparency/records";
 import { formatLongDate } from "@/lib/format";
 
+import type { Verification } from "@/types/civic";
+import { searchRecordsRanked } from "./search-match";
+export { searchRecords, searchRecordsRanked } from "./search-match";
+
 export type SearchResultType =
   | "service"
   | "office"
@@ -30,6 +34,7 @@ export interface SearchRecord {
   href: string;
   keywords: string[];
   badge?: string;
+  verification?: Pick<Verification, "status" | "verifiedAt">;
 }
 
 const pageRecords: SearchRecord[] = [
@@ -255,7 +260,7 @@ const pageRecords: SearchRecord[] = [
     title: "Ask BetterPagsanjan",
     type: "page",
     description:
-      "Ask a question in plain language and get links to the pages that answer it. Retrieval-only — it never guesses.",
+      "Ask a question in plain language and get links to the pages that answer it. AI summaries may also be available.",
     href: "/ask",
     keywords: ["ask", "assistant", "help", "question", "chat"],
   },
@@ -263,8 +268,7 @@ const pageRecords: SearchRecord[] = [
     id: "page-service-guide",
     title: "Which service do I need?",
     type: "page",
-    description:
-      "Answer two quick questions in plain language and get pointed to the right government service.",
+    description: "Choose what you need to find the right service guide.",
     href: "/services/guide",
     keywords: ["guide", "which service", "help", "start", "quiz", "assistant"],
   },
@@ -294,6 +298,10 @@ export const searchIndex: SearchRecord[] = [
         service.office?.name ?? "",
       ].filter(Boolean),
       badge: category?.name,
+      verification: {
+        status: service.verification.status,
+        verifiedAt: service.verification.verifiedAt,
+      },
     };
   }),
   ...offices.map((office): SearchRecord => ({
@@ -301,7 +309,11 @@ export const searchIndex: SearchRecord[] = [
     title: office.name,
     type: "office",
     description: office.description,
-    href: "/government",
+    href: `/government#office-${office.id}`,
+    verification: {
+      status: office.verification.status,
+      verifiedAt: office.verification.verifiedAt,
+    },
     keywords: [office.group.replace("-", " "), ...(office.services ?? [])],
     badge: "Government office",
   })),
@@ -379,164 +391,32 @@ export const searchIndex: SearchRecord[] = [
     id: `location-${location.id}`,
     title: location.name,
     type: "location",
-    description:
-      location.description ?? location.address ?? "Verified civic location.",
-    href: "/map",
+    description: location.description ?? location.address ?? "Civic location.",
+    href: `/map#location-${location.id}`,
+    verification: {
+      status: location.verification.status,
+      verifiedAt: location.verification.verifiedAt,
+    },
     keywords: [location.category, location.address ?? ""].filter(Boolean),
     badge: "Location",
   })),
   ...pageRecords,
 ];
 
-/**
- * Simple client-side ranked search. Every term must match somewhere;
- * title matches rank highest. Enough for the initial dataset — swap for
- * PostgreSQL full-text search when the dataset grows (AGENTS.md §9).
- */
-export function searchRecords(
-  records: SearchRecord[],
-  query: string,
-): SearchRecord[] {
-  const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
-  if (terms.length === 0) return [];
-
-  const scored: { record: SearchRecord; score: number }[] = [];
-
-  for (const record of records) {
-    const title = record.title.toLowerCase();
-    const keywords = record.keywords.join(" ").toLowerCase();
-    const description = record.description.toLowerCase();
-    let score = 0;
-    let matchedAll = true;
-
-    for (const term of terms) {
-      if (title.startsWith(term)) score += 40;
-      else if (title.includes(term)) score += 30;
-      else if (keywords.includes(term)) score += 20;
-      else if (description.includes(term)) score += 10;
-      else {
-        matchedAll = false;
-        break;
-      }
-    }
-
-    if (matchedAll && score > 0) scored.push({ record, score });
-  }
-
-  return scored.sort((a, b) => b.score - a.score).map((entry) => entry.record);
-}
-
-/** Filler words stripped before question-tolerant ranking (EN + Filipino). */
-const stopwords = new Set([
-  "how",
-  "what",
-  "where",
-  "when",
-  "who",
-  "which",
-  "do",
-  "does",
-  "did",
-  "is",
-  "are",
-  "was",
-  "were",
-  "am",
-  "be",
-  "can",
-  "could",
-  "would",
-  "should",
-  "i",
-  "me",
-  "my",
-  "we",
-  "you",
-  "your",
-  "the",
-  "a",
-  "an",
-  "and",
-  "or",
-  "to",
-  "of",
-  "in",
-  "on",
-  "for",
-  "get",
-  "got",
-  "need",
-  "needs",
-  "want",
-  "please",
-  "tell",
-  "give",
-  "know",
-  "about",
-  "it",
-  "this",
-  "that",
-  "there",
-  "with",
-  "from",
-  "paano",
-  "ano",
-  "ang",
-  "ng",
-  "mga",
-  "sa",
-  "ko",
-  "nang",
-  "ay",
-  "ba",
-  "po",
-]);
-
-/**
- * Question-tolerant ranked retrieval for the Ask assistant and /api/ask.
- * Unlike searchRecords (every term must match — right for keyword search),
- * this strips filler words and ranks by any-term score, so natural
- * questions like "How do I get a business permit?" find the right pages.
- * Returns at most `limit` records scoring at least `minScore`.
- *
- * Score weights: title start 40 / title includes 30 / keyword 20 /
- * description 10. A minScore of 30 means at least one meaningful term
- * appears in a page title — the /api/ask relevance gate uses this so the
- * model is only called for questions with a genuine on-site anchor.
- */
-export function searchRecordsRanked(
-  records: SearchRecord[],
-  query: string,
-  limit = 4,
-  minScore = 0,
-): SearchRecord[] {
-  const terms = query
-    .trim()
-    .toLowerCase()
-    .split(/\s+/)
-    .filter((term) => term.length > 2 && !stopwords.has(term));
-  if (terms.length === 0) return [];
-
-  const scored: { record: SearchRecord; score: number }[] = [];
-
-  for (const record of records) {
-    const title = record.title.toLowerCase();
-    const keywords = record.keywords.join(" ").toLowerCase();
-    const description = record.description.toLowerCase();
-    let score = 0;
-
-    for (const term of terms) {
-      if (title.startsWith(term)) score += 40;
-      else if (title.includes(term)) score += 30;
-      else if (keywords.includes(term)) score += 20;
-      else if (description.includes(term)) score += 10;
-    }
-
-    if (score >= Math.max(1, minScore)) scored.push({ record, score });
-  }
-
-  return scored
-    .sort((a, b) => b.score - a.score)
-    .slice(0, limit)
-    .map((entry) => entry.record);
+// Urgent answers stay local. Mixed queries can still reach a relevant verified
+// service (e.g. a question about fire safety and business permits).
+export function emergencyMatches(query: string): SearchRecord[] {
+  const related = searchRecordsRanked(
+    searchIndex.filter(
+      (record) =>
+        record.type === "service" && record.verification?.status === "verified",
+    ),
+    query,
+    2,
+    30,
+  );
+  return [
+    ...searchIndex.filter((record) => record.id === "page-emergency"),
+    ...related,
+  ];
 }

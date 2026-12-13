@@ -16,33 +16,6 @@ export const faviconSet = {
 } as const;
 
 /**
- * Live third-party data feeds used by the global utility bar. These are
- * national/global conveniences (weather, exchange rate, clock) — never
- * Pagsanjan civic facts — and every value is labeled with its provider in
- * the UI (AGENTS.md §4, §42).
- */
-export const liveFeeds = {
-  weather: {
-    provider: "Open-Meteo",
-    url: "https://open-meteo.com",
-  },
-  exchangeRate: {
-    provider: "Frankfurter",
-    url: "https://frankfurter.dev",
-    /**
-     * No key, CORS-open, daily reference rates blended from central banks.
-     * One USD-base request returns every quoted currency as { date, base,
-     * quote, rate } rows; the bar converts to foreign→PHP like the
-     * BetterSolano/BetterLibmanan reference info bar
-     * (assets/js/info-bar.js, MIT-licensed peer project — behavior adapted,
-     * code written fresh: rotate one `1 CODE = ₱ X` slot every 4s).
-     */
-    endpoint:
-      "https://api.frankfurter.dev/v2/rates?base=USD&quotes=PHP,EUR,JPY,GBP,AED,SAR,SGD,CAD,AUD,KRW",
-  },
-} as const;
-
-/**
  * Central source registry (AGENTS.md §31). Civic records reference sources
  * by `id` so attribution stays consistent across the platform.
  *
@@ -232,7 +205,7 @@ export const sources: SourceRecord[] = [
     url: "https://commons.wikimedia.org",
     sourceType: "reference",
     description:
-      "Photographs of Pagsanjan Falls, the town arch, the church and belfry, and the Municipal Hall used in the homepage hero mosaic. Files by Kathleen Mae Tugano, Angelo Juan Ramos, Ramon FVelasquez, Ralff Nestor Nacor, Patrickroque01, and Elmer B. Domingo under CC BY 2.0 / CC BY-SA 3.0 / CC BY-SA 4.0; per-photo author, license, and file-page links live in data/tourism/hero-photos.ts. Images were downsized to 480px-wide JPEGs in September 2026 without other modification.",
+      "Photographs of Pagsanjan Falls, the town arch, the church and belfry, and the Municipal Hall in the site’s local photo collection. Files by Kathleen Mae Tugano, Angelo Juan Ramos, Ramon FVelasquez, Ralff Nestor Nacor, Patrickroque01, and Elmer B. Domingo under CC BY 2.0 / CC BY-SA 3.0 / CC BY-SA 4.0; per-photo author, license, and file-page links live in data/tourism/hero-photos.ts. Images were downsized to 480px-wide JPEGs in September 2026 without other modification.",
     accessedAt: LAST_CHECKED,
   },
 
@@ -244,20 +217,9 @@ export const sources: SourceRecord[] = [
     url: "https://open-meteo.com",
     sourceType: "reference",
     description:
-      "Free no-key weather API used for the live Pagsanjan temperature in the global utility bar and the homepage weather card. Numerical weather-prediction data; conditions can differ from PAGASA advisories — follow official advisories during storms.",
+      "Free no-key weather API used for the live Pagsanjan temperature in the homepage weather card. Numerical weather-prediction data; conditions can differ from PAGASA advisories — follow official advisories during storms.",
     accessedAt: LAST_CHECKED,
   },
-  {
-    id: "frankfurter-fx",
-    name: "Frankfurter exchange-rate API",
-    organization: "Frankfurter",
-    url: "https://frankfurter.dev",
-    sourceType: "reference",
-    description:
-      "Free no-key exchange-rate API (no quotas; rate-limited only against abuse) used for the indicative USD→PHP reference rate in the global utility bar. Daily reference rates blended from central-bank sources — indicative only, not a Bangko Sentral ng Pilipinas reference rate and never a Pagsanjan civic fact.",
-    accessedAt: LAST_CHECKED,
-  },
-
   // ——— Candidate leads (not authoritative) ———
   {
     id: "google-maps-pin",

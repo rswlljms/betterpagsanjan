@@ -1,9 +1,12 @@
 import { createGoogleGenerativeAI } from "@ai-sdk/google";
 import { generateText } from "ai";
-import { emergencyContacts, nationalHotline } from "@/data/emergency/contacts";
 import { isEmergencyQuery } from "@/lib/ask";
 import { clientIp, createRateLimiter } from "@/lib/rate-limit";
-import { searchIndex, searchRecordsRanked } from "@/lib/search";
+import {
+  emergencyMatches,
+  searchIndex,
+  searchRecordsRanked,
+} from "@/lib/search";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 30;
@@ -35,16 +38,7 @@ Rules:
 - If the question is not about Pagsanjan civic information, or the pages do not answer it, refuse briefly: say it is outside what you cover and point to the site's Search page. Never answer off-topic questions from your own knowledge.
 - Keep replies short (2-4 sentences) in plain language. Cite page titles by name so the UI can link them.
 - Reply in the user's language (English or Filipino).
-- For emergencies, tell the user to call 911 first.`;
-
-function buildContext(question: string): string {
-  const matches = searchRecordsRanked(searchIndex, question, 4, 30);
-  return matches
-    .map(
-      (record) => `- ${record.title} (${record.href}): ${record.description}`,
-    )
-    .join("\n");
-}
+- Do not provide telephone numbers. Direct people to the linked source for contact details.`;
 
 /**
  * POST /api/ask — grounded civic answers over Gemini (free tier).
@@ -53,7 +47,7 @@ function buildContext(question: string): string {
  *   LLM_API_KEY  Google AI Studio key (required for AI mode)
  *   LLM_MODEL    e.g. gemini-3.6-flash (default)
  *
- * Always responds 200 with { mode, emergency, matches, reply } so the
+ * Valid requests respond with { mode, emergency, matches, reply } so the
  * widget can fall back to deterministic replies when the model is
  * unavailable, over quota, or unconfigured — users never see errors.
  */
@@ -84,14 +78,16 @@ export async function POST(request: Request) {
   }
 
   const emergency = isEmergencyQuery(message);
-  // Relevance gate: the top page must carry a meaningful term in its
-  // title (score >= 30), otherwise the question has no on-site anchor
-  // and the model is never called — off-topic questions always fall back.
-  // Emergency questions bypass the gate: 911-first numbers need no anchor.
-  const matches = searchRecordsRanked(searchIndex, message, 4, 30);
+  // Use the same relevance threshold as the offline suggestions.
+  const matches = emergency
+    ? emergencyMatches(message)
+    : searchRecordsRanked(searchIndex, message, 4, 30);
+  const context = matches.filter(
+    (record) => record.verification?.status !== "pending",
+  );
 
-  // Nothing to ground an answer in — skip the model call entirely.
-  if (matches.length === 0 && !emergency) {
+  // Emergency replies use the local contact list only, even with a configured model.
+  if (emergency || context.length === 0) {
     return Response.json({ mode: "fallback", emergency, matches, reply: null });
   }
 
@@ -99,15 +95,6 @@ export async function POST(request: Request) {
   if (!apiKey) {
     return Response.json({ mode: "fallback", emergency, matches, reply: null });
   }
-
-  const emergencyContext = emergency
-    ? `\n\nVerified emergency numbers (repeat exactly, 911 first): national hotline ${nationalHotline.number}; ${emergencyContacts
-        .map(
-          (contact) =>
-            `${contact.name}: ${contact.numbers.map((n) => n.value).join(", ")}`,
-        )
-        .join("; ")}.`
-    : "";
 
   try {
     // The key is passed explicitly: the SDK's default env name
@@ -117,7 +104,7 @@ export async function POST(request: Request) {
     const { text } = await generateText({
       model: gemini(process.env.LLM_MODEL ?? "gemini-3.6-flash"),
       system: SYSTEM_PROMPT,
-      prompt: `Question: ${message}\n\nSite pages:\n${buildContext(message)}${emergencyContext}`,
+      prompt: `Question: ${message}\n\nSite pages:\n${context.map((record) => `- ${record.title} (${record.href}): ${record.description}`).join("\n")}`,
       maxOutputTokens: 1024,
       temperature: 0,
     });

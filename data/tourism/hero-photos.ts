@@ -13,7 +13,7 @@ export interface HeroPhoto {
 }
 
 /**
- * Homepage hero mosaic photos — real photographs of Pagsanjan landmarks,
+ * Local photo collection — real photographs of Pagsanjan landmarks,
  * downloaded from Wikimedia Commons (September 2026) and downsized to
  * 480px-wide JPEGs for mobile bandwidth. Each entry keeps its author and
  * license so credit stays attached to the file (CC BY / CC BY-SA

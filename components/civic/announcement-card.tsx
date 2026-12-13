@@ -30,7 +30,7 @@ export function AnnouncementCard({
   return (
     <Link
       href={`/announcements#${announcement.id}`}
-      className="group flex h-full flex-col rounded-xl bg-white p-6 shadow-bp-sm-4 transition hover:shadow-bp-sm"
+      className="group flex h-full flex-col rounded-xl border border-line bg-white p-5 transition-colors hover:border-link"
     >
       <div className="pb-5">
         <div className="flex flex-wrap items-center gap-2">
@@ -44,7 +44,7 @@ export function AnnouncementCard({
             </time>
           </span>
         </div>
-        <h3 className="font-display mt-3 line-clamp-2 font-semibold leading-snug tracking-[0.2px] text-ink">
+        <h3 className="font-display mt-3 line-clamp-2 font-semibold leading-snug tracking-tight text-ink group-hover:text-link">
           {announcement.title}
         </h3>
         <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-bp-graphite">
