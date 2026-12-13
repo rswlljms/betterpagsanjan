@@ -105,6 +105,11 @@ Upstash Redis or Vercel KV when traffic makes the difference matter.
 `data/announcements.ts` is a manually reviewed set. It is not fetched at build
 time or runtime, and nothing on the official portal is published automatically.
 
+The directory groups headlines by publication day. Readers can search summaries,
+filter by topic or publication month, and open the original source from each
+summary. Keep post IDs stable so links from the homepage and site search open
+the corresponding summary at `/announcements#<id>`.
+
 ```bash
 npm run check:announcements
 ```
