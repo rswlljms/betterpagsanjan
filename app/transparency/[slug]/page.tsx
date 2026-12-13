@@ -1,18 +1,29 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ExternalLink } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  ChevronRight,
+  ExternalLink,
+  FileText,
+} from "lucide-react";
 import { Breadcrumbs } from "@/components/civic/breadcrumbs";
 import { SourceAttribution } from "@/components/civic/source-attribution";
 import { VerificationBadge } from "@/components/civic/verification-badge";
 import { Badge } from "@/components/ui/badge";
+import { buttonStyles } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { getLegislativeBySlug } from "@/data/legislative/documents";
+import { getSource } from "@/data/sources";
 import {
+  getTransparencyByCategory,
   getTransparencyBySlug,
+  getTransparencyDocumentFormat,
   transparencyCategories,
   transparencyRecords,
 } from "@/data/transparency/records";
+import { formatLongDate, formatMonthYear } from "@/lib/format";
 import { canonical } from "@/lib/metadata";
 
 interface TransparencyDetailPageProps {
@@ -38,6 +49,22 @@ export async function generateMetadata({
   };
 }
 
+function getHostname(url?: string): string | null {
+  if (!url) return null;
+  try {
+    return new URL(url).hostname;
+  } catch {
+    return null;
+  }
+}
+
+function formatLegislationLabel(label: string): string {
+  if (label !== label.toUpperCase()) return label;
+  return label
+    .toLowerCase()
+    .replace(/\b([a-z])/g, (letter) => letter.toUpperCase());
+}
+
 export default async function TransparencyDetailPage({
   params,
 }: TransparencyDetailPageProps) {
@@ -48,6 +75,13 @@ export default async function TransparencyDetailPage({
   const categoryName =
     transparencyCategories.find((area) => area.id === record.category)?.name ??
     record.category;
+  const source = record.verification.sourceId
+    ? getSource(record.verification.sourceId)
+    : undefined;
+  const documentHref = record.documentUrl ?? record.sourceUrl;
+  const documentFormat = getTransparencyDocumentFormat(documentHref);
+  const documentHost = getHostname(documentHref);
+
   const relatedDoc = record.relatedLegislativeSlug
     ? getLegislativeBySlug(record.relatedLegislativeSlug)
     : undefined;
@@ -57,74 +91,256 @@ export default async function TransparencyDetailPage({
       : `/resolutions/${relatedDoc.slug}`
     : undefined;
 
+  const siblingRecords = getTransparencyByCategory(record.category).filter(
+    (item) => item.slug !== record.slug,
+  );
+
+  const formatLongLabel =
+    documentFormat === "PDF"
+      ? "PDF document"
+      : documentFormat === "Image"
+        ? "Image file"
+        : documentFormat === "Web page"
+          ? "Web page"
+          : null;
+
+  const openDocumentLabel =
+    documentFormat === "PDF"
+      ? "Open original PDF"
+      : documentFormat === "Image"
+        ? "Open original image"
+        : documentFormat === "Web page"
+          ? "Open official page"
+          : "Open original document";
+
   return (
-    <Container className="py-8 sm:py-10">
-      <Breadcrumbs
-        items={[
-          { label: "Home", href: "/" },
-          { label: "Transparency", href: "/transparency" },
-          { label: record.title },
-        ]}
-      />
-      <div className="mt-6 max-w-3xl">
-        <div className="flex flex-wrap items-center gap-1.5">
-          <Badge variant="primary">{categoryName}</Badge>
-          {record.year ? <Badge variant="outline">{record.year}</Badge> : null}
-        </div>
-        <h1 className="mt-3 text-3xl font-bold tracking-tight text-ink sm:text-4xl">
-          {record.title}
-        </h1>
-        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted">
-          <VerificationBadge verification={record.verification} />
-          {record.lastChecked ? (
-            <span>Last checked: {record.lastChecked}</span>
-          ) : null}
-        </div>
-        <p className="mt-5 text-base leading-relaxed text-slate-700">
-          {record.description}
-        </p>
-        {(record.documentUrl ?? record.sourceUrl) ? (
-          <p className="mt-6">
-            <a
-              href={record.documentUrl ?? record.sourceUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 font-medium text-primary-700 hover:underline"
-            >
-              View original official document
-              <ExternalLink className="size-4" aria-hidden />
-            </a>
-          </p>
-        ) : null}
-        {relatedDoc && relatedHref ? (
-          <p className="mt-4 text-sm leading-relaxed text-slate-700">
-            Also indexed as{" "}
+    <div className="bg-white">
+      <header className="border-b border-line bg-surface">
+        <Container className="py-6 sm:py-9">
+          <Breadcrumbs
+            items={[
+              { label: "Home", href: "/" },
+              { label: "Transparency", href: "/transparency" },
+              { label: record.title },
+            ]}
+          />
+          <h1 className="mt-4 max-w-[32ch] text-[1.65rem] leading-tight tracking-tight text-ink tabular-nums sm:text-4xl">
+            {record.title}
+          </h1>
+          <div className="mt-3 flex flex-wrap items-center gap-x-2.5 gap-y-2 text-sm text-muted">
+            <VerificationBadge verification={record.verification} />
+            <Badge variant="primary">{categoryName}</Badge>
+            {record.year ? (
+              <Badge variant="outline" className="tabular-nums">
+                {record.year}
+              </Badge>
+            ) : null}
+            {documentFormat ? (
+              <Badge variant="neutral">{documentFormat}</Badge>
+            ) : null}
+          </div>
+        </Container>
+      </header>
+
+      <Container className="py-8 sm:py-12">
+        <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start lg:gap-12">
+          <div className="max-w-[68ch]">
+            <p className="text-base leading-relaxed text-graphite">
+              {record.description}
+            </p>
+
+            {documentHref ? (
+              <section
+                aria-labelledby="official-document-heading"
+                className="mt-6 rounded-xl border border-line bg-surface p-5"
+              >
+                <h2
+                  id="official-document-heading"
+                  className="text-base font-semibold text-ink"
+                >
+                  Original official document
+                </h2>
+                <div className="mt-3 flex flex-wrap items-center gap-3">
+                  <a
+                    href={documentHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={buttonStyles({ variant: "primary" })}
+                  >
+                    {openDocumentLabel}
+                    <ExternalLink className="size-4" aria-hidden />
+                  </a>
+                  {documentHost ? (
+                    <span className="text-xs text-muted">
+                      Opens external host ({documentHost})
+                    </span>
+                  ) : null}
+                </div>
+              </section>
+            ) : null}
+
+            {relatedDoc && relatedHref ? (
+              <section
+                aria-labelledby="related-legislation-heading"
+                className="mt-6 rounded-xl border border-line bg-white p-5"
+              >
+                <div className="flex items-start gap-3">
+                  <FileText
+                    className="mt-0.5 size-5 shrink-0 text-link"
+                    aria-hidden
+                  />
+                  <div className="min-w-0">
+                    <h2
+                      id="related-legislation-heading"
+                      className="text-base font-semibold text-ink"
+                    >
+                      Related{" "}
+                      {relatedDoc.documentType === "ordinance"
+                        ? "ordinance"
+                        : "resolution"}
+                    </h2>
+                    <p className="mt-1 text-sm leading-relaxed text-graphite">
+                      {formatLegislationLabel(
+                        relatedDoc.number ?? relatedDoc.title,
+                      )}
+                      {relatedDoc.date
+                        ? ` · Approved ${formatLongDate(relatedDoc.date)}`
+                        : ""}
+                    </p>
+                    <Link
+                      href={relatedHref}
+                      className="mt-1 inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-link hover:underline"
+                    >
+                      View in{" "}
+                      {relatedDoc.documentType === "ordinance"
+                        ? "Ordinances"
+                        : "Resolutions"}
+                      <ArrowRight className="size-4" aria-hidden />
+                    </Link>
+                  </div>
+                </div>
+              </section>
+            ) : null}
+
+            <SourceAttribution
+              className="mt-6"
+              sourceId={record.verification.sourceId}
+              sourceUrl={record.verification.sourceUrl ?? record.sourceUrl}
+              lastChecked={record.lastChecked}
+              note={record.verification.note}
+            />
+
+            <p className="mt-6 text-sm leading-relaxed text-muted">
+              BetterPagsanjan is an independent project. Transparency records
+              always link to the original official document. Nothing in this
+              section is created or estimated by BetterPagsanjan.
+            </p>
+          </div>
+
+          <aside aria-label="Record details" className="space-y-6">
+            <div className="rounded-xl border border-line bg-surface p-5">
+              <h2 className="text-sm font-semibold text-ink">Record summary</h2>
+              <dl className="mt-3 divide-y divide-line text-sm">
+                <div className="flex items-baseline justify-between gap-4 py-2.5 first:pt-0">
+                  <dt className="text-muted">Category</dt>
+                  <dd className="text-right font-medium text-ink">
+                    <Link
+                      href={`/transparency?category=${record.category}`}
+                      className="text-link hover:underline"
+                    >
+                      {categoryName}
+                    </Link>
+                  </dd>
+                </div>
+
+                <div className="flex items-baseline justify-between gap-4 py-2.5">
+                  <dt className="text-muted">Year</dt>
+                  <dd className="text-right font-medium text-ink tabular-nums">
+                    {record.year ? (
+                      <Link
+                        href={`/transparency?year=${record.year}`}
+                        className="text-link hover:underline"
+                      >
+                        {record.year}
+                      </Link>
+                    ) : (
+                      <span className="text-muted">Not dated</span>
+                    )}
+                  </dd>
+                </div>
+
+                <div className="flex items-baseline justify-between gap-4 py-2.5">
+                  <dt className="text-muted">Publisher</dt>
+                  <dd className="text-right font-medium text-ink">
+                    {source?.organization ??
+                      source?.name ??
+                      "Municipality of Pagsanjan"}
+                  </dd>
+                </div>
+
+                {formatLongLabel ? (
+                  <div className="flex items-baseline justify-between gap-4 py-2.5">
+                    <dt className="text-muted">Format</dt>
+                    <dd className="text-right font-medium text-ink">
+                      {formatLongLabel}
+                    </dd>
+                  </div>
+                ) : null}
+
+                {record.verification.verifiedAt ? (
+                  <div className="flex items-baseline justify-between gap-4 py-2.5">
+                    <dt className="text-muted">Verified</dt>
+                    <dd className="text-right font-medium text-ink">
+                      {formatMonthYear(record.verification.verifiedAt)}
+                    </dd>
+                  </div>
+                ) : null}
+
+                {record.lastChecked ? (
+                  <div className="flex items-baseline justify-between gap-4 py-2.5 last:pb-0">
+                    <dt className="text-muted">Last checked</dt>
+                    <dd className="text-right font-medium text-ink">
+                      {record.lastChecked}
+                    </dd>
+                  </div>
+                ) : null}
+              </dl>
+            </div>
+
+            {siblingRecords.length > 0 ? (
+              <div className="rounded-xl border border-line bg-white p-5">
+                <h2 className="text-sm font-semibold text-ink">
+                  More in {categoryName.toLowerCase()}
+                </h2>
+                <ul className="mt-2 divide-y divide-line">
+                  {siblingRecords.map((item) => (
+                    <li key={item.id}>
+                      <Link
+                        href={`/transparency/${item.slug}`}
+                        className="group flex min-h-11 items-center justify-between gap-3 py-2 text-sm font-medium text-link tabular-nums hover:underline"
+                      >
+                        <span>{item.title}</span>
+                        <ChevronRight
+                          className="size-4 shrink-0 text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-link"
+                          aria-hidden
+                        />
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
+
             <Link
-              href={relatedHref}
-              className="font-medium text-primary-700 hover:underline"
+              href="/transparency"
+              className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-link hover:underline"
             >
-              {relatedDoc.number ?? relatedDoc.title}
-            </Link>{" "}
-            under{" "}
-            {relatedDoc.documentType === "ordinance"
-              ? "Ordinances"
-              : "Resolutions"}
-            .
-          </p>
-        ) : null}
-        <SourceAttribution
-          className="mt-6"
-          sourceId={record.verification.sourceId}
-          sourceUrl={record.verification.sourceUrl ?? record.sourceUrl}
-          lastChecked={record.lastChecked}
-          note={record.verification.note}
-        />
-        <p className="mt-6 text-sm leading-relaxed text-muted">
-          BetterPagsanjan is an independent project. Transparency records always
-          link to the original official document. Nothing in this section is
-          created by BetterPagsanjan.
-        </p>
-      </div>
-    </Container>
+              <ArrowLeft className="size-4" aria-hidden />
+              All transparency records
+            </Link>
+          </aside>
+        </div>
+      </Container>
+    </div>
   );
 }

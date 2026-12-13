@@ -1,241 +1,434 @@
 "use client";
 
-import { FilterSelect } from "@/components/ui/filter-select";
-
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
-import { ExternalLink, FileText, SearchX } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  ArrowRight,
+  Clock,
+  ExternalLink,
+  Search,
+  SearchX,
+  X,
+} from "lucide-react";
 import { EmptyState } from "@/components/civic/empty-state";
 import { VerificationBadge } from "@/components/civic/verification-badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { FilterSelect } from "@/components/ui/filter-select";
+import type { TransparencyDocumentFormat } from "@/data/transparency/records";
 import { cn } from "@/lib/utils";
 import type { TransparencyCategory, TransparencyRecord } from "@/types/civic";
 
-interface TransparencyArea {
+export interface TransparencyArea {
   id: TransparencyCategory;
   name: string;
   description: string;
+  coverageNote: string;
+}
+
+export interface EnrichedTransparencyRecord extends TransparencyRecord {
+  sourceName?: string;
+  sourceOrganization?: string;
+  documentFormat: TransparencyDocumentFormat | null;
+  relatedLegislation?: {
+    href: string;
+    label: string;
+  };
 }
 
 interface TransparencyFinderProps {
   areas: TransparencyArea[];
-  records: TransparencyRecord[];
+  records: EnrichedTransparencyRecord[];
   years: string[];
+  officialWebsite: string;
+}
+
+function searchable(text: string) {
+  return text.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
 }
 
 /**
- * URL-synced transparency finder: category + year filters.
- * Mirrors the LegislativeFinder pattern so civic search feels familiar.
- * Without active filters every area is shown, including honest empty
- * states for categories with no verified records yet.
+ * URL-synced verified public records ledger: keyword search + category + year.
+ * Mirrors the editorial sheet grammar of AnnouncementList so civic discovery
+ * stays consistent across the platform. Unverified areas live in the compact
+ * Disclosure Coverage ledger below rather than inflating the main feed with
+ * empty boxes.
  */
 export function TransparencyFinder({
   areas,
   records,
   years,
+  officialWebsite,
 }: TransparencyFinderProps) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
+  const searchRef = useRef<HTMLInputElement>(null);
 
+  const [query, setQuery] = useState(searchParams.get("q") ?? "");
   const [category, setCategory] = useState(searchParams.get("category") ?? "");
   const [year, setYear] = useState(searchParams.get("year") ?? "");
 
   useEffect(() => {
+    setQuery(searchParams.get("q") ?? "");
     setCategory(searchParams.get("category") ?? "");
     setYear(searchParams.get("year") ?? "");
   }, [searchParams]);
 
-  function applyParams(next: { category: string; year: string }) {
+  function applyParams(next: { q: string; category: string; year: string }) {
     const params = new URLSearchParams();
+    if (next.q.trim()) params.set("q", next.q.trim());
     if (next.category) params.set("category", next.category);
     if (next.year) params.set("year", next.year);
     const qs = params.toString();
     router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
   }
 
-  function update(next: Partial<{ category: string; year: string }>) {
+  function update(
+    next: Partial<{ q: string; category: string; year: string }>,
+  ) {
     const merged = {
+      q: next.q ?? query,
       category: next.category ?? category,
       year: next.year ?? year,
     };
+    setQuery(merged.q);
     setCategory(merged.category);
     setYear(merged.year);
     applyParams(merged);
   }
 
-  const filtering = category !== "" || year !== "";
+  const areaCounts = useMemo(() => {
+    const counts = new Map<TransparencyCategory, number>();
+    for (const area of areas) counts.set(area.id, 0);
+    for (const record of records) {
+      counts.set(record.category, (counts.get(record.category) ?? 0) + 1);
+    }
+    return counts;
+  }, [areas, records]);
 
-  const visibleAreas = useMemo(
-    () =>
-      areas
-        .filter((area) => !category || area.id === category)
-        .map((area) => ({
-          area,
-          records: records.filter(
-            (record) =>
-              record.category === area.id && (!year || record.year === year),
-          ),
-        }))
-        .filter((group) => !filtering || group.records.length > 0),
-    [areas, records, category, year, filtering],
+  const populatedAreaCount = useMemo(
+    () => areas.filter((area) => (areaCounts.get(area.id) ?? 0) > 0).length,
+    [areas, areaCounts],
   );
 
-  const matchCount = visibleAreas.reduce(
+  const areaById = useMemo(
+    () => new Map(areas.map((area) => [area.id, area])),
+    [areas],
+  );
+
+  const filtering = query.trim() !== "" || category !== "" || year !== "";
+
+  const visibleGroups = useMemo(() => {
+    const words = searchable(query).trim().split(/\s+/).filter(Boolean);
+    return areas
+      .filter((area) => !category || area.id === category)
+      .map((area) => {
+        const matched = records.filter((record) => {
+          if (record.category !== area.id) return false;
+          if (year && record.year !== year) return false;
+          if (words.length === 0) return true;
+          const haystack = searchable(
+            [
+              record.title,
+              record.description,
+              area.name,
+              record.year ?? "",
+              record.sourceName ?? "",
+              record.sourceOrganization ?? "",
+              record.relatedLegislation?.label ?? "",
+            ].join(" "),
+          );
+          return words.every((word) => haystack.includes(word));
+        });
+        return { area, records: matched };
+      })
+      .filter((group) => group.records.length > 0);
+  }, [areas, records, query, category, year]);
+
+  const matchCount = visibleGroups.reduce(
     (total, group) => total + group.records.length,
     0,
   );
 
+  const selectedArea = category
+    ? areaById.get(category as TransparencyCategory)
+    : undefined;
+  const isUnverifiedCategorySelected =
+    Boolean(selectedArea) &&
+    (areaCounts.get(selectedArea!.id) ?? 0) === 0 &&
+    !query.trim() &&
+    !year;
+  const hasRestrictiveFilterWithQuery =
+    query.trim() !== "" && (category !== "" || year !== "");
+
   return (
     <div>
-      <div className="flex flex-wrap items-center gap-2">
-        <span
-          className="text-sm font-medium text-slate-700"
-          id="transparency-category-label"
-        >
-          Category
-        </span>
-        <div
-          className="flex flex-wrap gap-2"
-          role="group"
-          aria-labelledby="transparency-category-label"
-        >
-          {areas.map((area) => (
+      <div
+        role="search"
+        aria-label="Transparency records"
+        className={cn(
+          "grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-[1fr_15rem_11rem]",
+          (category || year) && "max-sm:[&>span]:col-span-2",
+        )}
+      >
+        <label className="relative col-span-2 flex items-center md:col-span-1">
+          <Search
+            className="pointer-events-none absolute left-4 size-5 text-link"
+            aria-hidden
+          />
+          <input
+            ref={searchRef}
+            type="search"
+            autoComplete="off"
+            aria-label="Search transparency records"
+            placeholder="Search transparency records"
+            value={query}
+            onChange={(event) => update({ q: event.target.value })}
+            className="min-h-12 w-full rounded-lg border border-slate-500 bg-white pr-11 pl-12 text-base text-ink placeholder:text-muted hover:border-link focus-visible:outline-link"
+          />
+          {query ? (
             <button
-              key={area.id}
               type="button"
-              onClick={() =>
-                update({ category: category === area.id ? "" : area.id })
-              }
-              aria-pressed={category === area.id}
-              className={cn(
-                "min-h-9 rounded-full border px-3.5 text-sm font-medium transition-colors",
-                category === area.id
-                  ? "border-primary-700 bg-primary-700 text-white"
-                  : "border-slate-300 bg-white text-slate-700 hover:border-slate-400",
-              )}
+              onClick={() => {
+                update({ q: "" });
+                searchRef.current?.focus();
+              }}
+              aria-label="Clear search"
+              className="absolute right-0.5 flex size-11 items-center justify-center rounded-lg text-muted hover:text-ink"
             >
-              {area.name}
+              <X className="size-4" aria-hidden />
             </button>
-          ))}
-        </div>
+          ) : null}
+        </label>
+
+        <FilterSelect
+          aria-label="Category"
+          value={category}
+          onChange={(event) => update({ category: event.target.value })}
+          className="h-full w-full max-[380px]:pr-7 max-[380px]:text-sm"
+        >
+          <option value="">All areas</option>
+          {areas.map((area) => {
+            const count = areaCounts.get(area.id) ?? 0;
+            return (
+              <option key={area.id} value={area.id}>
+                {area.name} ({count})
+              </option>
+            );
+          })}
+        </FilterSelect>
+
         {years.length > 0 ? (
-          <>
-            <label
-              htmlFor="transparency-year"
-              className="ml-2 text-sm font-medium text-slate-700"
-            >
-              Year
-            </label>
-            <FilterSelect
-              year
-              id="transparency-year"
-              value={year}
-              onChange={(event) => update({ year: event.target.value })}
-            >
-              <option value="">All years</option>
-              {years.map((y) => (
-                <option key={y} value={y}>
-                  {y}
-                </option>
-              ))}
-            </FilterSelect>
-          </>
+          <FilterSelect
+            year
+            aria-label="Year"
+            value={year}
+            onChange={(event) => update({ year: event.target.value })}
+            className="h-full w-full max-[360px]:pr-7 max-[360px]:text-sm"
+          >
+            <option value="">All years</option>
+            {years.map((y) => (
+              <option key={y} value={y}>
+                {y}
+              </option>
+            ))}
+          </FilterSelect>
         ) : null}
       </div>
 
-      <p aria-live="polite" className="mt-6 text-sm text-muted">
-        {filtering
-          ? matchCount === 1
-            ? "1 record found"
-            : `${matchCount} records found`
-          : `${records.length} ${records.length === 1 ? "record" : "records"} across ${areas.length} areas`}
-      </p>
+      <div className="flex min-h-14 items-center justify-between gap-3 text-sm text-muted">
+        <p role="status" aria-live="polite" className="tabular-nums">
+          {filtering ? (
+            <>
+              <span className="font-medium text-ink">
+                {matchCount}{" "}
+                {matchCount === 1 ? "matching record" : "matching records"}
+              </span>
+              {selectedArea ? ` in ${selectedArea.name}` : ""}
+              {year ? ` · ${year}` : ""}
+            </>
+          ) : (
+            <>
+              <span className="font-medium text-ink">
+                {records.length}{" "}
+                {records.length === 1 ? "verified record" : "verified records"}
+              </span>{" "}
+              across {populatedAreaCount}{" "}
+              {populatedAreaCount === 1 ? "category" : "categories"}
+            </>
+          )}
+        </p>
 
-      {visibleAreas.length > 0 ? (
-        <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {visibleAreas.map(({ area, records: areaRecords }) => (
-            <Card key={area.id} className="flex flex-col">
-              <CardHeader>
-                <CardTitle
-                  as="h2"
-                  className="flex items-center gap-2 text-base"
+        {filtering ? (
+          <button
+            type="button"
+            className="min-h-11 shrink-0 font-semibold text-link hover:underline"
+            onClick={() => {
+              update({ q: "", category: "", year: "" });
+              searchRef.current?.focus();
+            }}
+          >
+            Clear all
+          </button>
+        ) : null}
+      </div>
+
+      {visibleGroups.length > 0 ? (
+        <div>
+          {visibleGroups.map(({ area, records: areaRecords }) => (
+            <section
+              key={area.id}
+              id={`category-${area.id}`}
+              aria-labelledby={`heading-${area.id}`}
+              className="grid items-start border-t border-slate-300 pt-5 sm:grid-cols-[13rem_minmax(0,1fr)] sm:gap-8 sm:pt-0 lg:grid-cols-[16rem_minmax(0,1fr)]"
+            >
+              <div className="sm:py-5">
+                <h2
+                  id={`heading-${area.id}`}
+                  className="text-base tracking-tight text-link sm:text-xl"
                 >
-                  <FileText
-                    className="size-5 shrink-0 text-primary-700"
-                    aria-hidden
-                  />
                   {area.name}
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="flex flex-1 flex-col">
-                <p className="text-sm leading-relaxed text-slate-600">
+                </h2>
+                <p className="mt-1 text-sm leading-relaxed text-muted">
                   {area.description}
                 </p>
-                {areaRecords.length === 0 ? (
-                  <p className="mt-3 text-xs italic text-muted">
-                    Information not yet available
-                  </p>
-                ) : (
-                  <ul className="mt-4 space-y-3">
-                    {areaRecords.map((record) => (
-                      <li
-                        key={record.id}
-                        className="rounded-lg border border-line p-3 text-sm"
-                      >
+                <p className="mt-2 text-xs font-medium text-muted tabular-nums">
+                  {areaRecords.length}{" "}
+                  {areaRecords.length === 1 ? "record" : "records"}
+                </p>
+              </div>
+
+              <ul className="mt-3 divide-y divide-line sm:mt-0">
+                {areaRecords.map((record) => {
+                  const documentHref = record.documentUrl ?? record.sourceUrl;
+                  const publisher =
+                    record.sourceOrganization ?? record.sourceName;
+                  return (
+                    <li key={record.id} className="py-4 sm:py-5">
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-muted">
+                        <VerificationBadge verification={record.verification} />
+                        {record.year ? (
+                          <span className="font-semibold text-ink tabular-nums">
+                            {record.year}
+                          </span>
+                        ) : null}
+                        {publisher ? <span>{publisher}</span> : null}
+                      </div>
+
+                      <h3 className="mt-2 text-base leading-snug tracking-tight text-ink tabular-nums sm:text-lg">
                         <Link
                           href={`/transparency/${record.slug}`}
-                          className="font-medium text-ink hover:text-primary-700 hover:underline"
+                          className="hover:text-link hover:underline"
                         >
                           {record.title}
                         </Link>
-                        <p className="mt-1 text-xs text-muted">
-                          {record.description}
-                        </p>
-                        <div className="mt-2 flex flex-wrap items-center gap-2">
-                          <VerificationBadge
-                            verification={record.verification}
-                          />
-                          {record.year ? (
-                            <span className="text-xs text-muted">
-                              {record.year}
-                            </span>
-                          ) : null}
-                        </div>
-                        {(record.documentUrl ?? record.sourceUrl) ? (
+                      </h3>
+
+                      <p className="mt-1.5 max-w-[68ch] text-sm leading-relaxed text-graphite">
+                        {record.description}
+                      </p>
+
+                      <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm">
+                        {documentHref ? (
                           <a
-                            href={record.documentUrl ?? record.sourceUrl}
+                            href={documentHref}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-primary-700 hover:underline"
+                            className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-link hover:underline"
                           >
                             Original document
-                            <ExternalLink className="size-3.5" aria-hidden />
+                            {record.documentFormat
+                              ? ` (${record.documentFormat})`
+                              : ""}
+                            <span className="sr-only"> — {record.title}</span>
+                            <ExternalLink
+                              className="size-4 shrink-0"
+                              aria-hidden
+                            />
                           </a>
                         ) : null}
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </CardContent>
-            </Card>
+
+                        {record.relatedLegislation ? (
+                          <Link
+                            href={record.relatedLegislation.href}
+                            className="inline-flex min-h-11 items-center gap-1 font-medium text-ink hover:text-link hover:underline"
+                          >
+                            {record.relatedLegislation.label}
+                            <ArrowRight
+                              className="size-4 shrink-0 text-muted"
+                              aria-hidden
+                            />
+                          </Link>
+                        ) : null}
+
+                        <Link
+                          href={`/transparency/${record.slug}`}
+                          className="inline-flex min-h-11 items-center font-medium text-muted hover:text-link hover:underline"
+                        >
+                          Record details
+                          <span className="sr-only"> for {record.title}</span>
+                        </Link>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
           ))}
         </div>
+      ) : isUnverifiedCategorySelected && selectedArea ? (
+        <EmptyState
+          className="mt-2"
+          icon={Clock}
+          title={`No verified ${selectedArea.name.toLowerCase()} records yet`}
+          description={`${selectedArea.coverageNote} BetterPagsanjan never estimates or invents missing municipal records.`}
+          action={
+            <div className="flex flex-wrap items-center justify-center gap-3">
+              <Button
+                variant="secondary"
+                onClick={() => update({ category: "" })}
+              >
+                Show all verified records
+              </Button>
+              <a
+                href={officialWebsite}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-11 items-center gap-1.5 px-3 text-sm font-semibold text-link hover:underline"
+              >
+                Check official municipal portal
+                <ExternalLink className="size-4" aria-hidden />
+              </a>
+            </div>
+          }
+        />
       ) : (
         <EmptyState
-          className="mt-4"
+          className="mt-2"
           icon={SearchX}
-          title="No records match your filters"
-          description="Try a different category or year, or clear the filters."
+          title="No matching transparency records"
+          description="Try another keyword, select a different category or year, or clear the active filters."
           action={
-            <Button
-              variant="secondary"
-              onClick={() => update({ category: "", year: "" })}
-            >
-              Clear filters
-            </Button>
+            <div className="flex flex-wrap items-center justify-center gap-3">
+              {hasRestrictiveFilterWithQuery ? (
+                <Button
+                  variant="primary"
+                  onClick={() => update({ category: "", year: "" })}
+                >
+                  Search all categories &amp; years
+                </Button>
+              ) : null}
+              <Button
+                variant="secondary"
+                onClick={() => {
+                  update({ q: "", category: "", year: "" });
+                  searchRef.current?.focus();
+                }}
+              >
+                Clear all filters
+              </Button>
+            </div>
           }
         />
       )}

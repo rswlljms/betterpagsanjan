@@ -165,7 +165,7 @@ export const transparencyCategories: {
     id: "documents",
     name: "Public documents",
     description:
-      "Development plans, reports, and other public documents with their sources.",
+      "Official charters, public notices, and reference documents published by the municipality.",
   },
   {
     id: "open-data",
@@ -174,6 +174,61 @@ export const transparencyCategories: {
       "Reusable civic datasets for researchers, journalists, and developers.",
   },
 ];
+
+/**
+ * Strictly factual coverage notes for the Disclosure Coverage ledger.
+ * Explains what is and is not yet publicly verifiable per area without
+ * estimating missing figures (AGENTS.md §14, §22).
+ */
+export const transparencyCoverageNotes: Record<TransparencyCategory, string> = {
+  budget:
+    "Covers 2026 supplemental budget ordinances. A full annual municipal budget has not yet been verified online.",
+  financial:
+    "Latest online disclosures are 2022 uploads on the legacy .gov.ph archive; figures remain in the original images.",
+  documents:
+    "Links to the 2026 Citizen's Charter published on the official municipal portal.",
+  procurement:
+    "No municipal bidding, award, or contract records have been verified from official Pagsanjan channels yet.",
+  "plans-programs":
+    "No municipal development plans or program implementation reports have been verified online yet.",
+  "open-data":
+    "No official municipal machine-readable dataset portal has been verified yet.",
+};
+
+export type TransparencyDocumentFormat = "PDF" | "Image" | "Web page";
+
+/**
+ * Derive a factual format label from a document URL's file extension so
+ * visitors know whether an external link opens a PDF, image, or web page.
+ */
+export function getTransparencyDocumentFormat(
+  url?: string,
+): TransparencyDocumentFormat | null {
+  if (!url) return null;
+  try {
+    const pathname = new URL(url).pathname.toLowerCase();
+    if (pathname.endsWith(".pdf")) return "PDF";
+    if (/\.(jpe?g|png|webp)$/.test(pathname)) return "Image";
+    return "Web page";
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Returns the newest ISO verification date ("YYYY-MM" or "YYYY-MM-DD")
+ * across the given transparency records, without inventing a date.
+ */
+export function getLatestTransparencyVerifiedAt(
+  records: TransparencyRecord[] = transparencyRecords,
+): string | undefined {
+  let latest: string | undefined;
+  for (const record of records) {
+    const date = record.verification.verifiedAt;
+    if (date && (!latest || date > latest)) latest = date;
+  }
+  return latest;
+}
 
 export function getTransparencyByCategory(
   category: TransparencyCategory,
