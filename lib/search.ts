@@ -323,6 +323,10 @@ export const searchIndex: SearchRecord[] = [
     type: "barangay",
     description: barangay.description ?? "Barangay of Pagsanjan, Laguna.",
     href: `/barangays/${barangay.slug}`,
+    verification: {
+      status: barangay.verification.status,
+      verifiedAt: barangay.verification.verifiedAt,
+    },
     keywords: ["barangay", "pagsanjan"],
   })),
   ...legislativeDocuments.map((doc): SearchRecord => ({
@@ -334,6 +338,10 @@ export const searchIndex: SearchRecord[] = [
       doc.documentType === "ordinance"
         ? `/ordinances/${doc.slug}`
         : `/resolutions/${doc.slug}`,
+    verification: {
+      status: doc.verification.status,
+      verifiedAt: doc.verification.verifiedAt,
+    },
     keywords: [
       doc.documentType,
       doc.number ?? "",
@@ -348,6 +356,10 @@ export const searchIndex: SearchRecord[] = [
     type: "project",
     description: project.description,
     href: `/projects/${project.slug}`,
+    verification: {
+      status: project.verification.status,
+      verifiedAt: project.verification.verifiedAt,
+    },
     keywords: [
       project.name,
       project.status,
@@ -362,6 +374,10 @@ export const searchIndex: SearchRecord[] = [
     type: "transparency",
     description: record.description,
     href: `/transparency/${record.slug}`,
+    verification: {
+      status: record.verification.status,
+      verifiedAt: record.verification.verifiedAt,
+    },
     keywords: [record.category, record.year ?? ""].filter(Boolean),
     badge: "Transparency",
   })),
@@ -371,6 +387,10 @@ export const searchIndex: SearchRecord[] = [
     type: "consultation",
     description: consultation.description,
     href: `/consultations/${consultation.slug}`,
+    verification: {
+      status: consultation.verification.status,
+      verifiedAt: consultation.verification.verifiedAt,
+    },
     keywords: [
       "consultation",
       consultation.opensAt ?? "",
@@ -384,6 +404,10 @@ export const searchIndex: SearchRecord[] = [
     type: "page",
     description: category.description,
     href: "/report",
+    verification: {
+      status: category.verification.status,
+      verifiedAt: category.verification.verifiedAt,
+    },
     keywords: ["report", category.title, ...category.examples].filter(Boolean),
     badge: "Reporting guide",
   })),

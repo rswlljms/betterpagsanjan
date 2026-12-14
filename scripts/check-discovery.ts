@@ -69,11 +69,18 @@ assert.equal(isEmergencyQuery("Building permit para sa bahay"), false);
 assert.equal(isEmergencyQuery("Baha! Emergency?"), true);
 assert.equal(isEmergencyQuery("Tumawag sa 911."), true);
 
+// Pending reporting guides must retain their verification metadata in search.
+const trafficGuide = searchIndex.find(
+  (record) => record.id === "report-traffic",
+);
+assert.equal(trafficGuide?.verification?.status, "pending");
+
 // No provider call should be required for an emergency response.
 async function checkEmergencyResponse() {
   const response = await POST(
     new Request("http://localhost/api/ask", {
       method: "POST",
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ message: "Emergency hotlines" }),
     }),
   );

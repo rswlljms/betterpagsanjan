@@ -84,7 +84,7 @@ export const transparencyRecords: TransparencyRecord[] = [
       "Financial disclosure published on the municipal Transparency Reports page (2022 upload). Figures live in the original image and are not transcribed here.",
     year: "2022",
     documentUrl:
-      "http://pagsanjan.gov.ph/wp-content/uploads/2022/03/SIPB-scaled.jpg",
+      "https://pagsanjan.gov.ph/wp-content/uploads/2022/03/SIPB-scaled.jpg",
     verification: {
       status: "verified",
       sourceId: "pagsanjan-lgu-website",
@@ -103,7 +103,7 @@ export const transparencyRecords: TransparencyRecord[] = [
       "Financial disclosure published on the municipal Transparency Reports page (2022 upload). Figures live in the original image and are not transcribed here.",
     year: "2022",
     documentUrl:
-      "http://pagsanjan.gov.ph/wp-content/uploads/2022/03/SRE-scaled.jpg",
+      "https://pagsanjan.gov.ph/wp-content/uploads/2022/03/SRE-scaled.jpg",
     verification: {
       status: "verified",
       sourceId: "pagsanjan-lgu-website",

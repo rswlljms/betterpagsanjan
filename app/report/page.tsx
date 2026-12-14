@@ -7,7 +7,10 @@ import { VerificationBadge } from "@/components/civic/verification-badge";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Container } from "@/components/ui/container";
-import { emergencyContacts, nationalHotline } from "@/data/emergency/contacts";
+import {
+  nationalHotline,
+  verifiedEmergencyContacts,
+} from "@/data/emergency/contacts";
 import { getOffice } from "@/data/government/offices";
 import { reportingCategories } from "@/data/reporting";
 import { site } from "@/data/site";
@@ -20,7 +23,7 @@ export const metadata: Metadata = {
     "How to report road damage, flooding, garbage, streetlights, and other community concerns in Pagsanjan through official channels. BetterPagsanjan does not receive reports.",
 };
 
-const municipalHall = emergencyContacts.find(
+const municipalHall = verifiedEmergencyContacts.find(
   (contact) => contact.id === "municipal-hall",
 );
 

@@ -340,12 +340,16 @@ export default async function ServicePage({ params }: ServicePageProps) {
                     className="mt-0.5 size-4 shrink-0 text-primary-700"
                     aria-hidden
                   />
-                  <a
-                    href={`tel:${service.office.phone.replace(/[^0-9+]/g, "")}`}
-                    className="font-medium text-link underline hover:decoration-2"
-                  >
-                    {service.office.phone}
-                  </a>
+                  {isVerified ? (
+                    <a
+                      href={`tel:${service.office.phone.replace(/[^0-9+]/g, "")}`}
+                      className="font-medium text-link underline hover:decoration-2"
+                    >
+                      {service.office.phone}
+                    </a>
+                  ) : (
+                    <span>{service.office.phone}</span>
+                  )}
                 </p>
               ) : null}
               {service.office?.email ? (
@@ -354,12 +358,16 @@ export default async function ServicePage({ params }: ServicePageProps) {
                     className="mt-0.5 size-4 shrink-0 text-primary-700"
                     aria-hidden
                   />
-                  <a
-                    href={`mailto:${service.office.email}`}
-                    className="font-medium text-link underline hover:decoration-2"
-                  >
-                    {service.office.email}
-                  </a>
+                  {isVerified ? (
+                    <a
+                      href={`mailto:${service.office.email}`}
+                      className="font-medium text-link underline hover:decoration-2"
+                    >
+                      {service.office.email}
+                    </a>
+                  ) : (
+                    <span>{service.office.email}</span>
+                  )}
                 </p>
               ) : null}
               {service.office?.officeHours ? (

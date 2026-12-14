@@ -193,8 +193,8 @@ function checkUrl(value: unknown, area: string, context: string): void {
     error(area, `${context}: invalid URL (${value})`);
     return;
   }
-  if (url.protocol !== "http:" && url.protocol !== "https:") {
-    error(area, `${context}: unsupported URL protocol (${value})`);
+  if (url.protocol !== "https:") {
+    error(area, `${context}: URL must use https (${value})`);
   }
 }
 

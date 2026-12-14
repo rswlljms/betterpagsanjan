@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { PhoneCall, WifiOff } from "lucide-react";
+import { PhoneCall, TriangleAlert, WifiOff } from "lucide-react";
 import { ButtonLink } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Container } from "@/components/ui/container";
@@ -78,15 +78,30 @@ export default function OfflinePage() {
                     <span className="text-muted">
                       {number.label ?? "Phone"}
                     </span>
-                    <a
-                      href={`tel:${number.value.replace(/[^0-9+]/g, "")}`}
-                      className="font-semibold text-primary-800 hover:underline"
-                    >
-                      {number.value}
-                    </a>
+                    {contact.verification.status === "verified" ? (
+                      <a
+                        href={`tel:${number.value.replace(/[^0-9+]/g, "")}`}
+                        className="font-semibold text-primary-800 hover:underline"
+                      >
+                        {number.value}
+                      </a>
+                    ) : (
+                      <span className="font-medium text-slate-700">
+                        {number.value}
+                      </span>
+                    )}
                   </li>
                 ))}
               </ul>
+              {contact.caution ? (
+                <p className="mt-3 flex items-start gap-1.5 rounded-lg border border-amber-200 bg-amber-50 p-2.5 text-xs leading-relaxed text-amber-900">
+                  <TriangleAlert
+                    className="mt-0.5 size-3.5 shrink-0"
+                    aria-hidden
+                  />
+                  {contact.caution}
+                </p>
+              ) : null}
               <p className="mt-3 text-xs text-muted">
                 {contact.verification.status === "verified"
                   ? "Verified"

@@ -266,12 +266,17 @@ export default function GovernmentPage() {
                                       className="mt-0.5 size-3.5 shrink-0 text-primary-700"
                                       aria-hidden
                                     />
-                                    <a
-                                      href={`tel:${office.phone.replace(/[^0-9+]/g, "")}`}
-                                      className="font-medium text-link hover:underline"
-                                    >
-                                      {office.phone}
-                                    </a>
+                                    {office.verification.status ===
+                                    "verified" ? (
+                                      <a
+                                        href={`tel:${office.phone.replace(/[^0-9+]/g, "")}`}
+                                        className="font-medium text-link hover:underline"
+                                      >
+                                        {office.phone}
+                                      </a>
+                                    ) : (
+                                      <span>{office.phone}</span>
+                                    )}
                                   </p>
                                 ) : null}
                                 {office.email ? (
@@ -280,12 +285,17 @@ export default function GovernmentPage() {
                                       className="mt-0.5 size-3.5 shrink-0 text-primary-700"
                                       aria-hidden
                                     />
-                                    <a
-                                      href={`mailto:${office.email}`}
-                                      className="font-medium text-link hover:underline"
-                                    >
-                                      {office.email}
-                                    </a>
+                                    {office.verification.status ===
+                                    "verified" ? (
+                                      <a
+                                        href={`mailto:${office.email}`}
+                                        className="font-medium text-link hover:underline"
+                                      >
+                                        {office.email}
+                                      </a>
+                                    ) : (
+                                      <span>{office.email}</span>
+                                    )}
                                   </p>
                                 ) : null}
                                 {office.address ? (
