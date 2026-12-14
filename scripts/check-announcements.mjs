@@ -23,6 +23,9 @@ const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = resolve(SCRIPT_DIR, "..");
 const DEFAULT_BASE_URL = "https://www.pagsanjanlaguna.com";
 const DEFAULT_MAX_PAGES = 10;
+const MAX_NEW_POSTS = 50;
+const MAX_REDIRECTS = 3;
+const MAX_RESPONSE_BYTES = 2 * 1024 * 1024;
 const REQUEST_DELAY_MS = 350;
 const REQUEST_TIMEOUT_MS = 20_000;
 const USER_AGENT =
@@ -89,21 +92,40 @@ function decodeEntities(value) {
 }
 
 /**
- * Strips tags, decodes common entities, collapses whitespace, and normalizes
- * stylized Unicode (the portal sometimes publishes mathematical bold titles).
+ * Strips tags, decodes common entities, normalizes stylized Unicode (the portal
+ * sometimes publishes mathematical bold titles), and strips any entity-decoded
+ * or NFKC-introduced angle brackets before collapsing whitespace.
  */
 function htmlToText(value) {
   return decodeEntities(value.replace(/<[^>]*>/g, " "))
+    .normalize("NFKC")
+    .replace(/<[^>]*>/g, " ")
+    .replace(/[<>]/g, "")
+    .replace(/[\r\n\u0000-\u001f]+/g, " ")
     .replace(/\s+/g, " ")
-    .trim()
-    .normalize("NFKC");
+    .trim();
 }
 
-function absoluteUrl(value, baseUrl) {
+/**
+ * Resolves a scraped article href strictly within baseUrl's origin and
+ * canonical `/news/<id>` path; rejects off-origin, non-HTTP(S), or malformed URLs.
+ */
+function resolveArticleUrl(value, baseUrl, id) {
   try {
-    return new URL(value, baseUrl).href;
+    const base = new URL(baseUrl);
+    const resolved = new URL(value, base);
+    if (
+      resolved.protocol !== base.protocol ||
+      resolved.origin !== base.origin
+    ) {
+      return null;
+    }
+    if (!/^\/news\/\d+\/?$/.test(resolved.pathname)) {
+      return null;
+    }
+    return `${base.origin}/news/${id}`;
   } catch {
-    return value;
+    return null;
   }
 }
 
@@ -123,27 +145,91 @@ function pageUrl(baseUrl, page) {
   return url.href;
 }
 
-async function fetchHtml(url, label) {
-  let response;
-  try {
-    response = await fetch(url, {
-      headers: {
-        accept: "text/html,application/xhtml+xml",
-        "user-agent": USER_AGENT,
-      },
-      redirect: "follow",
-      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-    });
-  } catch (error) {
-    const detail = error instanceof Error ? error.message : String(error);
-    throw new Error(`Could not fetch ${label} (${url}): ${detail}`);
+async function readBoundedText(response, label, url) {
+  const contentLength = response.headers.get("content-length");
+  if (contentLength !== null) {
+    const declared = Number(contentLength);
+    if (Number.isFinite(declared) && declared > MAX_RESPONSE_BYTES) {
+      throw new Error(
+        `${label} exceeded ${MAX_RESPONSE_BYTES} byte limit (${url})`,
+      );
+    }
+  }
+  if (!response.body) return "";
+
+  const reader = response.body.getReader();
+  const chunks = [];
+  let total = 0;
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > MAX_RESPONSE_BYTES) {
+      await reader.cancel().catch(() => {});
+      throw new Error(
+        `${label} exceeded ${MAX_RESPONSE_BYTES} byte limit (${url})`,
+      );
+    }
+    chunks.push(value);
   }
 
-  if (!response.ok) {
-    throw new Error(`${label} returned HTTP ${response.status} (${url})`);
+  const combined = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    combined.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return new TextDecoder("utf-8").decode(combined);
+}
+
+async function fetchHtml(url, label, allowedOrigin) {
+  let currentUrl = url;
+
+  for (let hop = 0; hop <= MAX_REDIRECTS; hop += 1) {
+    const parsed = new URL(currentUrl);
+    if (
+      (parsed.protocol !== "http:" && parsed.protocol !== "https:") ||
+      parsed.origin !== allowedOrigin
+    ) {
+      throw new Error(`${label} refused off-origin fetch (${currentUrl})`);
+    }
+
+    let response;
+    try {
+      response = await fetch(currentUrl, {
+        headers: {
+          accept: "text/html,application/xhtml+xml",
+          "user-agent": USER_AGENT,
+        },
+        redirect: "manual",
+        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+      });
+    } catch (error) {
+      const detail = error instanceof Error ? error.message : String(error);
+      throw new Error(`Could not fetch ${label} (${currentUrl}): ${detail}`);
+    }
+
+    if (response.status >= 300 && response.status < 400) {
+      const location = response.headers.get("location");
+      if (!location || hop === MAX_REDIRECTS) {
+        throw new Error(
+          `${label} redirected too many times or lacked Location (${currentUrl})`,
+        );
+      }
+      currentUrl = new URL(location, currentUrl).href;
+      continue;
+    }
+
+    if (!response.ok) {
+      throw new Error(
+        `${label} returned HTTP ${response.status} (${currentUrl})`,
+      );
+    }
+
+    return readBoundedText(response, label, currentUrl);
   }
 
-  return response.text();
+  throw new Error(`${label} exceeded redirect limit (${url})`);
 }
 
 function extractArticleBlocks(html) {
@@ -217,12 +303,13 @@ function extractDetail(html, fallback) {
 }
 
 async function collectListing(baseUrl, maxPages) {
+  const allowedOrigin = new URL(baseUrl).origin;
   const posts = new Map();
 
   for (let page = 1; page <= maxPages; page += 1) {
     const url = pageUrl(baseUrl, page);
     log(`Reading listing page ${page}: ${url}`);
-    const html = await fetchHtml(url, `listing page ${page}`);
+    const html = await fetchHtml(url, `listing page ${page}`, allowedOrigin);
     const pagePosts = extractListingPosts(html);
 
     if (page === 1 && pagePosts.length === 0) {
@@ -233,10 +320,17 @@ async function collectListing(baseUrl, maxPages) {
 
     let added = 0;
     for (const post of pagePosts) {
+      const resolvedUrl = resolveArticleUrl(post.url, baseUrl, post.id);
+      if (!resolvedUrl) {
+        log(
+          `  warning: skipped off-origin or invalid article URL for post ${post.id}`,
+        );
+        continue;
+      }
       if (!posts.has(post.id)) {
         posts.set(post.id, {
           ...post,
-          url: absoluteUrl(post.url, baseUrl),
+          url: resolvedUrl,
         });
         added += 1;
       }
@@ -271,15 +365,25 @@ async function readReviewedIds(dataFile) {
   );
 }
 
-async function enrichNewPosts(posts) {
+async function enrichNewPosts(posts, allowedOrigin) {
+  const capped = posts.slice(0, MAX_NEW_POSTS);
+  if (posts.length > MAX_NEW_POSTS) {
+    log(
+      `  warning: capped enrichment at ${MAX_NEW_POSTS} of ${posts.length} unreviewed posts`,
+    );
+  }
   const items = [];
 
-  for (const [index, post] of posts.entries()) {
-    log(`Reading new post ${index + 1}/${posts.length}: ${post.url}`);
+  for (const [index, post] of capped.entries()) {
+    log(`Reading new post ${index + 1}/${capped.length}: ${post.url}`);
     let detail = { title: post.title, date: null, dateKnown: false };
 
     try {
-      const html = await fetchHtml(post.url, `news post ${post.id}`);
+      const html = await fetchHtml(
+        post.url,
+        `news post ${post.id}`,
+        allowedOrigin,
+      );
       detail = extractDetail(html, post);
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
@@ -294,7 +398,7 @@ async function enrichNewPosts(posts) {
       dateKnown: detail.dateKnown,
     });
 
-    if (index < posts.length - 1) {
+    if (index < capped.length - 1) {
       await sleep(REQUEST_DELAY_MS);
     }
   }
@@ -303,7 +407,11 @@ async function enrichNewPosts(posts) {
 }
 
 function escapeMarkdownTitle(value) {
-  return value.replace(/([\\[\]])/g, "\\$1");
+  return String(value ?? "")
+    .replace(/[\r\n\u0000-\u001f]+/g, " ")
+    .replace(/[<>]/g, "")
+    .replace(/([\\[\]()*`_~])/g, "\\$1")
+    .trim();
 }
 
 function buildMarkdown(report) {
@@ -450,7 +558,7 @@ async function main() {
 
   const newPosts = posts.filter((post) => !reviewedIds.has(post.id));
   const reviewedCount = posts.filter((post) => reviewedIds.has(post.id)).length;
-  const items = await enrichNewPosts(newPosts);
+  const items = await enrichNewPosts(newPosts, new URL(baseUrl).origin);
 
   const report = {
     checkedAt: new Date().toISOString(),

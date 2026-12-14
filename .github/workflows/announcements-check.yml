@@ -21,18 +21,20 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
 
       - name: Set up Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
-          node-version: 20
+          node-version: 22
 
       - name: Check the official portal
         run: npm run check:announcements
 
       - name: Open or update the review issue
-        uses: actions/github-script@v7
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7.1.0
         with:
           script: |
             const fs = require("node:fs");
@@ -45,10 +47,21 @@ jobs:
 
             const issues = await github.paginate(
               github.rest.issues.listForRepo,
-              { owner, repo, state: "open", per_page: 100 },
+              {
+                owner,
+                repo,
+                state: "open",
+                creator: "github-actions[bot]",
+                per_page: 100,
+              },
             );
             const existing = issues.find(
-              (issue) => !issue.pull_request && issue.title === title,
+              (issue) =>
+                !issue.pull_request &&
+                issue.user?.login === "github-actions[bot]" &&
+                issue.title === title &&
+                typeof issue.body === "string" &&
+                issue.body.includes(marker),
             );
 
             if (report.newCount === 0) {
@@ -81,11 +94,23 @@ jobs:
               "",
               "## New posts to review",
               "",
-              ...report.items.map((item) => {
-                const date = item.dateKnown ? item.date : "Date not retrieved";
-                const safeTitle = item.title.replace(/([\\[\]])/g, "\\$1");
-                return `- [ ] ${date} — [${safeTitle}](<${item.url}>)`;
-              }),
+              ...report.items
+                .filter(
+                  (item) =>
+                    typeof item.url === "string" &&
+                    /^https:\/\/www\.pagsanjanlaguna\.com\/news\/\d+\/?$/.test(
+                      item.url,
+                    ),
+                )
+                .map((item) => {
+                  const date = item.dateKnown ? item.date : "Date not retrieved";
+                  const safeTitle = String(item.title ?? "")
+                    .replace(/[\r\n\u0000-\u001f]+/g, " ")
+                    .replace(/[<>]/g, "")
+                    .replace(/([\\[\]()*`_~])/g, "\\$1")
+                    .trim() || `News post ${item.id}`;
+                  return `- [ ] ${date} — [${safeTitle}](<${item.url}>)`;
+                }),
               "",
               "## Review steps",
               "",
