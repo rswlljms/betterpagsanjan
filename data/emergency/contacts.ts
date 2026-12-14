@@ -56,13 +56,13 @@ export const emergencyContacts: EmergencyContact[] = [
       { label: "Mobile", value: "0995-964-8402" },
     ],
     previouslyPosted: ["0997-823-9254", "0963-986-6435", "321-2448"],
-    lastChecked: LAST_CHECKED,
+    lastChecked: "December 14, 2026",
     verification: {
       status: "verified",
       sourceId: "pagsanjan-legislative-portal",
       sourceUrl: "https://www.pagsanjanlaguna.com",
-      verifiedAt: "2026-09-04",
-      note: "Site-wide emergency directory on the municipal legislative portal. The current listing is treated as current; older Facebook-posted numbers are kept below as previously posted so the conflict stays visible.",
+      verifiedAt: "2026-12-14",
+      note: "Site-wide emergency directory on the municipal official portal (re-checked December 14, 2026). 0918-208-9305 is also published in the 2026 Citizen's Charter (printed p. 366, PDF p. 367) with email pagsanjanmdrrmo3@gmail.com. Older Facebook-posted numbers are kept below as previously posted so the conflict stays visible.",
     },
   },
   {
@@ -70,11 +70,11 @@ export const emergencyContacts: EmergencyContact[] = [
     name: "Pagsanjan Police Station (PNP)",
     description: "Philippine National Police station serving Pagsanjan.",
     numbers: [{ value: "821-0422" }, { value: "501-4054" }],
-    lastChecked: LAST_CHECKED,
+    lastChecked: "December 14, 2026",
     verification: {
       status: "pending",
       sourceId: "pagsanjan-mdrrmo-fb",
-      note: "Numbers were transcribed from the MDRRMO's official Facebook page through search indexing.",
+      note: "Numbers were transcribed from the MDRRMO's official Facebook page through search indexing. Re-checked December 14, 2026: the municipal portal's emergency directory still does not list PNP numbers, and official PNP regional pages could not be verified directly — call 911 first.",
     },
     caution:
       "Call 911 first in emergencies. These local numbers are transcribed from the MDRRMO's official Facebook page and may have changed — verify before relying on them.",
@@ -88,13 +88,13 @@ export const emergencyContacts: EmergencyContact[] = [
       { label: "Mobile", value: "0932-146-7933" },
     ],
     previouslyPosted: ["501-4520"],
-    lastChecked: LAST_CHECKED,
+    lastChecked: "December 14, 2026",
     verification: {
       status: "verified",
       sourceId: "pagsanjan-legislative-portal",
       sourceUrl: "https://www.pagsanjanlaguna.com",
-      verifiedAt: "2026-09-04",
-      note: "Site-wide emergency directory on the municipal legislative portal. A previously transcribed Facebook-posted number is kept below as previously posted so the conflict stays visible.",
+      verifiedAt: "2026-12-14",
+      note: "Site-wide emergency directory on the municipal official portal (re-checked December 14, 2026). A previously transcribed Facebook-posted number is kept below as previously posted so the conflict stays visible.",
     },
   },
   {
@@ -103,13 +103,13 @@ export const emergencyContacts: EmergencyContact[] = [
     description:
       "Municipal government trunkline. Office hours and department extensions have not yet been verified.",
     numbers: [{ value: "(049) 808-4057" }],
-    lastChecked: LAST_CHECKED,
+    lastChecked: "December 14, 2026",
     verification: {
       status: "verified",
       sourceId: "dti-cmci",
       sourceUrl: "https://cmci.dti.gov.ph/lgu-profile.php?lgu=Pagsanjan",
-      verifiedAt: "2026-09-03",
-      note: "As listed on the DTI CMCI LGU profile (LGU-supplied data).",
+      verifiedAt: "2026-12-14",
+      note: "As listed on the DTI CMCI LGU profile (LGU-supplied data; re-checked December 14, 2026).",
     },
   },
 ];

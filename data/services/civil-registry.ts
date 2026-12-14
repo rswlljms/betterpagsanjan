@@ -24,6 +24,8 @@ export const civilRegistryServices: GovernmentService[] = [
     ],
     office: {
       name: "Local Civil Registry Office (Municipal Civil Registrar's Office)",
+      phone: "(049) 539-3876",
+      email: "municipalcivilreg@gmail.com",
     },
     eligibility: [
       "Pagsanjan constituents.",
@@ -82,6 +84,8 @@ export const civilRegistryServices: GovernmentService[] = [
     ],
     office: {
       name: "Local Civil Registry Office (Municipal Civil Registrar's Office)",
+      phone: "(049) 539-3876",
+      email: "municipalcivilreg@gmail.com",
     },
     eligibility: [
       "Pagsanjan constituents and non-residents who married in Pagsanjan, Laguna, as listed in the charter. The marriage record must be registered in Pagsanjan.",
@@ -137,6 +141,8 @@ export const civilRegistryServices: GovernmentService[] = [
     ],
     office: {
       name: "Local Civil Registry Office (Municipal Civil Registrar's Office)",
+      phone: "(049) 539-3876",
+      email: "municipalcivilreg@gmail.com",
     },
     eligibility: [
       "Requests for death records registered in Pagsanjan. The charter lists Pagsanjan constituents and deaths of non-residents in Pagsanjan; confirm the requester's authority with the Local Civil Registry Office.",

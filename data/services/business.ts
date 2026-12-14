@@ -130,7 +130,11 @@ export const businessServices: GovernmentService[] = [
       "renovation permit",
       "fencing permit",
     ],
-    office: { name: "Office of the Building Official" },
+    office: {
+      name: "Office of the Building Official",
+      phone: "+63 915-813-1931",
+      email: "lgupagsanjan.engineering24@gmail.com",
+    },
     eligibility: [
       "Applicants for building permits for buildings and other structures in Pagsanjan, including citizens, businesses, and government entities.",
       "Simple examples in the charter include private garages up to 90 square meters, carports, agricultural buildings, and certain repairs or stand-alone permits. See the source for the complete classification list.",

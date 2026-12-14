@@ -100,7 +100,7 @@ export const sources: SourceRecord[] = [
     sourceType: "government",
     description:
       "Government-published LGU profile used for the Municipal Hall address, trunkline, mayor's name, and classification. Profile data is supplied by the LGU. Its listed website (pagsanjan.gov.ph) is superseded in this project by the municipality's current official portal, pagsanjanlaguna.com.",
-    accessedAt: LAST_CHECKED,
+    accessedAt: "December 2026",
   },
   {
     id: "pagsanjan-lgu-website",
@@ -127,8 +127,8 @@ export const sources: SourceRecord[] = [
     url: "https://www.pagsanjanlaguna.com",
     sourceType: "government",
     description:
-      "Current official website of the Municipality of Pagsanjan, titled “Bayan ng Pagsanjan Laguna | Official Government Portal” and labeled “Official Portal” on its homepage (verified October 2026). Runs the legislative information system: the searchable ordinance and resolution archive with official document PDFs, downloadable forms, the 2026 Citizen's Charter, the Executive and Legislative pages, municipal news, a site-wide emergency hotline directory, and a transparency seal. Content is stated to be in the public domain. Note: the portal uses a .com domain; the earlier .gov.ph site (pagsanjan.gov.ph) is still online as an archive of older disclosures.",
-    accessedAt: "October 2026",
+      "Current official website of the Municipality of Pagsanjan, titled “Bayan ng Pagsanjan Laguna | Official Government Portal” and labeled “Official Portal” on its homepage (verified October 2026; re-checked December 2026). Runs the legislative information system: the searchable ordinance and resolution archive with official document PDFs, downloadable forms, the 2026 Citizen's Charter, the Executive and Legislative pages, municipal news, a site-wide emergency hotline directory, and a transparency seal. Content is stated to be in the public domain. Note: the portal uses a .com domain; the earlier .gov.ph site (pagsanjan.gov.ph) is still online as an archive of older disclosures.",
+    accessedAt: "December 2026",
   },
   {
     id: "pagsanjan-citizens-charter",
@@ -137,8 +137,8 @@ export const sources: SourceRecord[] = [
     url: "https://www.pagsanjanlaguna.com/citizenscharter",
     sourceType: "government",
     description:
-      "Official 2026 Citizen's Charter published on the Municipality of Pagsanjan's official portal as a single 367-page PDF. Used to transcribe service requirements, steps, fees, and processing times. Service citations name both the printed page and the PDF page.",
-    accessedAt: "October 2026",
+      "Official 2026 Citizen's Charter published on the Municipality of Pagsanjan's official portal as a single 367-page PDF. Used to transcribe service requirements, steps, fees, processing times, and office feedback/contact blocks. Citations name both the printed page and the PDF page.",
+    accessedAt: "December 2026",
   },
 
   // ——— Secondary references (cross-checking) ———
@@ -205,7 +205,7 @@ export const sources: SourceRecord[] = [
     url: "https://commons.wikimedia.org",
     sourceType: "reference",
     description:
-      "Photographs of Pagsanjan Falls, the town arch, the church and belfry, and the Municipal Hall in the site’s local photo collection. Files by Kathleen Mae Tugano, Angelo Juan Ramos, Ramon FVelasquez, Ralff Nestor Nacor, Patrickroque01, and Elmer B. Domingo under CC BY 2.0 / CC BY-SA 3.0 / CC BY-SA 4.0; per-photo author, license, and file-page links live in data/tourism/hero-photos.ts. Images were downsized to 480px-wide JPEGs in September 2026 without other modification.",
+      "Photographs of Pagsanjan Falls, the town arch, the church and belfry, and the Municipal Hall in the site’s local photo collection. Files by Kathleen Mae Tugano, Angelo Juan Ramos, Ramon FVelasquez, Ralff Nestor Nacor, Patrickroque01, and Elmer B. Domingo under CC BY 2.0 / CC BY-SA 3.0 / CC BY-SA 4.0. See data/tourism/hero-photos.ts for each photographer, license and original file. The homepage crops a 1280px copy of Kathleen Mae Tugano’s photo downloaded in December 2026. The other photos are 480px JPEGs from September 2026.",
     accessedAt: LAST_CHECKED,
   },
 

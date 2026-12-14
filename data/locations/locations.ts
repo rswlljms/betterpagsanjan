@@ -102,16 +102,20 @@ export const civicLocations: CivicLocation[] = [
     name: "Pagsanjan Municipal Police Station",
     category: "emergency",
     description:
-      "Philippine National Police station serving Pagsanjan. For life-threatening emergencies call 911 first — local numbers can change.",
+      "Philippine National Police station serving Pagsanjan. Site in Barangay San Isidro confirmed by municipal ordinance and donation resolution. For life-threatening emergencies call 911 first — local numbers can change.",
+    address:
+      "Lot 898-C, Provincial Road to Lumban, Barangay San Isidro, Pagsanjan, Laguna",
     latitude: 14.2825492,
     longitude: 121.4575131,
     verification: {
-      status: "pending",
-      sourceId: "google-maps-pin",
-      sourceUrl: "https://maps.app.goo.gl/gjPeneDDX8hvi7ieA",
-      note: "Candidate lead: coordinates transcribed from a Google Maps place pin, approximate and not yet confirmed against a PNP or LGU source. Street address, hours, and contact numbers not yet verified.",
+      status: "verified",
+      sourceId: "pagsanjan-legislative-portal",
+      sourceUrl:
+        "https://www.pagsanjanlaguna.com/uploads/documents/649a42e6f2bc6MUNICIPAL%20ORDINANCE%20NO.%2008-2023.pdf",
+      verifiedAt: "2026-12-14",
+      note: "Site in Barangay San Isidro (Lot 898-C, Tax Declaration No. AC-19016-00254, bounded on the east by the Provincial Road to Lumban) confirmed by Municipal Ordinance No. 08-2023 (June 20, 2023) and Sangguniang Bayan Resolution No. 060-2024 (July 8, 2024). Map pin coordinates are transcribed from a contributor Google Maps pin (https://maps.app.goo.gl/gjPeneDDX8hvi7ieA) and fall within Barangay San Isidro — approximate, so confirm on site. Station hours and direct local phone numbers remain unverified; call 911 first.",
     },
-    lastChecked: LAST_CHECKED,
+    lastChecked: "December 14, 2026",
   },
   {
     id: "pagsanjan-fire-station",
@@ -119,16 +123,37 @@ export const civicLocations: CivicLocation[] = [
     name: "Pagsanjan Fire Station",
     category: "emergency",
     description:
-      "Bureau of Fire Protection station serving Pagsanjan. For fire emergencies call 911 first — local numbers can change.",
+      "Bureau of Fire Protection station serving Pagsanjan. Site in Barangay San Isidro confirmed by municipal resolution. Verified mobile hotlines (0998-983-1307, 0932-146-7933) are listed on the Emergency page; call 911 first.",
+    address: "Lot 898-B, Barangay San Isidro, Pagsanjan, Laguna",
     latitude: 14.2826748,
     longitude: 121.4574761,
     verification: {
-      status: "pending",
-      sourceId: "google-maps-pin",
-      sourceUrl: "https://maps.app.goo.gl/jqUqrUfhstuM1iUx7",
-      note: "Candidate lead: coordinates transcribed from a Google Maps place pin, approximate and not yet confirmed against a BFP or LGU source. Street address, hours, and contact numbers not yet verified.",
+      status: "verified",
+      sourceId: "pagsanjan-legislative-portal",
+      sourceUrl:
+        "https://www.pagsanjanlaguna.com/uploads/documents/650be4770ebcdRESOLUTION%20NO.%2084-2023.pdf",
+      verifiedAt: "2026-12-14",
+      note: "Site in Barangay San Isidro (Lot 898-B, Tax Declaration No. AC-19016-00254) confirmed by Sangguniang Bayan Resolution No. 84-2023 (September 12, 2023) and earlier usufruct Resolution No. 53-2019 (July 17, 2019). Map pin coordinates are transcribed from a contributor Google Maps pin (https://maps.app.goo.gl/jqUqrUfhstuM1iUx7) and fall within Barangay San Isidro — approximate, so confirm on site. Station office hours remain unverified.",
     },
-    lastChecked: LAST_CHECKED,
+    lastChecked: "December 14, 2026",
+  },
+  {
+    id: "menro-office",
+    slug: "menro-office",
+    name: "Municipal Environment and Natural Resources Office (MENRO)",
+    category: "government",
+    description:
+      "Handles environmental clearances, tree-cutting No Objection Certificates, solid waste management compliance assistance, and environmental complaints. Office hours published in the 2026 Citizen's Charter: 8:00 AM–5:00 PM.",
+    address: "National Highway, Barangay San Isidro, Pagsanjan, Laguna",
+    verification: {
+      status: "verified",
+      sourceId: "pagsanjan-citizens-charter",
+      sourceUrl:
+        "https://www.pagsanjanlaguna.com/charter_documents/1791773600_6acc4ba076ef8.pdf#page=278",
+      verifiedAt: "2026-12-14",
+      note: "Address, office hours (8:00am - 5:00pm), phone (0918-267-2649), and email verified from the 2026 Citizen's Charter, MENRO Contact Information, printed p. 277 (PDF p. 278). Map pin coordinates have not yet been verified.",
+    },
+    lastChecked: "December 14, 2026",
   },
   {
     id: "pagsanjan-rural-health-unit",

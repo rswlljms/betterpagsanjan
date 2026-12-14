@@ -88,7 +88,11 @@ export const communityServices: GovernmentService[] = [
       "free medicine",
       "health center",
     ],
-    office: { name: "Municipal Health Office" },
+    office: {
+      name: "Municipal Health Office",
+      phone: "(049) 539-3110",
+      email: "pagsanjanrhu_laguna@yahoo.com",
+    },
     eligibility: ["Open to all, as stated in the charter."],
     requirements: [
       "Patient's Referral Record (1 original), from the Barangay Health Station of residence.",
@@ -127,7 +131,7 @@ export const communityServices: GovernmentService[] = [
       sourceUrl:
         "https://www.pagsanjanlaguna.com/charter_documents/1791773600_6acc4ba076ef8.pdf#page=181",
       verifiedAt: "2026-10-27",
-      note: "Summarized from the 2026 Citizen's Charter, Municipal Health Office service 1, printed pp. 180–181 (PDF pp. 181–182). Covers general consultation only. Published time totals conflict; some steps are conditional. Clinic schedules and contact details remain unverified.",
+      note: "Summarized from the 2026 Citizen's Charter, Municipal Health Office service 1, printed pp. 180–181 (PDF pp. 181–182), with office phone and email from printed p. 223 (PDF p. 224). Covers general consultation only. Published time totals conflict; some steps are conditional. General clinic hours and street address remain unverified.",
     },
     lastChecked: "October 27, 2026",
     featured: true,
@@ -148,7 +152,10 @@ export const communityServices: GovernmentService[] = [
       "seniors assistance",
       "ra 9994",
     ],
-    office: { name: "Office for Senior Citizens Affairs (OSCA)" },
+    office: {
+      name: "Office for Senior Citizens Affairs (OSCA) — MSWDO",
+      email: "mswdopagsanjan@gmail.com",
+    },
     eligibility: [
       "Qualified Filipino citizens aged 60 or above who are senior citizens of Pagsanjan, applying for an ID for the first time.",
     ],
