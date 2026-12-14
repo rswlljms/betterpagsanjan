@@ -14,10 +14,9 @@ export interface HeroPhoto {
 
 /**
  * Local photo collection — real photographs of Pagsanjan landmarks,
- * downloaded from Wikimedia Commons (September 2026) and downsized to
- * 480px-wide JPEGs for mobile bandwidth. Each entry keeps its author and
- * license so credit stays attached to the file (CC BY / CC BY-SA
- * attribution requirement).
+ * downloaded from Wikimedia Commons. The homepage uses a 1280px source
+ * with responsive delivery through next/image. Other photos are 480px wide.
+ * Each entry keeps its author and license for attribution.
  */
 export const heroPhotos: HeroPhoto[] = [
   {
