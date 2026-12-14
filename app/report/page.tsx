@@ -110,10 +110,11 @@ export default function ReportPage() {
             What do you want to report?
           </h2>
           <p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted">
-            Choose a category to see what counts, which office usually handles
-            it, and what to prepare before you contact the official channel.
-            Office mappings are general guidance — confirm routing with the
-            Municipal Hall or your barangay hall.
+            Choose a category to see what counts, which office handles it, and
+            what to prepare before you contact the official channel. Where
+            verified, office contacts come from the 2026 Pagsanjan
+            Citizen&apos;s Charter; pending categories remain general guidance —
+            confirm routing with the Municipal Hall or your barangay hall.
           </p>
           <ul className="mt-6 grid list-none gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {reportingCategories.map((category) => {
@@ -154,12 +155,12 @@ export default function ReportPage() {
                       <p className="mt-3 text-xs font-semibold uppercase tracking-wider text-muted">
                         Where to report
                       </p>
-                      <p className="mt-1 text-sm leading-relaxed text-slate-700">
+                      <p className="mt-1 text-sm leading-relaxed text-slate-700 [overflow-wrap:anywhere]">
                         {office ? (
                           <>
                             {office.name}.{" "}
                             <Link
-                              href="/government"
+                              href={`/government#office-${office.id}`}
                               className="font-medium text-link hover:underline"
                             >
                               View in the government directory
@@ -172,6 +173,29 @@ export default function ReportPage() {
                           <> {category.officeNote}</>
                         ) : null}
                       </p>
+                      {office &&
+                      office.verification.status === "verified" &&
+                      (office.phone || office.email) ? (
+                        <p className="mt-2 text-xs leading-relaxed text-slate-700 [overflow-wrap:anywhere]">
+                          {office.phone ? (
+                            <a
+                              href={`tel:${office.phone.replace(/[^0-9+]/g, "")}`}
+                              className="font-semibold text-link tabular-nums hover:underline"
+                            >
+                              {office.phone}
+                            </a>
+                          ) : null}
+                          {office.phone && office.email ? " · " : null}
+                          {office.email ? (
+                            <a
+                              href={`mailto:${office.email}`}
+                              className="font-medium text-link hover:underline"
+                            >
+                              {office.email}
+                            </a>
+                          ) : null}
+                        </p>
+                      ) : null}
                       <p className="mt-3 text-xs font-semibold uppercase tracking-wider text-muted">
                         What to prepare
                       </p>
@@ -276,8 +300,9 @@ export default function ReportPage() {
           </div>
           <SourceAttribution
             className="mt-4 max-w-3xl"
-            sourceId="dti-cmci"
-            note="Municipal Hall trunkline as listed on the DTI CMCI LGU profile (LGU-supplied data). Office routing above is general guidance — confirm with the Municipal Hall or your barangay hall. Reporting guidance written by BetterPagsanjan; it is not an official government procedure."
+            sourceId="pagsanjan-citizens-charter"
+            lastChecked="December 14, 2026"
+            note="Verified office mappings and contacts (MENRO, GSO, Municipal Engineering, and MDRRMO) come from the 2026 Pagsanjan Citizen's Charter. The Municipal Hall trunkline is listed on the DTI CMCI LGU profile (re-checked December 14, 2026). Pending categories remain general guidance written by BetterPagsanjan — confirm routing with the Municipal Hall or your barangay hall."
           />
         </section>
       </Container>

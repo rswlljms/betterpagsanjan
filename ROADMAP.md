@@ -1,6 +1,6 @@
 # BetterPagsanjan roadmap
 
-Updated: October 31, 2026.
+Updated: December 14, 2026.
 
 BetterPagsanjan is an independent civic information project, not an official
 municipal service. This roadmap supplements the priorities in `AGENTS.md`.
@@ -52,11 +52,30 @@ passed for this content increment; the remaining quality-gate work is below.
 
 ### 3. Verify local contact and location information
 
-- [ ] Verify contacts/hours for the offices serving the priority services.
+- [x] Verify available contacts/hours for municipal offices from the 2026
+      Citizen's Charter (December 14, 2026): 16 offices now carry verified
+      charter phone numbers and/or emails (including Civil Registrar, Health,
+      MSWDO, MPDO, Engineering, OBO, MENRO, GSO, MDRRMO, Sangguniang Bayan, and
+      Vice Mayor), surfaced on `/government`, `/services/[slug]`, and `/report`.
+      Office hours (except MENRO) and direct contacts for the Mayor, Treasurer,
+      Assessor, and BPLO are not published in the charter and remain pending.
 - [ ] Recheck emergency contacts, especially the pending PNP numbers.
-- [ ] Confirm candidate facility pins and evacuation facilities using
-      authoritative location evidence.
-- [ ] Expand barangay contact information and the government roster only when
+      (December 14, 2026: MDRRMO, BFP, and Municipal Hall trunkline re-verified
+      against the official portal, 2026 Charter, and DTI CMCI; PNP local
+      numbers remain pending because the official portal still omits them and
+      regional PNP directories block automated access.)
+- [ ] Confirm remaining candidate facility pins and evacuation facilities using
+      authoritative location evidence. (December 14, 2026: Police Station and
+      Fire Station sites in Barangay San Isidro confirmed via Municipal
+      Ordinance No. 08-2023 and Resolutions No. 84-2023 and 060-2024, and
+      MENRO's Barangay San Isidro address confirmed via the 2026 Charter.
+      Health facilities, barangay halls, exact coordinates, and an official
+      list of designated evacuation centers remain pending.)
+- [x] Expand the government roster from dated sources (December 14, 2026): full
+      Sangguniang Bayan roster (Vice Mayor, 8 regular members, ABC President,
+      SK President, and SB Secretary) verified against signed Resolution No.
+      186-2026 (November 23, 2026) and the official Legislative directory.
+- [ ] Expand barangay contact information and office addresses only when
       supported by dated sources.
 - [ ] Migrate remaining shared freshness labels to per-record dates as each
       record is actually reviewed; never advance dates in bulk.

@@ -13,6 +13,29 @@ internal mechanics.
 
 ### Added
 
+- Full verified Sangguniang Bayan roster on `/government`: all eight regular
+  councilors, the ABC and SK Federation ex-officio presidents, and the
+  Sangguniang Bayan Secretary, verified against signed Resolution No. 186-2026
+  (November 23, 2026) and the official Legislative directory.
+- Verified municipal office contacts from the 2026 Pagsanjan Citizen's Charter
+  across sixteen offices — including Civil Registrar, Municipal Health Office,
+  MSWDO, MPDO, Municipal Engineering, Office of the Building Official, MENRO
+  (with address and 8:00 AM–5:00 PM hours), GSO, MDRRMO, Sangguniang Bayan,
+  Office of the Vice Mayor, Agriculture, Tourism, Accounting, HRMO, and BAC —
+  displayed on `/government`, `/services/[slug]`, and `/report` with PDF page
+  citations. Offices without published charter contacts (Mayor, Treasurer,
+  Assessor, and separate BPLO) remain honestly marked pending.
+- Verified Barangay San Isidro site addresses for the Pagsanjan Municipal
+  Police Station (Lot 898-C, Municipal Ordinance No. 08-2023 and Resolution No.
+  060-2024), Pagsanjan Fire Station (Lot 898-B, Resolution No. 84-2023), and
+  MENRO (National Highway, 2026 Citizen's Charter) on `/map`, keeping
+  contributor pin coordinates clearly labeled as approximate.
+- Verified community issue reporting routes on `/report` for garbage and
+  environment (MENRO), streetlights (GSO), flooding (MDRRMO), and road damage /
+  public facilities (Municipal Engineering), with direct verified office links
+  and contact details; drainage, traffic, and general concerns remain pending.
+- Re-verified MDRRMO, BFP, and Municipal Hall emergency numbers as of December
+  14, 2026; PNP local numbers remain pending with a 911-first caution.
 - Fifteen more reviewed municipal news summaries cover the October–November
   2026 feed: the circular energy and housing agreement, the 16-barangay
   assistance release, the DILG Full Disclosure Policy citation, Undas 2026

@@ -135,9 +135,9 @@ export default function MapPage() {
 
         <SourceAttribution
           className="mt-8 max-w-3xl"
-          sourceId="dti-cmci"
-          lastChecked="September 2026"
-          note="Municipal Hall address from the DTI CMCI LGU profile (LGU-supplied data). Amber pins are candidate leads from map pins, kept pending until confirmed against an authoritative source."
+          sourceId="pagsanjan-legislative-portal"
+          lastChecked="December 14, 2026"
+          note="Police Station and Fire Station Barangay San Isidro lots are confirmed by Municipal Ordinance No. 08-2023 and Sangguniang Bayan Resolutions No. 84-2023 and 060-2024; MENRO's address comes from the 2026 Citizen's Charter (printed p. 277). Municipal Hall address is from the DTI CMCI LGU profile (September 2026). Coordinates on pinned facilities remain approximate map pins — confirm on site. Amber pins are unverified candidate leads."
         />
         <SourceAttribution
           className="mt-3 max-w-3xl"

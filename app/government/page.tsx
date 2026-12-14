@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ExternalLink, Info, Mail, MapPin, Phone } from "lucide-react";
+import { Clock, ExternalLink, Info, Mail, MapPin, Phone } from "lucide-react";
 import { PageHero } from "@/components/civic/page-hero";
 import { SourceAttribution } from "@/components/civic/source-attribution";
+import { VerificationBadge } from "@/components/civic/verification-badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Container } from "@/components/ui/container";
 import { offices } from "@/data/government/offices";
@@ -10,6 +11,7 @@ import { officials } from "@/data/government/officials";
 import { getServiceBySlug } from "@/data/services";
 import { site } from "@/data/site";
 import { getSource } from "@/data/sources";
+import { formatLongDate } from "@/lib/format";
 import type { OfficeGroup } from "@/types/civic";
 import { canonical } from "@/lib/metadata";
 
@@ -104,7 +106,7 @@ export default function GovernmentPage() {
                 <span>
                   {officialWebsiteHost} — official website
                   <span className="block text-xs font-normal text-muted">
-                    Checked on the portal itself — October 2026
+                    Checked on the portal itself — December 2026
                   </span>
                 </span>
               </a>
@@ -113,8 +115,8 @@ export default function GovernmentPage() {
           <SourceAttribution
             className="mt-3 max-w-3xl"
             sourceId="dti-cmci"
-            lastChecked="September 2026"
-            note="LGU-supplied profile data published on the DTI CMCI website. Office hours and department extensions have not yet been verified."
+            lastChecked="December 14, 2026"
+            note="LGU-supplied profile data published on the DTI CMCI website (re-checked December 14, 2026). General Municipal Hall office hours and department extensions have not yet been verified; see individual offices below for 2026 Citizen's Charter contacts."
           />
         </section>
 
@@ -139,8 +141,16 @@ export default function GovernmentPage() {
                       {official.name}
                     </p>
                     <p className="mt-2 text-xs leading-relaxed text-muted">
-                      Source: {source?.name ?? official.sourceId} · Verified:{" "}
-                      {official.verifiedAt}
+                      Source:{" "}
+                      <a
+                        href={official.sourceUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-medium text-link hover:underline"
+                      >
+                        {source?.name ?? official.sourceId}
+                      </a>{" "}
+                      · Verified: {formatLongDate(official.verifiedAt)}
                     </p>
                     {official.note ? (
                       <p className="mt-2 text-xs leading-relaxed text-muted">
@@ -151,30 +161,23 @@ export default function GovernmentPage() {
                 </Card>
               );
             })}
-            <div className="flex flex-col justify-center rounded-lg border border-dashed border-slate-300 bg-surface p-5 text-sm">
-              <p className="text-xs font-semibold uppercase tracking-wider text-muted">
-                Sangguniang Bayan members
-              </p>
-              <p className="mt-1 italic text-muted">
-                Full roster on the{" "}
-                <a
-                  href={`${site.legislativePortal}/legislative`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="font-medium not-italic text-primary-700 hover:underline"
-                >
-                  official legislative portal
-                </a>{" "}
-                — being verified for this directory.
-              </p>
-            </div>
           </div>
           <p className="mt-4 flex max-w-3xl items-start gap-2 text-sm leading-relaxed text-muted">
             <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
-            BetterPagsanjan publishes officials only when their names can be
-            checked against an official government source. For the complete and
-            current roster, verify with the official channels of the
-            Municipality of Pagsanjan.
+            <span>
+              BetterPagsanjan publishes officials only when their names can be
+              checked against an official government source. For the latest
+              updates and committee assignments, check the{" "}
+              <a
+                href={`${site.legislativePortal}/legislative`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-medium text-primary-700 hover:underline"
+              >
+                official legislative portal
+              </a>
+              .
+            </span>
           </p>
         </section>
 
@@ -204,49 +207,129 @@ export default function GovernmentPage() {
                   {groupLabels[group]}
                 </h3>
                 <ul className="mt-3 grid list-none gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                  {groupOffices.map((office) => (
-                    <li
-                      key={office.id}
-                      id={`office-${office.id}`}
-                      tabIndex={-1}
-                      className="h-full rounded-xl target:outline-2 target:outline-link"
-                    >
-                      <Card className="h-full">
-                        <CardContent className="flex h-full flex-col pt-5">
-                          <p className="font-semibold leading-snug text-ink">
-                            {office.name}
-                          </p>
-                          <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
-                            {office.description}
-                          </p>
-                          {office.statutoryBasis ? (
-                            <p className="mt-2 text-xs text-muted">
-                              Legal basis: {office.statutoryBasis}
-                            </p>
-                          ) : null}
-                          {office.services && office.services.length > 0 ? (
-                            <div className="mt-3 flex flex-wrap gap-1.5">
-                              {office.services.map((slug) => {
-                                const service = getServiceBySlug(slug);
-                                return (
-                                  <Link
-                                    key={slug}
-                                    href={`/services/${slug}`}
-                                    className="rounded-full border border-line bg-bp-info-banner-bg px-3 py-1 text-xs font-medium text-bp-graphite transition-colors hover:border-bp-stone hover:text-bp-ink"
-                                  >
-                                    {service?.title ?? slug}
-                                  </Link>
-                                );
-                              })}
+                  {groupOffices.map((office) => {
+                    const hasContactDetails = Boolean(
+                      office.phone ||
+                      office.email ||
+                      office.address ||
+                      office.officeHours,
+                    );
+                    const officeSource = office.verification.sourceId
+                      ? getSource(office.verification.sourceId)
+                      : undefined;
+                    return (
+                      <li
+                        key={office.id}
+                        id={`office-${office.id}`}
+                        tabIndex={-1}
+                        className="h-full rounded-xl target:outline-2 target:outline-link"
+                      >
+                        <Card className="h-full">
+                          <CardContent className="flex h-full flex-col pt-5 [overflow-wrap:anywhere]">
+                            <div className="mb-2">
+                              <VerificationBadge
+                                verification={office.verification}
+                              />
                             </div>
-                          ) : null}
-                          <p className="mt-auto pt-3 text-xs italic text-muted">
-                            Contact details not yet verified
-                          </p>
-                        </CardContent>
-                      </Card>
-                    </li>
-                  ))}
+                            <p className="font-semibold leading-snug text-ink">
+                              {office.name}
+                            </p>
+                            <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
+                              {office.description}
+                            </p>
+                            {office.statutoryBasis ? (
+                              <p className="mt-2 text-xs text-muted">
+                                Legal basis: {office.statutoryBasis}
+                              </p>
+                            ) : null}
+                            {office.services && office.services.length > 0 ? (
+                              <div className="mt-3 flex flex-wrap gap-1.5">
+                                {office.services.map((slug) => {
+                                  const service = getServiceBySlug(slug);
+                                  return (
+                                    <Link
+                                      key={slug}
+                                      href={`/services/${slug}`}
+                                      className="rounded-full border border-line bg-bp-info-banner-bg px-3 py-1 text-xs font-medium text-bp-graphite transition-colors hover:border-bp-stone hover:text-bp-ink"
+                                    >
+                                      {service?.title ?? slug}
+                                    </Link>
+                                  );
+                                })}
+                              </div>
+                            ) : null}
+                            {hasContactDetails ? (
+                              <div className="mt-auto space-y-1.5 border-t border-line pt-3 text-xs text-slate-700">
+                                {office.phone ? (
+                                  <p className="flex items-start gap-1.5 tabular-nums">
+                                    <Phone
+                                      className="mt-0.5 size-3.5 shrink-0 text-primary-700"
+                                      aria-hidden
+                                    />
+                                    <a
+                                      href={`tel:${office.phone.replace(/[^0-9+]/g, "")}`}
+                                      className="font-medium text-link hover:underline"
+                                    >
+                                      {office.phone}
+                                    </a>
+                                  </p>
+                                ) : null}
+                                {office.email ? (
+                                  <p className="flex items-start gap-1.5">
+                                    <Mail
+                                      className="mt-0.5 size-3.5 shrink-0 text-primary-700"
+                                      aria-hidden
+                                    />
+                                    <a
+                                      href={`mailto:${office.email}`}
+                                      className="font-medium text-link hover:underline"
+                                    >
+                                      {office.email}
+                                    </a>
+                                  </p>
+                                ) : null}
+                                {office.address ? (
+                                  <p className="flex items-start gap-1.5">
+                                    <MapPin
+                                      className="mt-0.5 size-3.5 shrink-0 text-primary-700"
+                                      aria-hidden
+                                    />
+                                    <span>{office.address}</span>
+                                  </p>
+                                ) : null}
+                                {office.officeHours ? (
+                                  <p className="flex items-start gap-1.5">
+                                    <Clock
+                                      className="mt-0.5 size-3.5 shrink-0 text-primary-700"
+                                      aria-hidden
+                                    />
+                                    <span>{office.officeHours}</span>
+                                  </p>
+                                ) : null}
+                                {office.verification.sourceUrl ? (
+                                  <p className="pt-1 text-muted">
+                                    Source:{" "}
+                                    <a
+                                      href={office.verification.sourceUrl}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="font-medium text-link hover:underline"
+                                    >
+                                      {officeSource?.name ?? "Official source"}
+                                    </a>
+                                  </p>
+                                ) : null}
+                              </div>
+                            ) : (
+                              <p className="mt-auto pt-3 text-xs italic text-muted">
+                                Contact details not yet verified
+                              </p>
+                            )}
+                          </CardContent>
+                        </Card>
+                      </li>
+                    );
+                  })}
                 </ul>
               </div>
             );

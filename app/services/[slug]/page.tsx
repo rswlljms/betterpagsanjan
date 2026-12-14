@@ -1,7 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Building2, ExternalLink, MapPin } from "lucide-react";
+import {
+  Building2,
+  Clock,
+  ExternalLink,
+  Mail,
+  MapPin,
+  Phone,
+} from "lucide-react";
 import { PrintChecklist } from "@/components/civic/print-checklist";
 import { Breadcrumbs } from "@/components/civic/breadcrumbs";
 import { ServiceCard } from "@/components/civic/service-card";
@@ -323,10 +330,44 @@ export default async function ServicePage({ params }: ServicePageProps) {
                 Responsible office
               </CardTitle>
             </CardHeader>
-            <CardContent className="space-y-2 text-sm">
+            <CardContent className="space-y-2 text-sm [overflow-wrap:anywhere]">
               <p className="font-medium text-slate-900">
                 {service.office?.name ?? "Not yet available"}
               </p>
+              {service.office?.phone ? (
+                <p className="flex items-start gap-2 tabular-nums text-slate-700">
+                  <Phone
+                    className="mt-0.5 size-4 shrink-0 text-primary-700"
+                    aria-hidden
+                  />
+                  <a
+                    href={`tel:${service.office.phone.replace(/[^0-9+]/g, "")}`}
+                    className="font-medium text-link underline hover:decoration-2"
+                  >
+                    {service.office.phone}
+                  </a>
+                </p>
+              ) : null}
+              {service.office?.email ? (
+                <p className="flex items-start gap-2 text-slate-700">
+                  <Mail
+                    className="mt-0.5 size-4 shrink-0 text-primary-700"
+                    aria-hidden
+                  />
+                  <a
+                    href={`mailto:${service.office.email}`}
+                    className="font-medium text-link underline hover:decoration-2"
+                  >
+                    {service.office.email}
+                  </a>
+                </p>
+              ) : null}
+              {service.office?.officeHours ? (
+                <p className="flex items-start gap-2 text-muted">
+                  <Clock className="mt-0.5 size-4 shrink-0" aria-hidden />
+                  {service.office.officeHours}
+                </p>
+              ) : null}
               {service.office?.address ? (
                 <p className="flex gap-2 text-muted">
                   <MapPin className="mt-0.5 size-4 shrink-0" aria-hidden />
@@ -334,8 +375,9 @@ export default async function ServicePage({ params }: ServicePageProps) {
                 </p>
               ) : (
                 <p className="text-muted">
-                  Office address and hours are not yet verified. Municipal Hall
-                  contact details are on the{" "}
+                  {service.office?.phone || service.office?.email
+                    ? "Office address and hours are not yet verified. More office contacts are on the "
+                    : "Office address, hours, and direct contacts are not yet verified. Municipal Hall details are on the "}
                   <Link
                     href="/government"
                     className="text-link underline hover:decoration-2"
