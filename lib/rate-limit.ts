@@ -1,13 +1,12 @@
+import { isIP } from "node:net";
+
 /**
  * Sliding-window rate limiter for the assistant API (AGENTS.md §47).
  *
- * Deployment note: counters live in module memory. On one long-lived Node
- * process that is a real per-visitor limit. On Vercel each serverless
- * instance keeps its own map, so a visitor can get `max` requests per warm
- * instance rather than per site — still a useful brake on bursts and on
- * repeated traffic to one instance, but not a global quota. Replace the
- * store with a shared one (Upstash Redis, Vercel KV) when the assistant
- * sees traffic that makes the difference matter.
+ * shortcut: counters live in module memory (per-instance on Vercel serverless,
+ * not a global quota); upgrade to a shared store (Upstash Redis / Vercel KV)
+ * plus Vercel Firewall rate limiting when assistant traffic makes cross-instance
+ * enforcement matter.
  */
 
 export interface RateLimitResult {
@@ -28,6 +27,7 @@ export interface RateLimiterOptions {
 }
 
 const DEFAULT_MAX_KEYS = 5_000;
+const MAX_KEY_LENGTH = 64;
 
 /**
  * Creates a limiter that never records a rejected request, so a caller
@@ -55,7 +55,8 @@ export function createRateLimiter({
     // between requests, so an interval would not fire reliably.
     if (now - lastSweep >= windowMs) sweep(now);
 
-    const hits = (buckets.get(key) ?? []).filter(
+    const normalizedKey = key.slice(0, MAX_KEY_LENGTH);
+    const hits = (buckets.get(normalizedKey) ?? []).filter(
       (time) => now - time < windowMs,
     );
 
@@ -71,13 +72,16 @@ export function createRateLimiter({
     }
 
     hits.push(now);
-    buckets.set(key, hits);
+    // Delete-then-set refreshes Map insertion order so eviction is LRU rather
+    // than dropping the first-seen active caller.
+    buckets.delete(normalizedKey);
+    buckets.set(normalizedKey, hits);
 
-    // Evict the oldest key rather than refusing new callers: a flood of
-    // distinct addresses must not lock out everyone else.
+    // Evict the least-recently-used key rather than refusing new callers: a
+    // flood of distinct addresses must not lock out everyone else.
     if (buckets.size > maxKeys) {
       const oldestKey = buckets.keys().next().value;
-      if (oldestKey !== undefined && oldestKey !== key) {
+      if (oldestKey !== undefined && oldestKey !== normalizedKey) {
         buckets.delete(oldestKey);
       }
     }
@@ -86,29 +90,51 @@ export function createRateLimiter({
   };
 }
 
+function parseIp(raw: string | null | undefined): string | null {
+  if (!raw) return null;
+  let value = raw.trim();
+  if (!value || value.length > MAX_KEY_LENGTH) return null;
+  // Unwrap bracketed IPv6 literals with optional port (e.g. "[2001:db8::1]:443").
+  if (value.startsWith("[")) {
+    const end = value.indexOf("]");
+    if (end > 1) value = value.slice(1, end);
+  }
+  return isIP(value) !== 0 ? value : null;
+}
+
+function lastForwardedIp(header: string | null): string | null {
+  if (!header) return null;
+  const hops = header.split(",");
+  for (let i = hops.length - 1; i >= 0; i -= 1) {
+    const ip = parseIp(hops[i]);
+    if (ip) return ip;
+  }
+  return null;
+}
+
 /**
  * Best-effort client address for rate limiting.
  *
- * Both headers can be supplied by the caller, and the leftmost
- * `x-forwarded-for` entry always is when a proxy appends. The rightmost
- * entry is the hop our own platform wrote, so it is the least spoofable
- * choice available without trusting a specific proxy configuration. This
- * identifier is only used to meter a free assistant; it is not an
- * authorization boundary.
+ * Only accepts syntactically valid IP literals (via node:net isIP) to prevent
+ * arbitrary oversized or forged non-IP bucket keys. On Vercel, prefers Vercel's
+ * edge-populated `x-vercel-forwarded-for` / `x-real-ip`. Behind generic proxies,
+ * prefers the rightmost `x-forwarded-for` hop appended by the reverse proxy over
+ * an unstripped client-supplied `x-real-ip`. This identifier meters a free
+ * assistant and is not an authorization boundary.
  */
 export function clientIp(request: Request): string {
-  const realIp = request.headers.get("x-real-ip")?.trim();
-  if (realIp) return realIp;
-
-  const forwarded = request.headers.get("x-forwarded-for");
-  if (forwarded) {
-    const hops = forwarded
-      .split(",")
-      .map((hop) => hop.trim())
-      .filter(Boolean);
-    const lastHop = hops.at(-1);
-    if (lastHop) return lastHop;
+  if (process.env.VERCEL) {
+    const vercelIp =
+      lastForwardedIp(request.headers.get("x-vercel-forwarded-for")) ??
+      parseIp(request.headers.get("x-real-ip"));
+    if (vercelIp) return vercelIp;
   }
+
+  const forwardedIp = lastForwardedIp(request.headers.get("x-forwarded-for"));
+  if (forwardedIp) return forwardedIp;
+
+  const realIp = parseIp(request.headers.get("x-real-ip"));
+  if (realIp) return realIp;
 
   return "unknown";
 }
