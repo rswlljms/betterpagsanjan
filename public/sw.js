@@ -9,8 +9,10 @@
  * Cached content can be stale. The /offline page says so explicitly, and
  * the /emergency page carries its own cached-copy notice.
  */
-const VERSION = "v4";
-const CACHE_NAME = `betterpagsanjan-${VERSION}`;
+const VERSION = "v5";
+const PRECACHE_NAME = `betterpagsanjan-precache-${VERSION}`;
+const RUNTIME_CACHE_NAME = `betterpagsanjan-runtime-${VERSION}`;
+const ACTIVE_CACHES = new Set([PRECACHE_NAME, RUNTIME_CACHE_NAME]);
 const PRECACHE = [
   "/offline",
   "/emergency",
@@ -18,11 +20,22 @@ const PRECACHE = [
   "/images/favicon/favicon-192.png",
 ];
 const MAX_RUNTIME_ENTRIES = 60;
+const FALLBACK_OFFLINE_HTML =
+  '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Offline — BetterPagsanjan</title></head><body style="font-family:system-ui,sans-serif;max-width:36rem;margin:3rem auto;padding:0 1rem;line-height:1.5"><h1>You are offline</h1><p>In a life-threatening emergency in Pagsanjan, call <a href="tel:911"><strong>911</strong></a> immediately.</p><p>Reconnect and reload to view the full BetterPagsanjan guide.</p></body></html>';
+
+function isCacheable(response) {
+  return Boolean(
+    response &&
+    response.ok &&
+    response.status === 200 &&
+    response.type === "basic",
+  );
+}
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches
-      .open(CACHE_NAME)
+      .open(PRECACHE_NAME)
       .then((cache) => cache.addAll(PRECACHE))
       .then(() => self.skipWaiting()),
   );
@@ -35,7 +48,7 @@ self.addEventListener("activate", (event) => {
       .then((keys) =>
         Promise.all(
           keys
-            .filter((key) => key !== CACHE_NAME)
+            .filter((key) => !ACTIVE_CACHES.has(key))
             .map((key) => caches.delete(key)),
         ),
       )
@@ -43,12 +56,14 @@ self.addEventListener("activate", (event) => {
   );
 });
 
-async function putAndTrim(request, response) {
-  const cache = await caches.open(CACHE_NAME);
-  await cache.put(request, response.clone());
+async function putAndTrim(request, responseClone) {
+  const cache = await caches.open(RUNTIME_CACHE_NAME);
+  await cache.put(request, responseClone);
   const keys = await cache.keys();
-  if (keys.length > MAX_RUNTIME_ENTRIES) {
-    await cache.delete(keys[0]);
+  while (keys.length > MAX_RUNTIME_ENTRIES) {
+    const oldest = keys.shift();
+    if (!oldest) break;
+    await cache.delete(oldest);
   }
 }
 
@@ -64,12 +79,21 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(
       fetch(request)
         .then((response) => {
-          event.waitUntil(putAndTrim(request, response));
+          if (isCacheable(response)) {
+            // Clone synchronously before returning response to respondWith().
+            const copy = response.clone();
+            event.waitUntil(putAndTrim(request, copy));
+          }
           return response;
         })
         .catch(async () => {
-          const cached = await caches.match(request);
-          return cached ?? (await caches.match("/offline"));
+          const cached =
+            (await caches.match(request)) ?? (await caches.match("/offline"));
+          if (cached) return cached;
+          return new Response(FALLBACK_OFFLINE_HTML, {
+            status: 503,
+            headers: { "Content-Type": "text/html; charset=utf-8" },
+          });
         }),
     );
     return;
@@ -85,10 +109,13 @@ self.addEventListener("fetch", (event) => {
       caches.match(request).then((cached) => {
         const network = fetch(request)
           .then((response) => {
-            event.waitUntil(putAndTrim(request, response));
+            if (isCacheable(response)) {
+              const copy = response.clone();
+              event.waitUntil(putAndTrim(request, copy));
+            }
             return response;
           })
-          .catch(() => cached);
+          .catch(() => cached ?? Response.error());
         return cached ?? network;
       }),
     );

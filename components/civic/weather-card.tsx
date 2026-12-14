@@ -83,7 +83,8 @@ function compass(degrees: number): string {
     "NW",
     "NNW",
   ];
-  return points[Math.round(degrees / 22.5) % 16];
+  const index = ((Math.round(degrees / 22.5) % 16) + 16) % 16;
+  return points[index];
 }
 
 function observedAt(iso: string): string {
@@ -100,6 +101,29 @@ function observedAt(iso: string): string {
   }
 }
 
+function isCurrentWeather(value: unknown): value is CurrentWeather {
+  if (!value || typeof value !== "object") return false;
+  const candidate = value as Record<string, unknown>;
+  return (
+    typeof candidate.time === "string" &&
+    candidate.time.length > 0 &&
+    typeof candidate.temperature_2m === "number" &&
+    Number.isFinite(candidate.temperature_2m) &&
+    typeof candidate.relative_humidity_2m === "number" &&
+    Number.isFinite(candidate.relative_humidity_2m) &&
+    typeof candidate.apparent_temperature === "number" &&
+    Number.isFinite(candidate.apparent_temperature) &&
+    typeof candidate.weather_code === "number" &&
+    Number.isFinite(candidate.weather_code) &&
+    typeof candidate.wind_speed_10m === "number" &&
+    Number.isFinite(candidate.wind_speed_10m) &&
+    typeof candidate.wind_direction_10m === "number" &&
+    Number.isFinite(candidate.wind_direction_10m) &&
+    typeof candidate.visibility === "number" &&
+    Number.isFinite(candidate.visibility)
+  );
+}
+
 export function WeatherCard() {
   const [status, setStatus] = useState<Status>({ state: "loading" });
 
@@ -108,8 +132,8 @@ export function WeatherCard() {
     try {
       const response = await fetch(API_URL, { signal });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      const data = (await response.json()) as { current?: CurrentWeather };
-      if (!data.current || typeof data.current.temperature_2m !== "number") {
+      const data = (await response.json()) as { current?: unknown };
+      if (!isCurrentWeather(data.current)) {
         throw new Error("Unexpected response");
       }
       setStatus({ state: "ready", current: data.current });

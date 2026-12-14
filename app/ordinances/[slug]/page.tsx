@@ -59,7 +59,9 @@ export default async function OrdinancePage({ params }: OrdinancePageProps) {
     <Container className="py-8 sm:py-10">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+        }}
       />
       <Breadcrumbs
         items={[

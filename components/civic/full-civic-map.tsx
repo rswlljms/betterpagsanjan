@@ -224,9 +224,9 @@ export function FullCivicMap({ locations }: FullCivicMapProps) {
               );
             });
 
-            if (props.barangaySlug) {
+            if (match) {
               layer.on("click", () => {
-                router.push(`/barangays/${props.barangaySlug}`);
+                router.push(`/barangays/${match.slug}`);
               });
             }
           },

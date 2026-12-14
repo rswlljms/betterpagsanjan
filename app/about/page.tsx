@@ -174,10 +174,12 @@ export default function AboutPage() {
           </h2>
           <p className="mt-3 max-w-3xl text-sm leading-relaxed text-slate-600">
             You do not need an account to browse, search, or read anything on
-            BetterPagsanjan. The first version collects no personal information
-            and has no sign-in. If submissions or the civic assistant are added
-            later, their data collection will be explained before any data is
-            requested.
+            BetterPagsanjan. There is no sign-in, no cookies, and no tracking
+            database. When Ask BetterPagsanjan is used with AI summaries
+            enabled, your question is sent to Google&rsquo;s Gemini API to
+            generate a short grounded summary — do not enter personal or
+            sensitive information. Live weather and interactive map tiles are
+            fetched directly by your browser from Open-Meteo and OpenStreetMap.
           </p>
         </section>
 
