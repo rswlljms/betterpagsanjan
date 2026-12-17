@@ -41,6 +41,11 @@ export const mainNav: NavItem[] = [
         description: "Budget, procurement, and public records.",
       },
       {
+        title: "Procurement explorer",
+        href: "/transparency/procurement",
+        description: "Municipal bids, suppliers and awards on PhilGEPS.",
+      },
+      {
         title: "Ordinances",
         href: "/ordinances",
         description: "Searchable index of municipal ordinances.",

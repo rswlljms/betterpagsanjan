@@ -398,7 +398,7 @@ export default function StatisticsPage() {
       href: "/sources#open-data",
       title: "Sources & open data API",
       cta: "Browse source registry",
-      count: `${sources.length} sources · 9 JSON feeds`,
+      count: `${sources.length} sources · 10 JSON feeds`,
       description:
         "Complete registry of official and secondary sources plus BetterPagsanjan's read-only /api/v1 JSON endpoints.",
     },

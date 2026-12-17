@@ -145,7 +145,7 @@ export const transparencyCategories: {
     id: "procurement",
     name: "Procurement",
     description:
-      "Biddings, awards, and contract information from official procurement channels.",
+      "Municipal bid notices and award records published through PhilGEPS.",
   },
   {
     id: "financial",
@@ -185,7 +185,7 @@ export const transparencyCoverageNotes: Record<TransparencyCategory, string> = {
   documents:
     "Links to the 2026 Citizen's Charter published on the official municipal portal.",
   procurement:
-    "No municipal bidding, award, or contract records have been verified from official Pagsanjan channels yet.",
+    "Search PhilGEPS records for bids published from 2007 to 2026 and awards published from 2017 to 2025. Coverage varies by year.",
   "plans-programs":
     "No municipal development plans or program implementation reports have been verified online yet.",
   "open-data":

@@ -63,6 +63,16 @@ export const sources: SourceRecord[] = [
 
   // ——— Government (primary) ———
   {
+    id: "philgeps",
+    name: "PhilGEPS open data",
+    organization: "Philippine Government Electronic Procurement System",
+    url: "https://philgeps.gov.ph/CmsHomePages/open-data#datasets",
+    sourceType: "government",
+    description:
+      "PhilGEPS 1.5 quarterly downloads for the Municipality of Pagsanjan, Laguna, from October 2025 through September 2026. The latest local bid in these files was published in July 2026. Check PhilGEPS for subsequent changes.",
+    accessedAt: "December 2026",
+  },
+  {
     id: "coa-lgu-financial-reports",
     name: "COA annual financial reports for local government units",
     organization: "Commission on Audit",
@@ -152,6 +162,16 @@ export const sources: SourceRecord[] = [
   },
 
   // ——— Secondary references (cross-checking) ———
+  {
+    id: "bettergov-philgeps",
+    name: "BetterGov.PH — Open PhilGEPS Data",
+    organization: "BetterGov.PH",
+    url: "https://data.bettergov.ph/datasets/5",
+    sourceType: "reference",
+    description:
+      "PhilGEPS bid and award exports through September 2025, normalized by csiiiv and published by BetterGov.PH as philgeps-v2 (CC0). BetterPagsanjan groups duplicate line items by reference number.",
+    accessedAt: "December 2026",
+  },
   {
     id: "bettergov-coa",
     name: "BetterGov.PH — COA annual financial reports",

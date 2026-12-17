@@ -40,7 +40,7 @@ export const metadata: Metadata = {
   ...canonical("/transparency"),
   title: "Transparency",
   description:
-    "Compare Pagsanjan’s municipal finances, open annual Commission on Audit reports and find local budget ordinances and financial statements.",
+    "Compare Pagsanjan’s municipal finances, open Commission on Audit reports and explore PhilGEPS bids, awards and local budget ordinances.",
 };
 
 function MunicipalFinances() {
@@ -241,7 +241,7 @@ export default function TransparencyPage() {
       href: "/sources#open-data",
       title: "Sources & open data API",
       cta: "Browse sources & open data API",
-      count: `${sources.length} sources · 9 JSON endpoints`,
+      count: `${sources.length} sources · 10 JSON endpoints`,
       description:
         "Full source registry and BetterPagsanjan's independent read-only /api/v1 JSON feed with verification metadata.",
     },
@@ -256,11 +256,18 @@ export default function TransparencyPage() {
               Transparency
             </h1>
             <p className="mt-2 max-w-[66ch] text-sm leading-relaxed text-graphite sm:text-base">
-              Compare Pagsanjan’s annual finances and find the reports, budget
-              ordinances and public documents behind the figures.
+              Compare Pagsanjan’s annual finances, explore bids and awards, and
+              find the reports and ordinances behind the figures.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-x-5 text-sm lg:shrink-0 lg:flex-col lg:items-end">
+            <Link
+              prefetch={false}
+              href="/transparency/procurement"
+              className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-link hover:underline"
+            >
+              Procurement explorer <ArrowRight className="size-4" aria-hidden />
+            </Link>
             <a
               href={site.officialWebsite}
               target="_blank"
@@ -352,7 +359,9 @@ export default function TransparencyPage() {
                   </div>
 
                   <div className="lg:pt-0.5">
-                    {hasRecords ? (
+                    {area.id === "procurement" ? (
+                      <Badge variant="primary">PhilGEPS archive</Badge>
+                    ) : hasRecords ? (
                       <Badge variant="success" className="tabular-nums">
                         <BadgeCheck className="size-3.5" aria-hidden />
                         {areaRecords.length}{" "}
@@ -385,7 +394,16 @@ export default function TransparencyPage() {
                   </div>
 
                   <div className="lg:text-right">
-                    {hasRecords ? (
+                    {area.id === "procurement" ? (
+                      <Link
+                        href="/transparency/procurement"
+                        prefetch={false}
+                        className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-link hover:underline"
+                      >
+                        Explore bids and awards
+                        <ArrowRight className="size-4 shrink-0" aria-hidden />
+                      </Link>
+                    ) : hasRecords ? (
                       <Link
                         href={`/transparency?category=${area.id}#records`}
                         className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-link hover:underline"

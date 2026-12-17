@@ -262,6 +262,34 @@ export interface TransparencyRecord {
   lastChecked?: string;
 }
 
+/** An award may have no usable bid reference, or share a bid with other awards. */
+export interface ProcurementAward {
+  reference: string;
+  title: string;
+  supplier: string;
+  amount: number | null;
+  awardedOn: string;
+  publishedOn: string;
+  status: string;
+}
+
+/** One referenced bid or a standalone award. Keep conflicting notices visible. */
+export interface ProcurementRecord {
+  bidRef: string | null;
+  title: string;
+  solicitation: string | null;
+  classification: string;
+  category: string;
+  method: string;
+  approvedBudget: number | null;
+  publications: { publishedOn: string; status: string | null }[];
+  awards: ProcurementAward[];
+  sourceId: string;
+  quarter: string | null;
+  /** BetterGov row_idx (zero-based) or CSV record numbers (header = 1). */
+  sourceRows: number[];
+}
+
 export type CivicLocationCategory =
   | "government"
   | "emergency"

@@ -24,6 +24,7 @@ import { offices } from "../data/government/offices";
 import { officials } from "../data/government/officials";
 import { legislativeDocuments } from "../data/legislative/documents";
 import { civicLocations } from "../data/locations/locations";
+import { procurementRecords, procurementSnapshot } from "../data/procurement";
 import { floodControlProjects } from "../data/projects/flood-control";
 import { PROJECTS_FY2026_TOTAL, projects } from "../data/projects/projects";
 import { reportingCategories } from "../data/reporting";
@@ -83,6 +84,7 @@ const COLLECTIONS = [
   { name: "projects", value: projects },
   { name: "floodControlProjects", value: floodControlProjects },
   { name: "transparency", value: transparencyRecords },
+  { name: "procurement", value: procurementRecords },
   { name: "locations", value: civicLocations },
   { name: "consultations", value: consultations },
   { name: "emergencyContacts", value: emergencyContacts },
@@ -1021,6 +1023,108 @@ if (
   );
 }
 
+// ——— Procurement archive ———
+
+const bids = new Set<string>();
+const awards = new Set<string>();
+const sourceRows = new Set<string>();
+function checkReference(ref: string, seen: Set<string>, context: string) {
+  if (!/^[1-9]\d*$/.test(ref) || seen.has(ref)) {
+    error("procurement", `${context}: invalid or repeated reference "${ref}"`);
+  }
+  seen.add(ref);
+}
+
+function checkAmount(amount: number | null, context: string) {
+  if (
+    amount !== null &&
+    (!Number.isFinite(amount) ||
+      amount < 0 ||
+      Math.round(amount * 100) / 100 !== amount)
+  ) {
+    error("procurement", `${context}: invalid amount`);
+  }
+}
+
+checkDisplayDate(
+  procurementSnapshot.lastChecked,
+  "procurement",
+  "archive",
+  "lastChecked",
+);
+for (const record of procurementRecords) {
+  const context = record.bidRef
+    ? `bid ${record.bidRef}`
+    : `standalone award ${record.awards[0]?.reference}`;
+  if (record.bidRef !== null) {
+    checkReference(record.bidRef, bids, context);
+    if (!record.publications.length)
+      error("procurement", `${context}: missing publication`);
+  } else if (record.publications.length || record.awards.length !== 1) {
+    error("procurement", `${context}: expected a single award without a bid`);
+  }
+  const expectedSource = record.quarter ? "philgeps" : "bettergov-philgeps";
+  if (
+    !SOURCE_IDS.has(record.sourceId) ||
+    record.sourceId !== expectedSource ||
+    !record.sourceRows.length
+  ) {
+    error("procurement", `${context}: missing or incorrect source`);
+  }
+  for (const index of record.sourceRows) {
+    const key = `${record.quarter ?? record.sourceId}:${index}`;
+    if (
+      !Number.isInteger(index) ||
+      index < (record.quarter ? 2 : 0) ||
+      sourceRows.has(key)
+    ) {
+      error("procurement", `${context}: invalid or reused source row ${key}`);
+    }
+    sourceRows.add(key);
+  }
+  for (const key of [
+    "title",
+    "method",
+    "classification",
+    "category",
+  ] as const) {
+    requireString(record[key], "procurement", context, key);
+  }
+  checkAmount(record.approvedBudget, context);
+  for (const entry of record.publications) {
+    checkIsoDate(entry.publishedOn, "procurement", context, "publishedOn");
+    if (
+      entry.status !== null &&
+      !["Awarded", "Cancelled", "Closed", "Failed", "Shortlisted"].includes(
+        entry.status,
+      )
+    ) {
+      error("procurement", `${context}: unrecognized bid status`);
+    }
+  }
+  for (const award of record.awards) {
+    checkReference(award.reference, awards, context);
+    checkAmount(award.amount, context);
+    requireString(award.supplier, "procurement", context, "supplier");
+    requireString(award.title, "procurement", context, "award title");
+    checkIsoDate(award.publishedOn, "procurement", context, "publishedOn");
+    checkIsoDate(award.awardedOn, "procurement", context, "awardedOn");
+    if (!["Posted", "Updated", "Cancelled"].includes(award.status)) {
+      error("procurement", `${context}: unrecognized award status`);
+    }
+  }
+}
+if (
+  bids.size !== 1544 ||
+  awards.size !== 671 ||
+  sourceRows.size + procurementSnapshot.excludedRows !== 2017
+) {
+  error(
+    "procurement",
+    "Review the extract counts against the 1,900 BetterGov and 117 quarterly rows",
+  );
+}
+
 // ——— Civic locations ———
 
 checkUnique(civicLocations, "locations", "id");
@@ -1250,6 +1354,7 @@ console.log(`Announcements:        ${announcements.length}`);
 console.log(`Legislative records:  ${legislativeDocuments.length}`);
 console.log(`Projects:             ${allProjects.length}`);
 console.log(`Transparency records: ${transparencyRecords.length}`);
+console.log(`Procurement:          ${bids.size} bids, ${awards.size} awards`);
 console.log(`Civic locations:      ${civicLocations.length}`);
 console.log(`Consultations:        ${consultations.length}`);
 console.log(`Emergency contacts:   ${emergencyContacts.length}`);

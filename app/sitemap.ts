@@ -16,6 +16,7 @@ const staticRoutes = [
   "/barangays",
   "/announcements",
   "/transparency",
+  "/transparency/procurement",
   "/ordinances",
   "/resolutions",
   "/projects",

@@ -22,6 +22,7 @@ export function GET() {
         { id: "offices", href: "/api/v1/offices" },
         { id: "legislative", href: "/api/v1/legislative" },
         { id: "transparency", href: "/api/v1/transparency" },
+        { id: "procurement", href: "/api/v1/procurement" },
         { id: "projects", href: "/api/v1/projects" },
         { id: "statistics", href: "/api/v1/statistics" },
         { id: "sources", href: "/api/v1/sources" },

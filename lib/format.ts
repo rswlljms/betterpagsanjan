@@ -18,8 +18,13 @@ const PESOS = new Intl.NumberFormat("en-PH", {
   maximumFractionDigits: 2,
 });
 
+const WITH_CENTAVOS = new Intl.NumberFormat("en-PH", {
+  style: "currency",
+  currency: "PHP",
+});
+
 export function formatPesos(amount: number): string {
-  return PESOS.format(amount);
+  return (Number.isInteger(amount) ? PESOS : WITH_CENTAVOS).format(amount);
 }
 
 /**

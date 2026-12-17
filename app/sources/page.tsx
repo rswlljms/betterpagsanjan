@@ -113,6 +113,10 @@ export default function SourcesPage() {
               },
               { href: "/api/v1/transparency", label: "Transparency records" },
               {
+                href: "/api/v1/procurement",
+                label: "Municipal bids and awards",
+              },
+              {
                 href: "/api/v1/projects",
                 label: "Appropriations and implementation records",
               },

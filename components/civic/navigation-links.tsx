@@ -30,6 +30,7 @@ const icons: Record<string, LucideIcon> = {
   "/services?category=social": HandHeart,
   "/services?category=barangay": House,
   "/transparency": FileSearch,
+  "/transparency/procurement": ReceiptText,
   "/ordinances": ScrollText,
   "/resolutions": ClipboardList,
   "/projects": HardHat,

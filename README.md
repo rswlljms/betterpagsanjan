@@ -151,6 +151,56 @@ year first and check that the comparison still uses like columns. Run
 `npm run check:data` and `npm run check:discovery`. The site fetches no
 external reports at build time or during page rendering.
 
+## Procurement explorer
+
+At [`/transparency/procurement`](app/transparency/procurement/page.tsx),
+search by title, bid or award reference, solicitation or supplier. Switch
+between bid notices and awards. The year filter uses each notice's publication
+date. For example, `?view=awards&q=11489059&year=2025` finds the award posted
+in 2025 for a bid published in 2024. The explorer filters a static snapshot
+locally. The site's main search links to the explorer and keeps the full
+archive out of the shared search and assistant indexes.
+
+The December 17, 2026 review covers only the procuring entity
+`MUNICIPALITY OF PAGSANJAN, LAGUNA`. The input has 1,900 rows from
+[BetterGov dataset 5](https://data.bettergov.ph/datasets/5) through Q3 2025
+and 117 rows from the next four [PhilGEPS 1.5 quarterly downloads](https://philgeps.gov.ph/CmsHomePages/open-data#datasets).
+It yields 1,544 distinct bid references and 671 award references. Check
+PhilGEPS for changes. Later files have no linked award details for these
+local rows. The latest bid publication is July 2026 and the latest award
+publication is August 2025.
+
+`/api/v1/procurement` serves the same groups, sources and check date.
+Each bid has a `publications` list so conflicting dates and statuses survive
+deduplication. Each related award appears once in `awards`. Another 265 awards
+have a null `bidRef` and an empty `publications` list. Eleven rows lack both
+references and were excluded. Counts overlap. Approved budgets and contract
+amounts cannot establish payments. PHP is assumed because the exports omit
+currency codes. Missing amounts stay null. The Q4 2025 status column is
+empty and status-like text falls under the item budget, so those 28 statuses
+stay null. Dates remain as published, including apparent inconsistencies.
+
+### Refreshing the snapshot
+
+This optional offline import uses Python 3's standard library. Building and
+running the app only requires the existing Node toolchain.
+
+1. In a temporary directory outside the repository, save the
+   [filtered BetterGov pages](https://datasets-server.huggingface.co/filter?dataset=bettergovph%2Fphilgeps-v2&config=default&split=train&length=100&offset=0&where=%22procuring_entity_name%22%3D%27MUNICIPALITY+OF+PAGSANJAN%2C+LAGUNA%27)
+   as `0.json`, `100.json` and so on, advancing the offset until all rows
+   are covered. The reviewed [philgeps-v2 snapshot](https://huggingface.co/datasets/bettergovph/philgeps-v2/tree/aa26e2a2cb49fcfc1f012221330028ca71015983)
+   was normalized by csiiiv and published by BetterGov.PH under CC0.
+2. Add the PhilGEPS 1.5 files for Q4 2025 and Q1–Q3 2026 from the official
+   downloads above, using the filenames in `scripts/prepare-procurement.py`.
+   Review headers before adding new periods. Keep the raw files private.
+3. Run `python scripts/prepare-procurement.py <directory>`. Review the resulting
+   `procurement.json` before copying it to `data/procurement/records.json`.
+   `sourceRows` holds zero-based BetterGov dataset indices or CSV record
+   numbers starting with the header at 1. Check the entity, dates, amounts,
+   cancellations, supplier names and source rows. Exclude personal contacts.
+4. Update the source registry, check date, coverage and expected counts as
+   warranted. Run `npm run check:data` and `npm run check:discovery`.
+
 ## Data integrity checks
 
 `npm run check:data` validates the structured data without any network access.
@@ -166,7 +216,8 @@ It runs in CI and checks:
 - the 16-barangay PSGC list and its 2024 population total against the municipal
   statistic;
 - the FY2026 project total and placeholder or malformed URL strings;
-- COA year coverage, document citations and balances at published precision.
+- COA year coverage, document citations and balances at published precision;
+- unique procurement references, source rows, notice dates and amounts.
 
 `npm run check:links` is a **manual, report-only** audit of every URL cited in
 the civic data. It reports missing, blocked, and unreachable links with the

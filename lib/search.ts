@@ -105,6 +105,26 @@ const pageRecords: SearchRecord[] = [
     ],
   },
   {
+    id: "page-procurement",
+    title: "Procurement explorer",
+    type: "transparency",
+    description:
+      "Find PhilGEPS bid notices, approved budgets, suppliers and award amounts for the Municipality of Pagsanjan.",
+    href: "/transparency/procurement",
+    keywords: [
+      "bids",
+      "awards",
+      "bidding",
+      "contracts",
+      "tenders",
+      "contractors",
+      "purchases",
+      "pagbili",
+      "kontrata",
+    ],
+    badge: "Transparency",
+  },
+  {
     id: "page-ordinances",
     title: "Ordinances",
     type: "page",

@@ -14,7 +14,7 @@ import {
 import { EmptyState } from "@/components/civic/empty-state";
 import { FinanceYears } from "@/components/civic/finance-years";
 import { VerificationBadge } from "@/components/civic/verification-badge";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonLink } from "@/components/ui/button";
 import { FilterSelect } from "@/components/ui/filter-select";
 import type { TransparencyDocumentFormat } from "@/data/transparency/records";
 import { cn } from "@/lib/utils";
@@ -166,6 +166,21 @@ export function TransparencyFinder({
   const selectedArea = category
     ? areaById.get(category as TransparencyCategory)
     : undefined;
+  const procurementSelected =
+    category === "procurement" ||
+    (!category &&
+      !matchCount &&
+      /\b(philgeps|procurement|bids?|awards?|suppliers?|\d{6,8})\b/i.test(
+        query,
+      ));
+  const procurementQuery = query
+    .replace(/\b(philgeps|procurement|bids?|awards?|suppliers?)\b/gi, " ")
+    .trim();
+  const procurementParams = {
+    ...(year && { year }),
+    ...(procurementQuery && { q: procurementQuery }),
+    ...(/\b(awards?|suppliers?)\b/i.test(query) && { view: "awards" }),
+  };
   const isUnverifiedCategorySelected =
     Boolean(selectedArea) &&
     (areaCounts.get(selectedArea!.id) ?? 0) === 0 &&
@@ -225,7 +240,9 @@ export function TransparencyFinder({
             const count = areaCounts.get(area.id) ?? 0;
             return (
               <option key={area.id} value={area.id}>
-                {area.name} ({count})
+                {area.id === "procurement"
+                  ? "Procurement explorer"
+                  : `${area.name} (${count})`}
               </option>
             );
           })}
@@ -251,7 +268,9 @@ export function TransparencyFinder({
 
       <div className="flex min-h-14 items-center justify-between gap-3 text-sm text-muted">
         <p role="status" aria-live="polite" className="tabular-nums">
-          {filtering ? (
+          {procurementSelected ? (
+            "PhilGEPS archive"
+          ) : filtering ? (
             <>
               <span className="font-medium text-ink">
                 {matchCount}{" "}
@@ -286,7 +305,25 @@ export function TransparencyFinder({
         ) : null}
       </div>
 
-      {visibleGroups.length > 0 ? (
+      {procurementSelected ? (
+        <div className="border-t border-line py-5">
+          <h3 className="text-lg">Procurement explorer</h3>
+          <p className="mt-1 max-w-[68ch] text-sm leading-relaxed text-muted">
+            {areaById.get("procurement")?.coverageNote}
+          </p>
+          <ButtonLink
+            className="mt-3"
+            prefetch={false}
+            href={{
+              pathname: "/transparency/procurement",
+              query: procurementParams,
+            }}
+          >
+            Explore bids and awards{" "}
+            <ArrowRight className="size-4" aria-hidden />
+          </ButtonLink>
+        </div>
+      ) : visibleGroups.length > 0 ? (
         <div>
           {visibleGroups.map(({ area, count, annual, records }) => (
             <section

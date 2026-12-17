@@ -7,6 +7,7 @@ import {
 } from "../data/emergency/contacts";
 import { emergencyMatches, searchIndex, searchRecords } from "../lib/search";
 import { searchServices } from "../lib/search-match";
+import { findNotices } from "../lib/procurement";
 import { POST } from "../app/api/ask/route";
 
 const questions = [
@@ -44,6 +45,40 @@ for (const [query, year] of [
 }
 assert.deepEqual(searchRecords(searchIndex, "ordinance 9999999-9999"), []);
 assert.deepEqual(searchRecords(searchIndex, "???"), []);
+assert.equal(
+  searchRecords(searchIndex, "PhilGEPS")[0]?.href,
+  "/transparency/procurement",
+);
+
+// Bid and award publication years can differ, even on a single purchase.
+const procurement = (query: string) => findNotices(new URLSearchParams(query));
+const feeding = procurement("q=11489059&year=2024");
+assert.equal(feeding.count, 1);
+assert.equal(feeding.results[0].record.sourceRows.length, 5);
+assert.equal(feeding.results[0].amount, 1_079_998.1);
+assert.equal(feeding.results[0].record.awards.length, 1);
+const supplier = procurement("view=awards&q=costimiano+11489059&year=2025");
+assert.equal(supplier.results[0].reference, "5358627");
+assert.equal(supplier.results[0].amount, 1_078_588.5);
+assert.equal(procurement("view=awards&q=7186481").count, 2);
+assert.equal(procurement("q=8686767").results[0].record.publications.length, 2);
+assert.equal(
+  procurement("view=awards&q=5180896").results[0].record.bidRef,
+  null,
+);
+assert.equal(procurement("view=awards&q=3776617").results[0].amount, null);
+assert.equal(procurement("view=awards&status=Cancelled").count, 4);
+assert.equal(procurement("status=Unavailable&year=2025").count, 28);
+assert.equal(procurement("view=awards&year=2026").count, 0);
+assert.equal(
+  procurement("year=2026&type=Civil+Works&q=binan+12946096").count,
+  1,
+);
+assert.equal(procurement("q=1148905999").count, 0);
+assert.equal(procurement("sort=oldest").results[0].publishedOn, "2007-03-29");
+assert.equal(procurement("page=2").start, 12);
+assert.equal(procurement("page=99999").page, 1);
+assert.equal(procurement("sort=amount").results[0].amount, 247_000_000);
 assert.deepEqual(searchServices(services, ""), services);
 for (const record of searchIndex) {
   if (record.type === "office")
