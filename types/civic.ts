@@ -182,11 +182,39 @@ export interface LegislativeDocument {
 }
 
 export type ProjectStatus =
-  "proposed" | "planned" | "ongoing" | "completed" | "delayed" | "cancelled";
+  | "proposed"
+  | "planned"
+  | "for-procurement"
+  | "ongoing"
+  | "completed"
+  | "delayed"
+  | "cancelled";
+
+/** Contract-level figures from the archived DPWH transparency tables. */
+export interface DpwhContract {
+  contractId: string;
+  category: string;
+  reportedStatus: string;
+  progressPercent: number;
+  contractor: string | null;
+  sourceOfFunds: string | null;
+  budgetPhp: number | null;
+  approvedBudgetPhp: number;
+  awardAmountPhp: number | null;
+  documentLabel: string;
+  documentUrl: string;
+  /** Only for a procurement covering sites in several municipalities. */
+  localComponentId?: string;
+  siteCount?: number;
+  note?: string;
+}
 
 export interface PublicProject {
   id: string;
   slug: string;
+  /** DPWH infrastructure year or GAA fiscal year, independent of startDate. */
+  year: string;
+  dpwh?: DpwhContract;
   name: string;
   /**
    * Plain-language label for listings, derived from the official name

@@ -1,124 +1,112 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
-import { ExternalLink, HardHat } from "lucide-react";
-import { PageHero } from "@/components/civic/page-hero";
+import { ExternalLink } from "lucide-react";
+import { CivicNotice } from "@/components/civic/civic-notice";
 import { ProjectFinder } from "@/components/civic/project-finder";
-import { EmptyState } from "@/components/civic/empty-state";
-import { Badge } from "@/components/ui/badge";
 import { Container } from "@/components/ui/container";
 import { CardGridSkeleton } from "@/components/ui/page-skeleton";
-import {
-  formatPeso,
-  PROJECTS_FY2026_TOTAL,
-  projectStatusLabels,
-  projects,
-} from "@/data/projects/projects";
-import { floodControlProjects } from "@/data/projects/flood-control";
+import { dpwhArchive } from "@/data/projects/dpwh";
+import { PROJECTS_FY2026_TOTAL } from "@/data/projects/projects";
+import { getSource } from "@/data/sources";
+import { formatPesos } from "@/lib/format";
 import { canonical } from "@/lib/metadata";
 
 export const metadata: Metadata = {
   ...canonical("/projects"),
   title: "Public projects",
   description:
-    "Public project directory for Pagsanjan with verifiable status information — built only from official records.",
+    "Find DPWH contracts and national appropriations in Pagsanjan, Laguna. Search by contract ID, contractor, year, project type or location and check source documents.",
 };
 
-const statusValues = Object.values(projectStatusLabels);
-
 export default function ProjectsPage() {
-  const hasRecords = projects.length > 0 || floodControlProjects.length > 0;
   return (
-    <>
-      <PageHero
-        eyebrow="Projects"
-        title="Public projects"
-        description="A directory of public projects in Pagsanjan — location, implementing office, budget, and status, each traceable to an official record. BetterPagsanjan never assigns a project status without supporting information."
-      />
-      <Container className="py-10 sm:py-12">
-        {!hasRecords ? (
-          <EmptyState
-            className="max-w-2xl"
-            icon={HardHat}
-            title="No verified projects listed yet"
-            description="When verifiable project records are available — from official announcements, procurement data, or government reports — they will appear here with their source."
-          />
-        ) : (
-          <>
-            <p className="mb-4 max-w-3xl text-sm leading-relaxed text-muted">
-              Showing {projects.length} national-government appropriations in
-              Pagsanjan: fourteen DPWH projects funded under the FY2026 General
-              Appropriations Act, totaling{" "}
-              <strong className="font-semibold text-ink">
-                {formatPeso(PROJECTS_FY2026_TOTAL)}
-              </strong>
-              , plus one Department of Agriculture farm-to-market road funded
-              under the FY2020 GAA (₱14,000,000). These are appropriation
-              records — funding authorized, not completion reports — and are not
-              municipal budget figures. Browse the source data on the{" "}
-              <a
-                href="https://budget.bettergov.ph/gaa/2026"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 font-medium text-primary-700 hover:underline"
-              >
-                BetterGov.PH FY2026 budget browser
-                <ExternalLink className="size-3.5" aria-hidden />
-              </a>
-              . Below them are {floodControlProjects.length} DPWH contracts
-              physically located in Pagsanjan, as published in DPWH transparency
-              data via{" "}
-              <a
-                href="https://flood-control.bettergov.ph/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 font-medium text-primary-700 hover:underline"
-              >
-                BetterGov.PH Flood Watch
-                <ExternalLink className="size-3.5" aria-hidden />
-              </a>{" "}
-              — implementation records (contract, status, contractor, and dates
-              as published), not appropriations and not municipal budget
-              figures.
+    <div className="bg-white">
+      <header className="border-b border-line bg-surface">
+        <Container className="flex flex-col gap-2 py-6 sm:py-9 lg:flex-row lg:items-center lg:justify-between lg:gap-8">
+          <div>
+            <h1 className="text-[1.65rem] leading-tight tracking-tight sm:text-4xl">
+              Public projects
+            </h1>
+            <p className="mt-2 max-w-[64ch] text-sm leading-relaxed sm:text-base">
+              Search Pagsanjan public works by location, contractor or contract
+              ID. Browse national funding records separately.
             </p>
-            <p className="mb-4 max-w-3xl text-sm leading-relaxed text-muted">
-              Road project names use DPWH station codes — for example,{" "}
-              <span className="font-mono text-xs">K0095 + 949</span> means
-              kilometer 95.949 along the route. Card titles simplify these
-              codes; each detail page keeps the official name exactly as
-              published in the budget.
-            </p>
-            <p className="mb-8 max-w-3xl text-sm leading-relaxed text-muted">
-              Municipal (LGU-funded) projects are not listed yet: no itemized
-              municipal project record — with location, budget, and status —
-              could be verified from the municipal portal&apos;s executive and
-              news sections as of September 2026. The 2026 supplemental budgets
-              authorize priority programs without itemized project names.
-            </p>
-            <Suspense fallback={<CardGridSkeleton />}>
-              <ProjectFinder
-                appropriations={projects}
-                implementations={floodControlProjects}
-              />
-            </Suspense>
-          </>
-        )}
-
-        <div className="mt-8 max-w-2xl rounded-lg border border-line bg-surface p-4 text-sm">
-          <p className="font-semibold text-ink">Project record structure</p>
-          <p className="mt-1 leading-relaxed text-slate-600">
-            Project name · Location · Implementing office · Status · Budget ·
-            Start date · Target completion · Source · Last checked
-          </p>
-          <p className="mt-3 font-semibold text-ink">Status values</p>
-          <div className="mt-2 flex flex-wrap gap-1.5">
-            {statusValues.map((status) => (
-              <Badge key={status} variant="outline">
-                {status}
-              </Badge>
-            ))}
           </div>
-        </div>
+          <div className="text-sm lg:shrink-0 lg:text-right">
+            <a
+              href={getSource("dpwh-transparency")?.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-link hover:underline"
+            >
+              DPWH Transparency Portal{" "}
+              <ExternalLink className="size-4" aria-hidden />
+            </a>
+            <p className="text-muted">DPWH archive · {dpwhArchive}</p>
+          </div>
+        </Container>
+      </header>
+      <Container className="pt-4 pb-10 sm:pt-6 sm:pb-14">
+        <Suspense fallback={<CardGridSkeleton />}>
+          <ProjectFinder />
+        </Suspense>
+        <CivicNotice
+          className="mt-10"
+          titleId="coverage"
+          title="How to read these records"
+          links={[
+            {
+              label: "DPWH dataset via BetterGov.PH",
+              href: getSource("bettergov-dpwh")!.url!,
+              external: true,
+            },
+            {
+              label: "FY2026 budget browser",
+              href: "https://budget.bettergov.ph/gaa/2026",
+              external: true,
+            },
+            { label: "Municipal finances", href: "/transparency" },
+          ]}
+        >
+          <p>
+            The Department of Public Works and Highways (DPWH) archive lists
+            contracts by infrastructure year. A project may start in a later
+            year. We included work that names Pagsanjan, Laguna in the contract
+            or a specific project component. A river or road name alone is
+            insufficient.
+          </p>
+          <p>
+            National appropriations show funding authorized by the General
+            Appropriations Act (GAA). The 14 FY2026 entries total{" "}
+            <strong>{formatPesos(PROJECTS_FY2026_TOTAL)}</strong>. The directory
+            also lists one FY2020 farm-to-market road. Some road entries name a
+            route without identifying the municipality of each section. An
+            appropriation and a contract can cover the same work. Adding them
+            would risk counting funds twice.
+          </p>
+          <p>
+            BetterPagsanjan is independent. Check DPWH for current status. For
+            local purchases, use the municipal procurement explorer.
+          </p>
+          <div className="flex flex-wrap gap-x-5 font-semibold text-link">
+            <Link
+              prefetch={false}
+              href="/transparency/procurement"
+              className="inline-flex min-h-11 items-center hover:underline"
+            >
+              Procurement explorer
+            </Link>
+            <a
+              href="/api/v1/projects"
+              download="pagsanjan-projects.json"
+              className="inline-flex min-h-11 items-center hover:underline"
+            >
+              Download projects (JSON)
+            </a>
+          </div>
+        </CivicNotice>
       </Container>
-    </>
+    </div>
   );
 }

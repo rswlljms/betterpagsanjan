@@ -5,7 +5,6 @@ import { offices } from "@/data/government/offices";
 import { reportingCategories } from "@/data/reporting";
 import { legislativeDocuments } from "@/data/legislative/documents";
 import { civicLocations } from "@/data/locations/locations";
-import { floodControlProjects } from "@/data/projects/flood-control";
 import { projects } from "@/data/projects/projects";
 import { getServiceCategory, services } from "@/data/services";
 import { transparencyRecords } from "@/data/transparency/records";
@@ -145,7 +144,7 @@ const pageRecords: SearchRecord[] = [
     title: "Projects",
     type: "page",
     description:
-      "Public project directory with status information, based on verified public records.",
+      "Browse DPWH contracts, reported progress, contractors and national appropriations in Pagsanjan.",
     href: "/projects",
     keywords: [
       "infrastructure",
@@ -370,9 +369,11 @@ export const searchIndex: SearchRecord[] = [
     ].filter(Boolean),
     badge: doc.documentType === "ordinance" ? "Ordinance" : "Resolution",
   })),
-  ...[...projects, ...floodControlProjects].map((project): SearchRecord => ({
+  ...projects.map((project): SearchRecord => ({
     id: `project-${project.id}`,
-    title: project.displayName ?? project.name,
+    title: project.dpwh
+      ? `${project.dpwh.contractId} · ${project.displayName ?? project.name}`
+      : (project.displayName ?? project.name),
     type: "project",
     description: project.description,
     href: `/projects/${project.slug}`,
@@ -382,11 +383,15 @@ export const searchIndex: SearchRecord[] = [
     },
     keywords: [
       project.name,
+      project.year,
+      project.dpwh?.category ?? "",
+      project.dpwh?.contractor ?? "",
+      project.dpwh?.localComponentId ?? "",
       project.status,
       project.location ?? "",
       project.implementingOffice ?? "",
     ].filter(Boolean),
-    badge: "Project",
+    badge: project.dpwh ? "DPWH contract" : "Appropriation",
   })),
   ...transparencyRecords.map((record): SearchRecord => ({
     id: `transparency-${record.id}`,

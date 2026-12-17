@@ -22,7 +22,6 @@ import { offices } from "../data/government/offices";
 import { officials } from "../data/government/officials";
 import { legislativeDocuments } from "../data/legislative/documents";
 import { civicLocations } from "../data/locations/locations";
-import { floodControlProjects } from "../data/projects/flood-control";
 import { projects } from "../data/projects/projects";
 import { reportingCategories } from "../data/reporting";
 import { services, serviceCategories } from "../data/services/index";
@@ -53,7 +52,6 @@ const COLLECTIONS = [
   { name: "announcements", value: announcements },
   { name: "legislative", value: legislativeDocuments },
   { name: "projects", value: projects },
-  { name: "floodControlProjects", value: floodControlProjects },
   { name: "transparency", value: transparencyRecords },
   { name: "locations", value: civicLocations },
   { name: "consultations", value: consultations },

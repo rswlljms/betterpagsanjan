@@ -201,6 +201,42 @@ running the app only requires the existing Node toolchain.
 4. Update the source registry, check date, coverage and expected counts as
    warranted. Run `npm run check:data` and `npm run check:discovery`.
 
+## Public projects
+
+[`/projects`](app/projects/page.tsx) lists 81 DPWH records for infrastructure
+years 2016–2025 and 15 national appropriations. Search by contract ID,
+contractor, place or component ID. For example,
+`/projects?dataset=implementations&type=roads&year=2023&status=ongoing`
+shows roads marked ongoing in that infrastructure year. The year can differ
+from the start date. The appropriation filter uses the GAA fiscal year.
+
+The December 17, 2026 review used [BetterGov dataset 19](https://data.bettergov.ph/datasets/19)
+and its [January 2026 files](https://huggingface.co/datasets/bettergovph/dpwh-transparency-data/tree/648ea96af4f7625d606fda0b78803917913a26b7).
+BetterGov.PH publishes this CC0 copy of DPWH data collected by csiiiv.
+Verification covers the archived record and its supporting DPWH document.
+Use the [DPWH portal](https://transparency.dpwh.gov.ph/) for updates.
+
+To refresh `data/projects/dpwh-records.json`, join the two Parquet files by
+`contractId`. Review the description, work components and document for each
+match. The current selection includes 78 contracts naming Pagsanjan, Laguna.
+The Pinagsanjan component and award notice establish the location of
+`23DH0051` despite a spelling error. Two contracts include a local rainwater
+collector among several Laguna sites. Keep the site count and local component
+ID, and never attribute the whole amount to Pagsanjan. Exclude matches based
+only on a road or river name. Keep existing `legacySlug` values for the 14
+original flood-control URLs. Set the review date for each checked record.
+
+`/api/v1/projects` keeps `appropriations` and `implementations` separate.
+The `dpwh` object holds the source status, progress percentage, contractor,
+funding source and supporting PDF. The fields `budgetPhp`, `approvedBudgetPhp`
+and `awardAmountPhp` correspond to `budget`, `abc` and `awardAmount`.
+They are separate figures and cannot establish payments. For `25DH0012`
+the archive lists a zero project budget and no award. We use null for those
+amounts and retain the published ABC. The existing `targetCompletion` field
+carries the source's `completionDate`, which may be scheduled or actual.
+Preserve discrepancies between progress and status. Run `npm run check:data`
+and `npm run check:discovery` after review.
+
 ## Data integrity checks
 
 `npm run check:data` validates the structured data without any network access.
@@ -215,7 +251,9 @@ It runs in CI and checks:
   another;
 - the 16-barangay PSGC list and its 2024 population total against the municipal
   statistic;
-- the FY2026 project total and placeholder or malformed URL strings;
+- DPWH contract IDs, supporting documents, progress, peso amounts and
+  multi-site coverage, plus the separate FY2026 appropriation total;
+- placeholder or malformed URL strings;
 - COA year coverage, document citations and balances at published precision;
 - unique procurement references, source rows, notice dates and amounts.
 
@@ -236,6 +274,7 @@ data/         Structured civic data — the single source of content
   government/   Municipal offices and verified officials
   barangays/    PSA-verified barangay list
   emergency/    Hotlines with per-contact verification status
+  projects/     DPWH implementation records and national appropriations
   tourism/      Local-identity highlights with sources
   sources.ts    Central source registry
   site.ts       Site config and independence disclaimer

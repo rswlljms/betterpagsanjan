@@ -25,8 +25,12 @@ import { officials } from "../data/government/officials";
 import { legislativeDocuments } from "../data/legislative/documents";
 import { civicLocations } from "../data/locations/locations";
 import { procurementRecords, procurementSnapshot } from "../data/procurement";
-import { floodControlProjects } from "../data/projects/flood-control";
-import { PROJECTS_FY2026_TOTAL, projects } from "../data/projects/projects";
+import { dpwhProjects, progressNote } from "../data/projects/dpwh";
+import {
+  PROJECTS_FY2026_TOTAL,
+  appropriations,
+  projects,
+} from "../data/projects/projects";
 import { reportingCategories } from "../data/reporting";
 import { serviceCategories, services } from "../data/services/index";
 import { LAST_CHECKED, sources } from "../data/sources";
@@ -82,7 +86,6 @@ const COLLECTIONS = [
   { name: "announcements", value: announcements },
   { name: "legislative", value: legislativeDocuments },
   { name: "projects", value: projects },
-  { name: "floodControlProjects", value: floodControlProjects },
   { name: "transparency", value: transparencyRecords },
   { name: "procurement", value: procurementRecords },
   { name: "locations", value: civicLocations },
@@ -813,24 +816,25 @@ for (const document of legislativeDocuments) {
 
 // ——— Projects ———
 
-const allProjects = [...projects, ...floodControlProjects];
-checkUnique(allProjects, "projects", "id");
-checkUnique(allProjects, "projects", "slug");
+checkUnique(projects, "projects", "id");
+checkUnique(projects, "projects", "slug");
 
 const PROJECT_STATUSES = [
   "proposed",
   "planned",
+  "for-procurement",
   "ongoing",
   "completed",
   "delayed",
   "cancelled",
 ];
-for (const project of allProjects) {
+for (const project of projects) {
   const context = `project "${label(project)}"`;
   requireString(project.id, "projects", context, "id");
   requireString(project.slug, "projects", context, "slug");
   requireString(project.name, "projects", context, "name");
   requireString(project.description, "projects", context, "description");
+  if (!YEAR.test(project.year)) error("projects", `${context}: invalid year`);
   checkSlugShape(project.slug, "projects", context);
   if (!PROJECT_STATUSES.includes(project.status)) {
     error("projects", `${context}: invalid status "${project.status}"`);
@@ -860,7 +864,93 @@ for (const project of allProjects) {
   }
 }
 
-const fy2026Total = projects
+const contractIds = new Set<string>();
+for (const project of dpwhProjects) {
+  const context = `project "${project.slug}"`;
+  const row = project.dpwh;
+  if (!row) {
+    error("projects", `${context}: missing DPWH contract`);
+    continue;
+  }
+  const {
+    contractId,
+    progressPercent,
+    documentUrl,
+    localComponentId,
+    siteCount,
+  } = row;
+  if (!/^\d{2}[A-Z]{2}\d{4}$/.test(contractId) || contractIds.has(contractId)) {
+    error(
+      "projects",
+      `${context}: invalid or duplicate contract ID ${contractId}`,
+    );
+  }
+  contractIds.add(contractId);
+  if (
+    !project.sourceUrl?.endsWith(`?project=${contractId}`) ||
+    project.verification.sourceId !== "bettergov-dpwh" ||
+    !project.location?.endsWith("Pagsanjan, Laguna")
+  ) {
+    error("projects", `${context}: check source and location`);
+  }
+  requireString(row.documentLabel, "projects", context, "documentLabel");
+  checkUrl(documentUrl, "projects", context);
+  if (
+    !/\.pdf(?:#page=\d+)?$/i.test(documentUrl) ||
+    !(
+      documentUrl?.startsWith("https://www.dpwh.gov.ph/") ||
+      (documentUrl?.startsWith("https://dcs.infrawatch.ph/") &&
+        documentUrl.includes(`/${contractId}/`))
+    )
+  ) {
+    error("projects", `${context}: check supporting document ID`);
+  }
+  if (
+    !Number.isFinite(progressPercent) ||
+    progressPercent < 0 ||
+    progressPercent > 100
+  ) {
+    error("projects", `${context}: progress must be a percentage`);
+  }
+  const discrepancy = progressNote(row);
+  if (discrepancy && !project.verification.note?.includes(discrepancy)) {
+    error("projects", `${context}: explain status and progress differences`);
+  }
+  if (
+    (siteCount || localComponentId) &&
+    (!siteCount ||
+      siteCount < 2 ||
+      !localComponentId ||
+      !project.description.includes("full contract"))
+  ) {
+    error(
+      "projects",
+      `${context}: multi-site contracts need a local component and full-contract scope`,
+    );
+  }
+  for (const value of [
+    row.budgetPhp,
+    row.approvedBudgetPhp,
+    row.awardAmountPhp,
+  ]) {
+    if (
+      value !== null &&
+      (!Number.isFinite(value) ||
+        value <= 0 ||
+        Math.round(value * 100) / 100 !== value)
+    ) {
+      error("projects", `${context}: check reported peso amount`);
+    }
+  }
+  if (
+    project.status !== "for-procurement" &&
+    (!row.contractor || !row.awardAmountPhp || !row.budgetPhp)
+  ) {
+    error("projects", `${context}: review missing contract details`);
+  }
+}
+
+const fy2026Total = appropriations
   .filter((project) => project.budget?.includes("FY2026 GAA (DPWH)"))
   .reduce((sum, project) => {
     const match = project.budget?.match(/₱([\d,]+)/);
@@ -1352,7 +1442,9 @@ console.log(
 console.log(`Statistics:           ${statistics.length}`);
 console.log(`Announcements:        ${announcements.length}`);
 console.log(`Legislative records:  ${legislativeDocuments.length}`);
-console.log(`Projects:             ${allProjects.length}`);
+console.log(
+  `Projects:             ${projects.length} (${dpwhProjects.length} DPWH, ${appropriations.length} appropriations)`,
+);
 console.log(`Transparency records: ${transparencyRecords.length}`);
 console.log(`Procurement:          ${bids.size} bids, ${awards.size} awards`);
 console.log(`Civic locations:      ${civicLocations.length}`);

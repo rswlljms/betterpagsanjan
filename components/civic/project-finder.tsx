@@ -1,274 +1,337 @@
 "use client";
 
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
-import { Search, SearchX, X } from "lucide-react";
+import { useSearchParams } from "next/navigation";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { ChevronDown, Search, SearchX, X } from "lucide-react";
 import { EmptyState } from "@/components/civic/empty-state";
 import { ProjectCard } from "@/components/civic/project-card";
 import { Button } from "@/components/ui/button";
+import { FilterSelect } from "@/components/ui/filter-select";
+import { dpwhArchive, dpwhProjects } from "@/data/projects/dpwh";
+import {
+  appropriations,
+  projects,
+  projectStatusLabels,
+} from "@/data/projects/projects";
+import {
+  findProjects,
+  projectStatuses,
+  projectYears,
+  workTypes,
+} from "@/lib/project-finder";
 import { cn } from "@/lib/utils";
-import { projectStatusLabels } from "@/data/projects/projects";
-import type { ProjectStatus, PublicProject } from "@/types/civic";
+import type { PublicProject } from "@/types/civic";
 
-type Dataset = "appropriations" | "implementations";
+const datasets = [
+  { id: "", label: "All", count: projects.length },
+  {
+    id: "implementations",
+    label: "DPWH contracts",
+    count: dpwhProjects.length,
+  },
+  {
+    id: "appropriations",
+    label: "Appropriations",
+    count: appropriations.length,
+  },
+];
+const batchSize = 9;
 
-interface ProjectFinderProps {
-  appropriations: PublicProject[];
-  implementations: PublicProject[];
+function ProjectGroup({
+  items,
+  contracts = false,
+  shown,
+  onShowMore,
+}: {
+  items: PublicProject[];
+  contracts?: boolean;
+  shown: number;
+  onShowMore: (count: number) => void;
+}) {
+  const list = useRef<HTMLUListElement>(null);
+  if (!items.length) return null;
+  const title = contracts ? "DPWH contracts" : "National appropriations";
+  const limit =
+    Number.isSafeInteger(shown) && shown >= batchSize && shown <= items.length
+      ? shown
+      : batchSize;
+  const remaining = items.length - limit;
+  return (
+    <section aria-label={title} className="border-t border-line pt-5">
+      <h2 className="text-xl tracking-tight text-ink sm:text-2xl">
+        {title}
+        <span className="ml-2 font-ui text-sm font-medium text-muted tabular-nums">
+          ({items.length})
+        </span>
+      </h2>
+      <p className="mt-1.5 max-w-[76ch] text-sm leading-relaxed text-muted">
+        {contracts
+          ? `Status and progress come from the ${dpwhArchive} archive. Open a contract for its source document and a link to DPWH for updates.`
+          : "These records show authorized national funding. Construction status and payments require separate evidence."}
+      </p>
+      <ul
+        ref={list}
+        className="mt-5 grid list-none gap-4 sm:grid-cols-2 lg:grid-cols-3"
+      >
+        {items.slice(0, limit).map((project) => (
+          <li key={project.id} className="min-w-0">
+            <ProjectCard project={project} />
+          </li>
+        ))}
+      </ul>
+      {remaining > 0 ? (
+        <div className="mt-5 text-center">
+          <Button
+            variant="secondary"
+            onClick={() => {
+              onShowMore(Math.min(items.length, limit + batchSize));
+              requestAnimationFrame(() =>
+                list.current?.children[limit]?.querySelector("a")?.focus(),
+              );
+            }}
+          >
+            Show {Math.min(batchSize, remaining)} more{" "}
+            {contracts ? "contracts" : "appropriations"}
+            <ChevronDown className="size-4" aria-hidden />
+          </Button>
+        </div>
+      ) : null}
+    </section>
+  );
 }
 
-const statusOrder: ProjectStatus[] = [
-  "proposed",
-  "planned",
-  "ongoing",
-  "completed",
-  "delayed",
-  "cancelled",
-];
+export function ProjectFinder() {
+  const params = useSearchParams();
+  const [search, setSearch] = useState(params.toString());
+  const input = useRef<HTMLInputElement>(null);
+  useEffect(() => setSearch(params.toString()), [params]);
 
-const datasetLabels: Record<Dataset, string> = {
-  appropriations: "Appropriations",
-  implementations: "Implementation records",
-};
+  const query = useMemo(() => new URLSearchParams(search), [search]);
+  const { filters, contracts, funding } = useMemo(
+    () => findProjects(query),
+    [query],
+  );
+  const { q, dataset, year, status, type } = filters;
+  const total = contracts.length + funding.length;
+  const filtering = Boolean(dataset || year || status || type);
 
-/**
- * URL-synced project finder: keyword search + dataset + status filters.
- * Mirrors the LegislativeFinder pattern so civic search feels familiar.
- * Appropriations (funding authorized) and implementation records
- * (contracts as published) stay in separate sections — never mixed —
- * because they answer different citizen questions.
- */
-export function ProjectFinder({
-  appropriations,
-  implementations,
-}: ProjectFinderProps) {
-  const router = useRouter();
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
-
-  const [query, setQuery] = useState(searchParams.get("q") ?? "");
-  const [dataset, setDataset] = useState(searchParams.get("dataset") ?? "");
-  const [status, setStatus] = useState(searchParams.get("status") ?? "");
-
-  useEffect(() => {
-    setQuery(searchParams.get("q") ?? "");
-    setDataset(searchParams.get("dataset") ?? "");
-    setStatus(searchParams.get("status") ?? "");
-  }, [searchParams]);
-
-  function applyParams(next: { q: string; dataset: string; status: string }) {
-    const params = new URLSearchParams();
-    if (next.q) params.set("q", next.q);
-    if (next.dataset) params.set("dataset", next.dataset);
-    if (next.status) params.set("status", next.status);
-    const qs = params.toString();
-    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+  function replace(url: URL) {
+    url.hash = "";
+    setSearch(url.searchParams.toString());
+    window.history.replaceState(null, "", url);
   }
 
-  function update(
-    next: Partial<{ q: string; dataset: string; status: string }>,
-  ) {
-    const merged = {
-      q: next.q ?? query,
-      dataset: next.dataset ?? dataset,
-      status: next.status ?? status,
-    };
-    setQuery(merged.q);
-    setDataset(merged.dataset);
-    setStatus(merged.status);
-    applyParams(merged);
+  function showMore(group: "contracts" | "funding", count: number) {
+    const url = new URL(window.location.href);
+    url.searchParams.set(group, String(count));
+    replace(url);
   }
 
-  const availableStatuses = useMemo(() => {
-    const present = new Set<ProjectStatus>();
-    for (const project of [...appropriations, ...implementations]) {
-      present.add(project.status);
+  function update(next: Partial<typeof filters>) {
+    const url = new URL(window.location.href);
+    url.searchParams.delete("contracts");
+    url.searchParams.delete("funding");
+    for (const [field, value] of Object.entries({ ...filters, ...next })) {
+      if (value) url.searchParams.set(field, value);
+      else url.searchParams.delete(field);
     }
-    return statusOrder.filter((s) => present.has(s));
-  }, [appropriations, implementations]);
+    replace(url);
+  }
 
-  const matchProject = useMemo(() => {
-    const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
-    return (project: PublicProject) => {
-      if (status && project.status !== status) return false;
-      if (terms.length === 0) return true;
-      const haystack = [
-        project.displayName ?? "",
-        project.name,
-        project.location ?? "",
-        project.description,
-        project.implementingOffice ?? "",
-      ]
-        .join(" ")
-        .toLowerCase();
-      return terms.every((term) => haystack.includes(term));
-    };
-  }, [query, status]);
+  function clearFilters() {
+    update({ dataset: "", year: "", status: "", type: "" });
+    input.current?.focus();
+  }
 
-  const matchedAppropriations = useMemo(
-    () => appropriations.filter(matchProject),
-    [appropriations, matchProject],
-  );
-  const matchedImplementations = useMemo(
-    () => implementations.filter(matchProject),
-    [implementations, matchProject],
-  );
-
-  const showAppropriations = !dataset || dataset === "appropriations";
-  const showImplementations = !dataset || dataset === "implementations";
-  const total =
-    (showAppropriations ? matchedAppropriations.length : 0) +
-    (showImplementations ? matchedImplementations.length : 0);
+  function clearSearch() {
+    update({ q: "" });
+    input.current?.focus();
+  }
 
   return (
     <div>
-      <form
-        role="search"
-        onSubmit={(event) => event.preventDefault()}
-        className="flex max-w-xl gap-2"
+      <div
+        role="group"
+        aria-label="Project records"
+        className="flex items-stretch gap-x-3 border-b border-line sm:gap-x-7"
       >
-        <label htmlFor="project-search" className="sr-only">
-          Search projects
-        </label>
-        <div className="relative flex-1">
+        {datasets.map(({ id, label, count }) => (
+          <button
+            key={id}
+            type="button"
+            aria-pressed={id === dataset}
+            onClick={() => {
+              if (dataset === id) return;
+              update({
+                dataset: id,
+                status:
+                  id === "appropriations" ||
+                  (id === "implementations" && status === "planned")
+                    ? ""
+                    : status,
+                type: id === "appropriations" ? "" : type,
+              });
+            }}
+            className={cn(
+              "-mb-px inline-flex min-h-12 min-w-11 flex-wrap items-center justify-center gap-x-2 border-b-[3px] py-2 text-sm font-semibold sm:text-base",
+              dataset === id
+                ? "border-link text-link"
+                : "border-transparent text-muted hover:text-ink",
+            )}
+          >
+            {label}
+            <span
+              className={cn(
+                "rounded-md px-2 py-0.5 text-xs tabular-nums max-sm:sr-only",
+                dataset === id ? "bg-primary-50" : "bg-surface",
+              )}
+            >
+              {count}
+            </span>
+          </button>
+        ))}
+      </div>
+      <div
+        role="search"
+        aria-label="Project directory"
+        className={cn(
+          "mt-5 grid grid-cols-[minmax(0,0.85fr)_minmax(0,1fr)] gap-2 sm:gap-3",
+          dataset === "appropriations"
+            ? "sm:grid-cols-[1fr_11rem]"
+            : "sm:grid-cols-3 lg:grid-cols-[minmax(0,1fr)_9rem_12rem_16rem]",
+        )}
+      >
+        <label
+          className={cn(
+            "relative col-span-full flex items-center",
+            dataset === "appropriations" ? "sm:col-span-1" : "lg:col-span-1",
+          )}
+        >
           <Search
-            className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted"
+            className="pointer-events-none absolute left-3.5 size-5 text-muted"
             aria-hidden
           />
           <input
             id="project-search"
+            aria-label="Search projects"
             name="q"
             type="search"
+            maxLength={150}
             autoComplete="off"
-            value={query}
+            ref={input}
+            value={q}
             onChange={(event) => update({ q: event.target.value })}
-            placeholder="Search projects by name or barangay…"
-            className="min-h-11 w-full rounded-lg border border-slate-300 bg-white pl-9 pr-9 text-sm text-slate-900 placeholder:text-muted focus:border-primary-500"
+            placeholder={
+              dataset === "appropriations"
+                ? "Project or location"
+                : "Project, contractor or ID"
+            }
+            className="min-h-12 w-full rounded-lg border border-slate-500 px-11 text-base text-ink placeholder:text-muted hover:border-link"
           />
-          {query ? (
+          {q ? (
             <button
               type="button"
-              onClick={() => update({ q: "" })}
+              onClick={clearSearch}
               aria-label="Clear search"
-              className="absolute right-2 top-1/2 flex size-6 -translate-y-1/2 items-center justify-center rounded-full text-muted hover:bg-slate-100 hover:text-slate-700"
+              className="absolute right-0.5 flex size-11 items-center justify-center rounded-lg text-muted hover:text-ink"
             >
               <X className="size-4" aria-hidden />
             </button>
           ) : null}
-        </div>
-      </form>
-
-      <div className="mt-4 flex flex-wrap items-center gap-2">
-        <span
-          className="text-sm font-medium text-slate-700"
-          id="project-dataset-label"
-        >
-          Records
-        </span>
+        </label>
         <div
-          className="flex flex-wrap gap-2"
-          role="group"
-          aria-labelledby="project-dataset-label"
+          className={cn(
+            "grid min-w-0",
+            dataset === "appropriations" && "col-span-full sm:col-span-1",
+          )}
         >
-          {(Object.keys(datasetLabels) as Dataset[]).map((d) => (
-            <button
-              key={d}
-              type="button"
-              onClick={() => update({ dataset: dataset === d ? "" : d })}
-              aria-pressed={dataset === d}
-              className={cn(
-                "min-h-9 rounded-full border px-3.5 text-sm font-medium transition-colors",
-                dataset === d
-                  ? "border-primary-700 bg-primary-700 text-white"
-                  : "border-slate-300 bg-white text-slate-700 hover:border-slate-400",
-              )}
-            >
-              {datasetLabels[d]}
-            </button>
-          ))}
+          <FilterSelect
+            year
+            aria-label="Record year"
+            className="h-full w-full max-sm:text-sm max-[360px]:pr-7"
+            value={year}
+            onChange={(event) => update({ year: event.target.value })}
+          >
+            <option value="">All years</option>
+            {projectYears.map((item) => (
+              <option key={item}>{item}</option>
+            ))}
+          </FilterSelect>
         </div>
-        {availableStatuses.length > 0 ? (
+        {dataset !== "appropriations" ? (
           <>
-            <span
-              className="ml-2 text-sm font-medium text-slate-700"
-              id="project-status-label"
+            <FilterSelect
+              aria-label="Status"
+              className="h-full w-full max-sm:text-sm max-[360px]:pr-7"
+              value={status}
+              onChange={(event) => update({ status: event.target.value })}
             >
-              Status
-            </span>
-            <div
-              className="flex flex-wrap gap-2"
-              role="group"
-              aria-labelledby="project-status-label"
-            >
-              {availableStatuses.map((s) => (
-                <button
-                  key={s}
-                  type="button"
-                  onClick={() => update({ status: status === s ? "" : s })}
-                  aria-pressed={status === s}
-                  className={cn(
-                    "min-h-9 rounded-full border px-3.5 text-sm font-medium transition-colors",
-                    status === s
-                      ? "border-primary-700 bg-primary-700 text-white"
-                      : "border-slate-300 bg-white text-slate-700 hover:border-slate-400",
-                  )}
-                >
-                  {projectStatusLabels[s]}
-                </button>
-              ))}
+              <option value="">All statuses</option>
+              {projectStatuses
+                .filter((s) => !dataset || s !== "planned")
+                .map((item) => (
+                  <option key={item} value={item}>
+                    {projectStatusLabels[item]}
+                  </option>
+                ))}
+            </FilterSelect>
+            <div className="col-span-full grid min-w-0 sm:col-span-1">
+              <FilterSelect
+                aria-label="DPWH work type"
+                className="h-full w-full max-sm:text-sm"
+                value={type}
+                onChange={(event) => update({ type: event.target.value })}
+              >
+                <option value="">All work types</option>
+                {workTypes.map((item) => (
+                  <option key={item.id} value={item.id}>
+                    {item.label}
+                  </option>
+                ))}
+              </FilterSelect>
             </div>
           </>
         ) : null}
       </div>
-
-      <p aria-live="polite" className="mt-8 text-sm text-muted">
-        {total === 1 ? "1 project found" : `${total} projects found`}
-      </p>
-
+      <div className="flex min-h-14 flex-wrap items-center justify-between gap-x-4 text-sm">
+        <p role="status" className="font-medium text-ink tabular-nums">
+          {total} {total === 1 ? "record" : "records"} found
+        </p>
+        {filtering && total > 0 ? (
+          <button
+            type="button"
+            className="min-h-11 font-semibold text-link hover:underline"
+            onClick={clearFilters}
+          >
+            Clear filters
+          </button>
+        ) : null}
+      </div>
       {total > 0 ? (
-        <>
-          {showAppropriations && matchedAppropriations.length > 0 ? (
-            <section aria-label="National appropriations" className="mt-4">
-              <h2 className="mb-3 text-xl font-bold tracking-tight text-ink">
-                National appropriations in Pagsanjan
-              </h2>
-              <ul className="grid list-none gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {matchedAppropriations.map((project) => (
-                  <li key={project.id} className="h-full">
-                    <ProjectCard project={project} />
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ) : null}
-
-          {showImplementations && matchedImplementations.length > 0 ? (
-            <section aria-label="DPWH implementation records" className="mt-12">
-              <h2 className="mb-3 text-xl font-bold tracking-tight text-ink">
-                DPWH implementation records in Pagsanjan
-              </h2>
-              <ul className="grid list-none gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {matchedImplementations.map((project) => (
-                  <li key={project.id} className="h-full">
-                    <ProjectCard project={project} />
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ) : null}
-        </>
+        <div className="space-y-9">
+          <ProjectGroup
+            items={contracts}
+            contracts
+            shown={Number(query.get("contracts"))}
+            onShowMore={(count) => showMore("contracts", count)}
+          />
+          <ProjectGroup
+            items={funding}
+            shown={Number(query.get("funding"))}
+            onShowMore={(count) => showMore("funding", count)}
+          />
+        </div>
       ) : (
         <EmptyState
-          className="mt-4"
           icon={SearchX}
           title="No projects match your search"
-          description="Try different words or clear the filters."
+          description="Try a different year, location or contract ID."
           action={
             <Button
               variant="secondary"
-              onClick={() => update({ q: "", dataset: "", status: "" })}
+              onClick={filtering ? clearFilters : clearSearch}
             >
-              Clear filters
+              {filtering ? "Clear filters" : "Clear search"}
             </Button>
           }
         />

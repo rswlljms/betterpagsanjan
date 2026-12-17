@@ -63,6 +63,16 @@ export const sources: SourceRecord[] = [
 
   // ——— Government (primary) ———
   {
+    id: "dpwh-transparency",
+    name: "DPWH Transparency Portal",
+    organization: "Department of Public Works and Highways",
+    url: "https://transparency.dpwh.gov.ph/",
+    sourceType: "government",
+    description:
+      "Official portal for infrastructure projects. Look up a contract ID here for the latest DPWH record. Our directory displays a dated copy.",
+    accessedAt: "December 2026",
+  },
+  {
     id: "philgeps",
     name: "PhilGEPS open data",
     organization: "Philippine Government Electronic Procurement System",
@@ -162,6 +172,16 @@ export const sources: SourceRecord[] = [
   },
 
   // ——— Secondary references (cross-checking) ———
+  {
+    id: "bettergov-dpwh",
+    name: "BetterGov.PH — DPWH Infrastructure Transparency Dataset",
+    organization: "BetterGov.PH",
+    url: "https://data.bettergov.ph/datasets/19",
+    sourceType: "reference",
+    description:
+      "January 2026 files of DPWH contracts and project components, collected by csiiiv and published by BetterGov.PH. We checked the Pagsanjan entries against DPWH documents, including copies hosted by InfraWatch. Status and progress reflect the archive.",
+    accessedAt: "December 2026",
+  },
   {
     id: "bettergov-philgeps",
     name: "BetterGov.PH — Open PhilGEPS Data",

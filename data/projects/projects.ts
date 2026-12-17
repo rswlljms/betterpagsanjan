@@ -1,11 +1,12 @@
 import { LAST_CHECKED } from "@/data/sources";
+import { dpwhProjects } from "./dpwh";
 import type { PublicProject, ProjectStatus } from "@/types/civic";
 
 /**
  * Public project directory (AGENTS.md §24).
  *
- * Seed records below are national-government projects physically
- * located in Pagsanjan, Laguna, transcribed in September 2026 from the
+ * Seed records below are national-government projects tagged to
+ * Pagsanjan, Laguna, transcribed in September 2026 from the
  * General Appropriations Act via the BetterGov.PH Budget Data API
  * (source: bettergov-budget-api; upstream: DBM publications): fourteen
  * DPWH projects under the FY2026 GAA plus one Department of Agriculture
@@ -36,8 +37,9 @@ function dpwh2026(
 ): PublicProject {
   return {
     ...entry,
+    year: "2026",
     description:
-      "DPWH infrastructure project in Pagsanjan, Laguna funded under the FY2026 General Appropriations Act. This record reflects the national appropriation only — construction status has not been verified.",
+      "The FY2026 General Appropriations Act authorizes funding for this DPWH project. Construction status has not been verified.",
     implementingOffice: "Department of Public Works and Highways (DPWH)",
     status: "planned",
     sourceUrl: GAA_2026_SOURCE,
@@ -52,7 +54,7 @@ function dpwh2026(
   };
 }
 
-export const projects: PublicProject[] = [
+export const appropriations: PublicProject[] = [
   dpwh2026({
     id: "hanging-bridge-magdapio-2026",
     slug: "hanging-bridge-magdapio-2026",
@@ -65,7 +67,7 @@ export const projects: PublicProject[] = [
     slug: "pagsanjan-lucban-road-0095-949-2026",
     name: "Pagsanjan-Lucban Rd - (S01672LZ) K0095 + 949 - K0096 + 000",
     displayName: "Pagsanjan–Lucban Road works, Km 95.9 – Km 96.0",
-    location: "Pagsanjan–Lucban Road, Pagsanjan, Laguna",
+    location: "Pagsanjan–Lucban Road, Laguna",
     budget: "₱43,246,000 — FY2026 GAA (DPWH)",
   }),
   dpwh2026({
@@ -74,7 +76,7 @@ export const projects: PublicProject[] = [
     name: "Pagsanjan-Lucban Rd - K0098 + 621 - K0099 + 240, K0107 + 071 - K0107 + 220",
     displayName:
       "Pagsanjan–Lucban Road works, Km 98.6 – Km 99.2 and Km 107.1 – Km 107.2",
-    location: "Pagsanjan–Lucban Road, Pagsanjan, Laguna",
+    location: "Pagsanjan–Lucban Road, Laguna",
     budget: "₱41,896,000 — FY2026 GAA (DPWH)",
   }),
   dpwh2026({
@@ -82,7 +84,7 @@ export const projects: PublicProject[] = [
     slug: "pagsanjan-lucban-road-0101-2026",
     name: "Pagsanjan-Lucban Rd - (S01672LZ) K0101 + 197 - K0101 + 230",
     displayName: "Pagsanjan–Lucban Road works, Km 101.2",
-    location: "Pagsanjan–Lucban Road, Pagsanjan, Laguna",
+    location: "Pagsanjan–Lucban Road, Laguna",
     budget: "₱37,581,000 — FY2026 GAA (DPWH)",
   }),
   dpwh2026({
@@ -90,7 +92,7 @@ export const projects: PublicProject[] = [
     slug: "pagsanjan-lucban-road-0093-2026",
     name: "Pagsanjan-Lucban Rd - (S01672LZ) K0093 + 640 - K0093 + 680",
     displayName: "Pagsanjan–Lucban Road works, Km 93.6",
-    location: "Pagsanjan–Lucban Road, Pagsanjan, Laguna",
+    location: "Pagsanjan–Lucban Road, Laguna",
     budget: "₱30,368,000 — FY2026 GAA (DPWH)",
   }),
   dpwh2026({
@@ -98,7 +100,7 @@ export const projects: PublicProject[] = [
     slug: "pagsanjan-lucban-road-0095-400-2026",
     name: "Pagsanjan-Lucban Rd - K0095 + 400 - K0095 + 911",
     displayName: "Pagsanjan–Lucban Road works, Km 95.4 – Km 95.9",
-    location: "Pagsanjan–Lucban Road, Pagsanjan, Laguna",
+    location: "Pagsanjan–Lucban Road, Laguna",
     budget: "₱27,970,000 — FY2026 GAA (DPWH)",
   }),
   dpwh2026({
@@ -115,7 +117,7 @@ export const projects: PublicProject[] = [
     slug: "pagsanjan-lucban-road-0104-2026",
     name: "Pagsanjan-Lucban Rd - (S01672LZ) K0104 + 840 - K0104 + 855",
     displayName: "Pagsanjan–Lucban Road works, Km 104.8 – Km 104.9",
-    location: "Pagsanjan–Lucban Road, Pagsanjan, Laguna",
+    location: "Pagsanjan–Lucban Road, Laguna",
     budget: "₱22,776,000 — FY2026 GAA (DPWH)",
   }),
   dpwh2026({
@@ -123,7 +125,7 @@ export const projects: PublicProject[] = [
     slug: "pagsanjan-lucban-road-0108-2026",
     name: "Pagsanjan-Lucban Rd - K0108 + 534 - K0109 + 097",
     displayName: "Pagsanjan–Lucban Road works, Km 108.5 – Km 109.1",
-    location: "Pagsanjan–Lucban Road, Pagsanjan, Laguna",
+    location: "Pagsanjan–Lucban Road, Laguna",
     budget: "₱15,007,000 — FY2026 GAA (DPWH)",
   }),
   dpwh2026({
@@ -131,7 +133,7 @@ export const projects: PublicProject[] = [
     slug: "pagsanjan-lucban-road-0106-2026",
     name: "Pagsanjan-Lucban Rd - K0106 + 720 - K0106 + 941",
     displayName: "Pagsanjan–Lucban Road works, Km 106.7 – Km 106.9",
-    location: "Pagsanjan–Lucban Road, Pagsanjan, Laguna",
+    location: "Pagsanjan–Lucban Road, Laguna",
     budget: "₱9,622,000 — FY2026 GAA (DPWH)",
   }),
   dpwh2026({
@@ -153,7 +155,7 @@ export const projects: PublicProject[] = [
     slug: "pagsanjan-lucban-road-0109-2026",
     name: "Pagsanjan-Lucban Rd - K0109 + 910 - K0110 + 000",
     displayName: "Pagsanjan–Lucban Road works, Km 109.9 – Km 110.0",
-    location: "Pagsanjan–Lucban Road, Pagsanjan, Laguna",
+    location: "Pagsanjan–Lucban Road, Laguna",
     budget: "₱2,165,000 — FY2026 GAA (DPWH)",
   }),
   dpwh2026({
@@ -165,6 +167,7 @@ export const projects: PublicProject[] = [
   }),
   {
     id: "fmr-binan-sampaloc-2020",
+    year: "2020",
     slug: "fmr-binan-sampaloc-2020",
     name: "Concreting of Brgy. Biñan to Brgy. Sampaloc FMR, Brgy. Biñan and Brgy. Sampaloc, Pagsanjan, Laguna",
     displayName:
@@ -190,13 +193,12 @@ export const projects: PublicProject[] = [
 /** Sum of the fourteen FY2026 GAA (DPWH) amounts above, in exact pesos. */
 export const PROJECTS_FY2026_TOTAL = 350333000;
 
-export function formatPeso(amount: number): string {
-  return `₱${amount.toLocaleString("en-PH")}`;
-}
+export const projects = [...appropriations, ...dpwhProjects];
 
 export const projectStatusLabels: Record<ProjectStatus, string> = {
   proposed: "Proposed",
   planned: "Planned",
+  "for-procurement": "For procurement",
   ongoing: "Ongoing",
   completed: "Completed",
   delayed: "Delayed",

@@ -8,6 +8,7 @@ import {
 import { emergencyMatches, searchIndex, searchRecords } from "../lib/search";
 import { searchServices } from "../lib/search-match";
 import { findNotices } from "../lib/procurement";
+import { findProjects } from "../lib/project-finder";
 import { POST } from "../app/api/ask/route";
 
 const questions = [
@@ -79,6 +80,51 @@ assert.equal(procurement("sort=oldest").results[0].publishedOn, "2007-03-29");
 assert.equal(procurement("page=2").start, 12);
 assert.equal(procurement("page=99999").page, 1);
 assert.equal(procurement("sort=amount").results[0].amount, 247_000_000);
+
+const projectResults = (query: string) =>
+  findProjects(new URLSearchParams(query));
+const directory = projectResults("");
+assert.equal(directory.contracts.length, 81);
+assert.equal(directory.funding.length, 15);
+assert.equal(
+  projectResults("dataset=appropriations&year=2026").funding.length,
+  14,
+);
+assert.equal(projectResults("dataset=implementations").funding.length, 0);
+assert.equal(projectResults("type=flood-control").contracts.length, 23);
+assert.equal(projectResults("type=water").contracts.length, 2);
+assert.equal(
+  projectResults("type=roads&year=2023&status=ongoing").contracts.length,
+  2,
+);
+assert.equal(
+  projectResults("q=covered+court+binan").contracts[0]?.dpwh?.contractId,
+  "24DH0013",
+);
+assert.equal(
+  projectResults("q=22-DH-0013").contracts[0]?.slug,
+  "flood-22dh0013-river-control-sta-cruz",
+);
+assert.equal(
+  projectResults("q=protech+pinagsanjan+23dh0051").contracts[0]?.slug,
+  "dpwh-23dh0051",
+);
+assert.equal(
+  projectResults("q=P00644366LZ-CW1").contracts[0]?.dpwh?.siteCount,
+  9,
+);
+assert.equal(projectResults("q=25dh0012").contracts[0]?.dpwh?.budgetPhp, null);
+assert.equal(projectResults("q=25dh0017").contracts[0]?.status, "ongoing");
+assert.equal(projectResults("q=21dh0053").contracts.length, 0); // Lumban section
+assert.equal(projectResults("q=21dh0009").contracts.length, 0); // Cavinti
+assert.equal(
+  searchRecords(searchIndex, "23DH0051")[0]?.href,
+  "/projects/dpwh-23dh0051",
+);
+assert.equal(
+  searchRecords(searchIndex, "24DH0031")[0]?.href,
+  "/projects/flood-24dh0031-river-control-pinagsanjan",
+);
 assert.deepEqual(searchServices(services, ""), services);
 for (const record of searchIndex) {
   if (record.type === "office")

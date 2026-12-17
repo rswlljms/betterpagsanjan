@@ -1,7 +1,7 @@
-import { LAST_CHECKED } from "@/data/sources";
 import { independence } from "@/data/site";
-import { floodControlProjects } from "@/data/projects/flood-control";
-import { projects } from "@/data/projects/projects";
+import { dpwhArchive, dpwhProjects } from "@/data/projects/dpwh";
+import { appropriations, projects } from "@/data/projects/projects";
+import { formatMonthYear } from "@/lib/format";
 
 export const dynamic = "force-static";
 
@@ -12,14 +12,19 @@ export const dynamic = "force-static";
  * record kinds, never mixed.
  */
 export function GET() {
+  const reviewed = projects
+    .map((p) => p.verification.verifiedAt ?? "")
+    .sort()
+    .at(-1);
   return Response.json(
     {
       project: "BetterPagsanjan",
       disclaimer: independence.short,
-      lastChecked: LAST_CHECKED,
-      count: projects.length + floodControlProjects.length,
-      appropriations: projects,
-      implementations: floodControlProjects,
+      lastChecked: reviewed && formatMonthYear(reviewed),
+      dpwhArchive,
+      count: projects.length,
+      appropriations,
+      implementations: dpwhProjects,
     },
     {
       headers: {

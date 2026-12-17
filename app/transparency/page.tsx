@@ -21,7 +21,6 @@ import {
   getOrdinances,
   getResolutions,
 } from "@/data/legislative/documents";
-import { floodControlProjects } from "@/data/projects/flood-control";
 import { projects } from "@/data/projects/projects";
 import { site } from "@/data/site";
 import { getSource, sources } from "@/data/sources";
@@ -186,7 +185,6 @@ export default function TransparencyPage() {
 
   const ordinancesCount = getOrdinances().length;
   const resolutionsCount = getResolutions().length;
-  const projectsCount = projects.length + floodControlProjects.length;
   const legacyArchive = getSource("pagsanjan-lgu-website");
   const officialPortal = getSource("pagsanjan-legislative-portal");
 
@@ -217,9 +215,9 @@ export default function TransparencyPage() {
       href: "/projects",
       title: "Public projects",
       cta: "Browse public projects",
-      count: `${projectsCount} records`,
+      count: `${projects.length} records`,
       description:
-        "National GAA appropriations and DPWH implementation contracts in Pagsanjan (national funding, not municipal budget).",
+        "Look up national appropriations and DPWH contracts by year, location, contractor or contract ID.",
     },
     {
       href: "/ordinances",
