@@ -125,6 +125,32 @@ the post's publication date, and set `lastChecked` to the date you reviewed it.
 The announcements page links to the official news feed and shows a warning once
 the newest review is more than `ANNOUNCEMENT_STALE_AFTER_DAYS` (60) days old.
 
+## Municipal finances
+
+`/transparency` groups years by COA reporting format. The financial information
+filter links to each annual breakdown at `/transparency/coa-<year>`. The same
+records appear in search and the `data` array of `/api/v1/transparency`.
+Only COA records include `municipalFinance`. Amount fields ending in `Php`
+are in pesos, including centavos when published. Treat `netResultPhp` as the
+reported figure. Expenses are positive costs and adjustments are signed.
+In 2002–07, `expensesPhp` covers operating expenses. The separate financial
+expenses, deferred credits and balance sheet citations are in
+`separateStatements`. Reporting formats change over time. Municipal accounts,
+barangay aggregates and appropriations cover different things.
+
+To add a year to `data/transparency/coa.ts`, use
+[BetterGov dataset 45](https://data.bettergov.ph/datasets/45) to locate
+Pagsanjan, Laguna (PSGC `0403419000`, LGU ID `458`). Check the municipality
+row, column headings, signs and units against the
+[Commission on Audit report](https://www.coa.gov.ph/reports/annual-financial-reports/afr-local-government-units/).
+The source PDF may be in thousands of pesos. The extract's `_php` fields
+are already scaled and may omit centavos or combine line items. Preserve
+the PDF figures, including rounding differences. Record the volume, printed
+and PDF page numbers, review date and working document link. Add the latest
+year first and check that the comparison still uses like columns. Run
+`npm run check:data` and `npm run check:discovery`. The site fetches no
+external reports at build time or during page rendering.
+
 ## Data integrity checks
 
 `npm run check:data` validates the structured data without any network access.
@@ -139,7 +165,8 @@ It runs in CI and checks:
   another;
 - the 16-barangay PSGC list and its 2024 population total against the municipal
   statistic;
-- the FY2026 project total and placeholder or malformed URL strings.
+- the FY2026 project total and placeholder or malformed URL strings;
+- COA year coverage, document citations and balances at published precision.
 
 `npm run check:links` is a **manual, report-only** audit of every URL cited in
 the civic data. It reports missing, blocked, and unreachable links with the

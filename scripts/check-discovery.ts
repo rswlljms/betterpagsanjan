@@ -30,6 +30,18 @@ for (const [query, slug] of questions) {
   assert.equal(searchServices(services, query)[0]?.slug, slug, query);
 }
 assert.equal(searchRecords(searchIndex, "05-2026")[0]?.type, "legislative");
+for (const [query, year] of [
+  ["COA 2025", "2025"],
+  ["municipal deficit 2019", "2019"],
+  ["assets 2003", "2003"],
+  ["kita at gastos 2024", "2024"],
+]) {
+  assert.equal(
+    searchRecords(searchIndex, query)[0]?.href,
+    `/transparency/coa-${year}`,
+    query,
+  );
+}
 assert.deepEqual(searchRecords(searchIndex, "ordinance 9999999-9999"), []);
 assert.deepEqual(searchRecords(searchIndex, "???"), []);
 assert.deepEqual(searchServices(services, ""), services);

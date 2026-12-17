@@ -1,16 +1,20 @@
-import { LAST_CHECKED } from "@/data/sources";
 import { independence } from "@/data/site";
-import { transparencyRecords } from "@/data/transparency/records";
+import {
+  getLatestTransparencyVerifiedAt,
+  transparencyRecords,
+} from "@/data/transparency/records";
+import { formatMonthYear } from "@/lib/format";
 
 export const dynamic = "force-static";
 
 /** Read-only transparency records with verification metadata. */
 export function GET() {
+  const latestReview = getLatestTransparencyVerifiedAt();
   return Response.json(
     {
       project: "BetterPagsanjan",
       disclaimer: independence.short,
-      lastChecked: LAST_CHECKED,
+      lastChecked: latestReview && formatMonthYear(latestReview),
       count: transparencyRecords.length,
       data: transparencyRecords,
     },

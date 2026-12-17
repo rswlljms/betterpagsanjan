@@ -297,7 +297,7 @@ export default function HomePage() {
             <LinkCard
               href="/transparency"
               title="Transparency"
-              description="Budget, procurement, projects, and public documents — as they become verifiable."
+              description="Compare municipal finances by year and open COA reports, budget ordinances and public documents."
               icon={FileSearch}
             />
             <LinkCard

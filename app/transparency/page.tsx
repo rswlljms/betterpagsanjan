@@ -6,12 +6,14 @@ import {
   CivicNotice,
   type CivicNoticeLink,
 } from "@/components/civic/civic-notice";
+import { FinanceTrend } from "@/components/civic/finance-trend";
 import {
   TransparencyFinder,
   type EnrichedTransparencyRecord,
   type TransparencyArea,
 } from "@/components/civic/transparency-finder";
 import { Badge } from "@/components/ui/badge";
+import { ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { LedgerSkeleton } from "@/components/ui/page-skeleton";
 import {
@@ -23,6 +25,7 @@ import { floodControlProjects } from "@/data/projects/flood-control";
 import { projects } from "@/data/projects/projects";
 import { site } from "@/data/site";
 import { getSource, sources } from "@/data/sources";
+import { coaReports } from "@/data/transparency/coa";
 import {
   getLatestTransparencyVerifiedAt,
   getTransparencyDocumentFormat,
@@ -30,15 +33,93 @@ import {
   transparencyCoverageNotes,
   transparencyRecords,
 } from "@/data/transparency/records";
-import { formatMonthYear } from "@/lib/format";
+import { formatMonthYear, formatPesos } from "@/lib/format";
 import { canonical } from "@/lib/metadata";
 
 export const metadata: Metadata = {
   ...canonical("/transparency"),
   title: "Transparency",
   description:
-    "Verified municipal budgets, financial disclosures, and public documents for Pagsanjan — linked directly to official sources, with honest coverage of unverified areas.",
+    "Compare Pagsanjan’s municipal finances, open annual Commission on Audit reports and find local budget ordinances and financial statements.",
 };
+
+function MunicipalFinances() {
+  const latest = coaReports[0];
+  const profile = latest.municipalFinance;
+  const trend = coaReports.map(({ year, slug, municipalFinance }) => {
+    const { incomePhp, expensesPhp, assetsPhp, liabilitiesPhp } =
+      municipalFinance;
+    return {
+      year,
+      slug,
+      municipalFinance: { incomePhp, expensesPhp, assetsPhp, liabilitiesPhp },
+    };
+  });
+  return (
+    <section
+      id="municipal-finances"
+      aria-labelledby="finance-heading"
+      className="border-b border-line"
+    >
+      <Container className="grid gap-7 py-7 sm:py-9 lg:grid-cols-[2fr_3fr] lg:gap-14">
+        <div>
+          <h2
+            id="finance-heading"
+            className="text-xl tracking-tight text-ink sm:text-2xl"
+          >
+            {latest.year} municipal finances
+          </h2>
+          <p className="mt-1 text-sm text-muted">
+            Commission on Audit (COA) · Annual report
+          </p>
+          <dl className="mt-5 tabular-nums">
+            <div className="flex items-baseline justify-between gap-3 border-b border-line py-2.5">
+              <dt>Revenue</dt>
+              <dd className="font-semibold">
+                {formatPesos(profile.incomePhp)}
+              </dd>
+            </div>
+            <div className="flex items-baseline justify-between gap-3 border-b border-line py-2.5">
+              <dt>Expenses</dt>
+              <dd className="font-semibold">
+                {formatPesos(profile.expensesPhp)}
+              </dd>
+            </div>
+            <div className="pt-4">
+              <dt className="text-sm font-medium text-muted">
+                Reported {profile.netResultPhp < 0 ? "deficit" : "surplus"}
+              </dt>
+              <dd className="text-3xl font-semibold tracking-tight text-link">
+                {formatPesos(profile.netResultPhp)}
+              </dd>
+            </div>
+          </dl>
+          <p className="mt-2 max-w-[52ch] text-sm leading-relaxed text-graphite">
+            COA also accounts for financial assistance, subsidies and other
+            non-operating income in this result.
+          </p>
+          <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-1">
+            <ButtonLink href={`/transparency/${latest.slug}`} size="sm">
+              View breakdown <ArrowRight className="size-4" aria-hidden />
+            </ButtonLink>
+            <a
+              href={latest.documentUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-link hover:underline"
+            >
+              COA report (PDF) <ExternalLink className="size-4" aria-hidden />
+            </a>
+          </div>
+          <p className="mt-3 text-xs leading-relaxed text-muted">
+            PDF hosted by BetterGov.PH · Checked {latest.lastChecked}
+          </p>
+        </div>
+        <FinanceTrend reports={trend} />
+      </Container>
+    </section>
+  );
+}
 
 function getTransparencyYears(): string[] {
   const years = new Set<string>();
@@ -175,9 +256,8 @@ export default function TransparencyPage() {
               Transparency
             </h1>
             <p className="mt-2 max-w-[66ch] text-sm leading-relaxed text-graphite sm:text-base">
-              Verified public financial and governance records for Pagsanjan,
-              linked directly to their official municipal documents. Figures are
-              never estimated or invented.
+              Compare Pagsanjan’s annual finances and find the reports, budget
+              ordinances and public documents behind the figures.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-x-5 text-sm lg:shrink-0 lg:flex-col lg:items-end">
@@ -202,8 +282,20 @@ export default function TransparencyPage() {
         </Container>
       </header>
 
-      <section aria-label="Verified public records" className="bg-white">
+      <MunicipalFinances />
+
+      <section
+        id="records"
+        aria-labelledby="records-heading"
+        className="bg-white"
+      >
         <Container className="pt-5 pb-12 sm:pt-8 sm:pb-14">
+          <h2
+            id="records-heading"
+            className="mb-4 text-xl tracking-tight text-ink sm:text-2xl"
+          >
+            Public records
+          </h2>
           <Suspense fallback={<LedgerSkeleton />}>
             <TransparencyFinder
               areas={areas}
@@ -228,8 +320,8 @@ export default function TransparencyPage() {
               Disclosure coverage
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-muted">
-              What BetterPagsanjan has verified from public municipal sources so
-              far, and which areas are not yet published online.
+              Which records BetterPagsanjan has checked against COA and
+              municipal sources, and where information is still missing.
             </p>
           </div>
 
@@ -295,7 +387,7 @@ export default function TransparencyPage() {
                   <div className="lg:text-right">
                     {hasRecords ? (
                       <Link
-                        href={`/transparency?category=${area.id}`}
+                        href={`/transparency?category=${area.id}#records`}
                         className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-link hover:underline"
                       >
                         View {area.name.toLowerCase()}
@@ -390,10 +482,8 @@ export default function TransparencyPage() {
           >
             <p>
               BetterPagsanjan is an independent project and is not operated by
-              the Municipality of Pagsanjan. Every transparency record links to
-              its original official document with verification and review dates.
-              Nothing in this section is created or estimated by
-              BetterPagsanjan.
+              the Municipality of Pagsanjan. We summarize published figures and
+              link to the source documents so you can check them.
             </p>
           </CivicNotice>
         </Container>

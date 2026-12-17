@@ -216,6 +216,30 @@ export type TransparencyCategory =
   | "documents"
   | "open-data";
 
+/** COA municipal totals in pesos. Preserve the reported result and source precision. */
+export interface MunicipalFinance {
+  volume: string;
+  pdfPage: number;
+  printedPage: number;
+  sourceUnit: "pesos" | "thousand pesos";
+  incomeLabel: "Income" | "Operating income" | "Revenue";
+  incomePhp: number;
+  expensesPhp: number;
+  /** Signed amounts after expenses, in the order shown by COA. */
+  adjustments: { label: string; amountPhp: number }[];
+  netResultPhp: number;
+  assetsPhp: number;
+  liabilitiesPhp: number;
+  equityPhp: number;
+  /** Older reports separate operating and financial expenses, and deferred credits. */
+  separateStatements?: {
+    financialExpensesPhp: number;
+    deferredCreditsPhp: number;
+    balanceSheetPdfPage: number;
+    balanceSheetPrintedPage: number;
+  };
+}
+
 export interface TransparencyRecord {
   id: string;
   slug: string;
@@ -223,6 +247,8 @@ export interface TransparencyRecord {
   category: TransparencyCategory;
   description: string;
   year?: string;
+  municipalFinance?: MunicipalFinance;
+  keywords?: string[];
   /** Direct URL to the original official document. */
   documentUrl?: string;
   sourceUrl?: string;

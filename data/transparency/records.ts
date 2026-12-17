@@ -1,15 +1,12 @@
 import { LAST_CHECKED } from "@/data/sources";
+import { coaReports } from "@/data/transparency/coa";
 import type { TransparencyCategory, TransparencyRecord } from "@/types/civic";
 
 /**
  * Transparency records (AGENTS.md §22).
  *
- * Seed records below come from two municipal sources, verified September
- * 2026: the 2026 supplemental budgets from appropriation ordinances on the
- * legislative portal, and 2022 financial disclosures plus the Citizen's
- * Charter index on the municipal websites. Every record links to its
- * original — figures are never transcribed, estimated, or invented.
- * Categories without a verified record stay honestly empty.
+ * COA annual accounts and municipal disclosures retain their own sources.
+ * Supplemental budgets authorize spending and are separate from COA results.
  */
 export const transparencyRecords: TransparencyRecord[] = [
   {
@@ -75,6 +72,7 @@ export const transparencyRecords: TransparencyRecord[] = [
     },
     lastChecked: LAST_CHECKED,
   },
+  ...coaReports,
   {
     id: "sipb-2022",
     slug: "sipb-2022",
@@ -152,8 +150,7 @@ export const transparencyCategories: {
   {
     id: "financial",
     name: "Financial information",
-    description:
-      "Reports and financial statements released by the local government.",
+    description: "Annual COA reports and municipal financial statements.",
   },
   {
     id: "plans-programs",
@@ -184,7 +181,7 @@ export const transparencyCoverageNotes: Record<TransparencyCategory, string> = {
   budget:
     "Covers 2026 supplemental budget ordinances. A full annual municipal budget has not yet been verified online.",
   financial:
-    "Latest online disclosures are 2022 uploads on the legacy .gov.ph archive; figures remain in the original images.",
+    "COA annual reports cover municipal finances from 2002 to 2025. The municipal archive also has two financial disclosures uploaded in 2022.",
   documents:
     "Links to the 2026 Citizen's Charter published on the official municipal portal.",
   procurement:

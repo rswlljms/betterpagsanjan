@@ -378,7 +378,11 @@ export const searchIndex: SearchRecord[] = [
       status: record.verification.status,
       verifiedAt: record.verification.verifiedAt,
     },
-    keywords: [record.category, record.year ?? ""].filter(Boolean),
+    keywords: [
+      record.category,
+      record.year ?? "",
+      ...(record.keywords ?? []),
+    ].filter(Boolean),
     badge: "Transparency",
   })),
   ...consultations.map((consultation): SearchRecord => ({

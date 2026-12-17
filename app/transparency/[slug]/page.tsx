@@ -9,6 +9,8 @@ import {
   FileText,
 } from "lucide-react";
 import { Breadcrumbs } from "@/components/civic/breadcrumbs";
+import { FinanceBreakdown } from "@/components/civic/finance-breakdown";
+import { FinanceYears } from "@/components/civic/finance-years";
 import { SourceAttribution } from "@/components/civic/source-attribution";
 import { VerificationBadge } from "@/components/civic/verification-badge";
 import { Badge } from "@/components/ui/badge";
@@ -16,6 +18,7 @@ import { buttonStyles } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { getLegislativeBySlug } from "@/data/legislative/documents";
 import { getSource } from "@/data/sources";
+import { coaReports } from "@/data/transparency/coa";
 import {
   getTransparencyByCategory,
   getTransparencyBySlug,
@@ -81,6 +84,9 @@ export default async function TransparencyDetailPage({
   const documentHref = record.documentUrl ?? record.sourceUrl;
   const documentFormat = getTransparencyDocumentFormat(documentHref);
   const documentHost = getHostname(documentHref);
+  const profile = record.municipalFinance;
+  const balanceSheet = profile?.separateStatements;
+  const mirror = profile ? getSource("bettergov-coa") : undefined;
 
   const relatedDoc = record.relatedLegislativeSlug
     ? getLegislativeBySlug(record.relatedLegislativeSlug)
@@ -92,7 +98,7 @@ export default async function TransparencyDetailPage({
     : undefined;
 
   const siblingRecords = getTransparencyByCategory(record.category).filter(
-    (item) => item.slug !== record.slug,
+    (item) => item.slug !== record.slug && !item.municipalFinance,
   );
 
   const formatLongLabel =
@@ -144,10 +150,12 @@ export default async function TransparencyDetailPage({
 
       <Container className="py-8 sm:py-12">
         <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start lg:gap-12">
-          <div className="max-w-[68ch]">
+          <div className="min-w-0 max-w-[68ch]">
             <p className="text-base leading-relaxed text-graphite">
               {record.description}
             </p>
+
+            {profile ? <FinanceBreakdown profile={profile} /> : null}
 
             {documentHref ? (
               <section
@@ -158,7 +166,9 @@ export default async function TransparencyDetailPage({
                   id="official-document-heading"
                   className="text-base font-semibold text-ink"
                 >
-                  Original official document
+                  {profile
+                    ? `COA annual financial report, Volume ${profile.volume}`
+                    : "Original official document"}
                 </h2>
                 <div className="mt-3 flex flex-wrap items-center gap-3">
                   <a
@@ -167,10 +177,36 @@ export default async function TransparencyDetailPage({
                     rel="noopener noreferrer"
                     className={buttonStyles({ variant: "primary" })}
                   >
-                    {openDocumentLabel}
+                    {profile
+                      ? `Open PDF at page ${profile.pdfPage}`
+                      : openDocumentLabel}
                     <ExternalLink className="size-4" aria-hidden />
                   </a>
-                  {documentHost ? (
+                  {balanceSheet ? (
+                    <a
+                      href={`${documentHref.split("#")[0]}#page=${balanceSheet.balanceSheetPdfPage}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={buttonStyles({ variant: "secondary" })}
+                    >
+                      Balance sheet (PDF p. {balanceSheet.balanceSheetPdfPage})
+                      <ExternalLink className="size-4" aria-hidden />
+                    </a>
+                  ) : null}
+                  {profile && mirror?.url ? (
+                    <p className="text-sm leading-relaxed text-muted">
+                      PDF hosted by{" "}
+                      <a
+                        href={mirror.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-medium text-link underline"
+                      >
+                        BetterGov.PH
+                      </a>
+                      . The official COA archive is linked below.
+                    </p>
+                  ) : documentHost ? (
                     <span className="text-xs text-muted">
                       Opens external host ({documentHost})
                     </span>
@@ -231,9 +267,8 @@ export default async function TransparencyDetailPage({
             />
 
             <p className="mt-6 text-sm leading-relaxed text-muted">
-              BetterPagsanjan is an independent project. Transparency records
-              always link to the original official document. Nothing in this
-              section is created or estimated by BetterPagsanjan.
+              BetterPagsanjan is an independent project. For official use, check
+              the source document linked above.
             </p>
           </div>
 
@@ -245,7 +280,7 @@ export default async function TransparencyDetailPage({
                   <dt className="text-muted">Category</dt>
                   <dd className="text-right font-medium text-ink">
                     <Link
-                      href={`/transparency?category=${record.category}`}
+                      href={`/transparency?category=${record.category}#records`}
                       className="text-link hover:underline"
                     >
                       {categoryName}
@@ -258,7 +293,7 @@ export default async function TransparencyDetailPage({
                   <dd className="text-right font-medium text-ink tabular-nums">
                     {record.year ? (
                       <Link
-                        href={`/transparency?year=${record.year}`}
+                        href={`/transparency?year=${record.year}#records`}
                         className="text-link hover:underline"
                       >
                         {record.year}
@@ -306,6 +341,10 @@ export default async function TransparencyDetailPage({
                 ) : null}
               </dl>
             </div>
+
+            {record.category === "financial" ? (
+              <FinanceYears reports={coaReports} currentSlug={record.slug} />
+            ) : null}
 
             {siblingRecords.length > 0 ? (
               <div className="rounded-xl border border-line bg-white p-5">

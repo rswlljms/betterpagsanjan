@@ -30,6 +30,7 @@ import { reportingCategories } from "../data/reporting";
 import { serviceCategories, services } from "../data/services/index";
 import { LAST_CHECKED, sources } from "../data/sources";
 import { statistics } from "../data/statistics";
+import { coaReports } from "../data/transparency/coa";
 import { transparencyRecords } from "../data/transparency/records";
 import type { Verification } from "../types/civic";
 
@@ -931,6 +932,93 @@ for (const record of transparencyRecords) {
       );
     }
   }
+}
+
+// COA totals are independently rounded. Check them without replacing them
+// with a calculated balance, especially for the older multi-page reports.
+const annualRecords = transparencyRecords.filter(
+  (record) => record.municipalFinance,
+);
+if (
+  annualRecords.length !== coaReports.length ||
+  annualRecords.at(-1)?.year !== "2002"
+) {
+  error("transparency", "Expected the full COA series back to 2002");
+}
+for (const [index, record] of annualRecords.entries()) {
+  const profile = record.municipalFinance!;
+  const context = `COA ${record.year}`;
+  const { separateStatements, adjustments } = profile;
+  if (
+    Number(record.year) !== Number(annualRecords[0].year) - index ||
+    record.category !== "financial" ||
+    record.verification.sourceId !== "coa-lgu-financial-reports" ||
+    record.verification.status !== "verified" ||
+    !record.documentUrl?.endsWith(
+      `/${record.year}_Volume_${profile.volume}.pdf#page=${profile.pdfPage}`,
+    )
+  ) {
+    error(
+      "transparency",
+      `${context}: check annual ordering, verification and PDF link`,
+    );
+  }
+  const pages = [profile.printedPage, profile.pdfPage];
+  if (separateStatements) {
+    pages.push(
+      separateStatements.balanceSheetPrintedPage,
+      separateStatements.balanceSheetPdfPage,
+    );
+  }
+  if (pages.some((page) => !Number.isInteger(page) || page < 1)) {
+    error("transparency", `${context}: missing page citation`);
+  }
+  const result =
+    profile.incomePhp -
+    profile.expensesPhp -
+    (separateStatements?.financialExpensesPhp ?? 0) +
+    adjustments.reduce((total, item) => total + item.amountPhp, 0);
+  const assets =
+    profile.liabilitiesPhp +
+    profile.equityPhp +
+    (separateStatements?.deferredCreditsPhp ?? 0);
+  // One unit at the precision printed by COA. Compare centavos as integers.
+  const tolerancePhp =
+    profile.sourceUnit === "pesos"
+      ? 0
+      : separateStatements
+        ? Number(record.year) <= 2005
+          ? 100
+          : 10
+        : 1000;
+  for (const [sum, reported] of [
+    [result, profile.netResultPhp],
+    [assets, profile.assetsPhp],
+  ]) {
+    if (
+      !Number.isFinite(sum) ||
+      !Number.isFinite(reported) ||
+      Math.abs(Math.round((sum - reported) * 100)) > tolerancePhp * 100
+    ) {
+      error(
+        "transparency",
+        `${context}: figures do not reconcile at COA's published precision`,
+      );
+    }
+  }
+}
+const cy2025 = annualRecords.find(
+  (record) => record.year === "2025",
+)?.municipalFinance;
+if (
+  cy2025?.netResultPhp !== 70_383_000 ||
+  cy2025.assetsPhp !== 385_555_000 ||
+  cy2025.pdfPage !== 227
+) {
+  error(
+    "transparency",
+    "CY 2025 must match COA Volume I, printed page 203 (PDF 227), in pesos",
+  );
 }
 
 // ——— Civic locations ———

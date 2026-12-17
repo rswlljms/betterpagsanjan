@@ -11,6 +11,17 @@ const LONG_DATE = new Intl.DateTimeFormat("en-PH", {
   timeZone: "UTC",
 });
 
+const PESOS = new Intl.NumberFormat("en-PH", {
+  style: "currency",
+  currency: "PHP",
+  minimumFractionDigits: 0,
+  maximumFractionDigits: 2,
+});
+
+export function formatPesos(amount: number): string {
+  return PESOS.format(amount);
+}
+
 /**
  * Parses the "YYYY", "YYYY-MM", and "YYYY-MM-DD" civic data formats.
  * Returns null for anything else, including impossible dates such as 2026-02-31.

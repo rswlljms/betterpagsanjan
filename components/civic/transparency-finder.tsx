@@ -12,6 +12,7 @@ import {
   X,
 } from "lucide-react";
 import { EmptyState } from "@/components/civic/empty-state";
+import { FinanceYears } from "@/components/civic/finance-years";
 import { VerificationBadge } from "@/components/civic/verification-badge";
 import { Button } from "@/components/ui/button";
 import { FilterSelect } from "@/components/ui/filter-select";
@@ -136,18 +137,29 @@ export function TransparencyFinder({
               record.year ?? "",
               record.sourceName ?? "",
               record.sourceOrganization ?? "",
+              ...(record.keywords ?? []),
               record.relatedLegislation?.label ?? "",
             ].join(" "),
           );
           return words.every((word) => haystack.includes(word));
         });
-        return { area, records: matched };
+        // Group the series by year. A single match keeps its full description and PDF.
+        const annual = matched.filter((record) => record.municipalFinance);
+        return {
+          area,
+          count: matched.length,
+          annual: annual.length > 1 ? annual : [],
+          records:
+            annual.length > 1
+              ? matched.filter((record) => !record.municipalFinance)
+              : matched,
+        };
       })
-      .filter((group) => group.records.length > 0);
+      .filter((group) => group.count > 0);
   }, [areas, records, query, category, year]);
 
   const matchCount = visibleGroups.reduce(
-    (total, group) => total + group.records.length,
+    (total, group) => total + group.count,
     0,
   );
 
@@ -276,7 +288,7 @@ export function TransparencyFinder({
 
       {visibleGroups.length > 0 ? (
         <div>
-          {visibleGroups.map(({ area, records: areaRecords }) => (
+          {visibleGroups.map(({ area, count, annual, records }) => (
             <section
               key={area.id}
               id={`category-${area.id}`}
@@ -294,13 +306,17 @@ export function TransparencyFinder({
                   {area.description}
                 </p>
                 <p className="mt-2 text-xs font-medium text-muted tabular-nums">
-                  {areaRecords.length}{" "}
-                  {areaRecords.length === 1 ? "record" : "records"}
+                  {count} {count === 1 ? "record" : "records"}
                 </p>
               </div>
 
               <ul className="mt-3 divide-y divide-line sm:mt-0">
-                {areaRecords.map((record) => {
+                {annual.length > 0 ? (
+                  <li className="py-4 sm:py-5">
+                    <FinanceYears reports={annual} />
+                  </li>
+                ) : null}
+                {records.map((record) => {
                   const documentHref = record.documentUrl ?? record.sourceUrl;
                   const publisher =
                     record.sourceOrganization ?? record.sourceName;
@@ -337,7 +353,9 @@ export function TransparencyFinder({
                             rel="noopener noreferrer"
                             className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-link hover:underline"
                           >
-                            Original document
+                            {record.municipalFinance
+                              ? "COA report via BetterGov.PH"
+                              : "Original document"}
                             {record.documentFormat
                               ? ` (${record.documentFormat})`
                               : ""}

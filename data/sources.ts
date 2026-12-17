@@ -63,6 +63,16 @@ export const sources: SourceRecord[] = [
 
   // ——— Government (primary) ———
   {
+    id: "coa-lgu-financial-reports",
+    name: "COA annual financial reports for local government units",
+    organization: "Commission on Audit",
+    url: "https://www.coa.gov.ph/reports/annual-financial-reports/afr-local-government-units/",
+    sourceType: "government",
+    description:
+      "Annual accounts for Pagsanjan, Laguna, from the municipal tables. Each year links to the relevant pages in a copy of the COA report hosted by BetterGov.PH.",
+    accessedAt: "December 2026",
+  },
+  {
     id: "psa",
     name: "Philippine Statistics Authority",
     organization: "Republic of the Philippines",
@@ -142,6 +152,16 @@ export const sources: SourceRecord[] = [
   },
 
   // ——— Secondary references (cross-checking) ———
+  {
+    id: "bettergov-coa",
+    name: "BetterGov.PH — COA annual financial reports",
+    organization: "BetterGov.PH",
+    url: "https://data.bettergov.ph/datasets/45",
+    sourceType: "reference",
+    description:
+      "Independent compilation of COA reports and data tables. BetterPagsanjan uses it to locate the municipality and checks amounts against the published PDF tables.",
+    accessedAt: "December 2026",
+  },
   {
     id: "bettergov-budget-api",
     name: "BetterGov.PH — Philippine Budget Data API",

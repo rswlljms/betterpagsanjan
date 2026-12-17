@@ -311,9 +311,9 @@ export default function StatisticsPage() {
       status: "tracked-elsewhere",
       statusLabel: `${transparencyRecords.length} verified records`,
       explanation:
-        "Official municipal budgets, supplemental appropriations, and financial statements are indexed with their original PDF documents rather than summarized as estimated figures.",
-      href: "/transparency",
-      ctaLabel: "Open Transparency",
+        "Compare Pagsanjan’s annual income, expenses, assets and liabilities using Commission on Audit reports. Supplemental budget ordinances are listed separately.",
+      href: "/transparency#municipal-finances",
+      ctaLabel: "Explore municipal finances",
     },
   ];
 
