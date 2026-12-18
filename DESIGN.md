@@ -118,6 +118,6 @@ Use 8px corners on actions and 12px on cards and the photograph. Use compact pil
 
 Write plain-language instructions and identify the office responsible for transactions. Never imply municipal ownership or acceptance of a request. Preserve visible focus, keyboard use, reduced motion and a readable emergency page without JavaScript. Use loading indicators only where content is pending. Avoid rotating links, decorative animation and full-screen loading overlays.
 
-## Ordinances
+## Ordinances and resolutions
 
 Use short editorial titles in the index. Keep published titles searchable and show them in full on record pages. Link verified PDFs separately from record details.

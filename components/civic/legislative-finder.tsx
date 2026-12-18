@@ -8,14 +8,16 @@ import { Search, SearchX, X } from "lucide-react";
 import { EmptyState } from "@/components/civic/empty-state";
 import { LegislativeCard } from "@/components/civic/legislative-card";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
-import type { LegislativeDocument } from "@/types/civic";
+import type {
+  LegislativeDocument,
+  LegislativeDocumentType,
+} from "@/types/civic";
 
 interface LegislativeFinderProps {
   documents: LegislativeDocument[];
   years: string[];
   topics: string[];
-  documentType: "ordinance" | "resolution";
+  documentType: LegislativeDocumentType;
 }
 
 /**
@@ -83,8 +85,7 @@ export function LegislativeFinder({
     });
   }, [documents, query, year, topic]);
 
-  const isOrdinance = documentType === "ordinance";
-  const label = isOrdinance ? "ordinances" : "resolutions";
+  const label = `${documentType}s`;
 
   // No verified records yet — honest empty state, filters hidden.
   if (documents.length === 0) {
@@ -99,21 +100,11 @@ export function LegislativeFinder({
 
   return (
     <div>
-      <div
-        className={
-          isOrdinance
-            ? "grid grid-cols-2 gap-3 md:grid-cols-[1fr_10rem_15rem]"
-            : undefined
-        }
-      >
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-[1fr_10rem_15rem]">
         <form
           role="search"
           onSubmit={(event) => event.preventDefault()}
-          className={
-            isOrdinance
-              ? "col-span-2 flex md:col-span-1"
-              : "flex max-w-xl gap-2"
-          }
+          className="col-span-2 flex md:col-span-1"
         >
           <label htmlFor={`${documentType}-search`} className="sr-only">
             Search {label}
@@ -130,11 +121,7 @@ export function LegislativeFinder({
               autoComplete="off"
               value={query}
               onChange={(event) => update({ q: event.target.value })}
-              placeholder={
-                isOrdinance
-                  ? "Search by keyword or number"
-                  : `Search ${label} by keyword or number…`
-              }
+              placeholder="Search by keyword or number"
               className="min-h-11 w-full rounded-lg border border-slate-500 bg-white pl-9 pr-10 text-base [&::-webkit-search-cancel-button]:hidden text-slate-900 placeholder:text-muted focus:border-primary-500"
             />
             {query ? (
@@ -151,24 +138,13 @@ export function LegislativeFinder({
         </form>
 
         {years.length > 0 || topics.length > 0 ? (
-          <div
-            className={
-              isOrdinance
-                ? "contents"
-                : "mt-4 flex flex-wrap items-center gap-2"
-            }
-          >
-            <label
-              htmlFor={`${documentType}-year`}
-              className={
-                isOrdinance ? "sr-only" : "text-sm font-medium text-slate-700"
-              }
-            >
+          <>
+            <label htmlFor={`${documentType}-year`} className="sr-only">
               Year
             </label>
             <FilterSelect
               year
-              className={isOrdinance ? "w-full" : undefined}
+              className="w-full"
               id={`${documentType}-year`}
               value={year}
               onChange={(event) => update({ year: event.target.value })}
@@ -180,50 +156,20 @@ export function LegislativeFinder({
                 </option>
               ))}
             </FilterSelect>
-            {isOrdinance ? (
-              <FilterSelect
-                aria-label="Filter by topic"
-                className="w-full capitalize"
-                value={topic}
-                onChange={(event) => update({ topic: event.target.value })}
-              >
-                <option value="">All topics</option>
-                {topics.map((t) => (
-                  <option key={t} value={t}>
-                    {t}
-                  </option>
-                ))}
-              </FilterSelect>
-            ) : topics.length > 0 ? (
-              <>
-                <span className="sr-only" id={`${documentType}-topic-label`}>
-                  Filter by topic
-                </span>
-                <div
-                  className="flex flex-wrap gap-2"
-                  role="group"
-                  aria-labelledby={`${documentType}-topic-label`}
-                >
-                  {topics.map((t) => (
-                    <button
-                      key={t}
-                      type="button"
-                      onClick={() => update({ topic: topic === t ? "" : t })}
-                      aria-pressed={topic === t}
-                      className={cn(
-                        "min-h-9 rounded-full border px-3.5 text-sm font-medium transition-colors",
-                        topic === t
-                          ? "border-primary-700 bg-primary-700 text-white"
-                          : "border-slate-300 bg-white text-slate-700 hover:border-slate-400",
-                      )}
-                    >
-                      {t}
-                    </button>
-                  ))}
-                </div>
-              </>
-            ) : null}
-          </div>
+            <FilterSelect
+              aria-label="Filter by topic"
+              className="w-full capitalize"
+              value={topic}
+              onChange={(event) => update({ topic: event.target.value })}
+            >
+              <option value="">All topics</option>
+              {topics.map((t) => (
+                <option key={t} value={t}>
+                  {t}
+                </option>
+              ))}
+            </FilterSelect>
+          </>
         ) : null}
       </div>
       <div className="mt-4 flex min-h-11 flex-wrap items-center justify-between gap-x-4 text-sm text-muted">
@@ -232,18 +178,10 @@ export function LegislativeFinder({
             ? `1 ${documentType} found`
             : `${filtered.length} ${label} found`}
         </p>
-        {isOrdinance && (
-          <p>BetterPagsanjan shortened the titles and added topic labels.</p>
-        )}
+        <p>BetterPagsanjan shortened the titles and added topic labels.</p>
       </div>
       {filtered.length > 0 ? (
-        <ul
-          className={
-            isOrdinance
-              ? "mt-2 divide-y divide-line border-y border-line"
-              : "mt-4 grid list-none gap-4 sm:grid-cols-2"
-          }
-        >
+        <ul className="mt-2 divide-y divide-line border-y border-line">
           {filtered.map((doc) => (
             <li key={doc.id} className="h-full">
               <LegislativeCard document={doc} />
@@ -261,15 +199,13 @@ export function LegislativeFinder({
               variant="secondary"
               onClick={() =>
                 update({
-                  q: isOrdinance && (year || topic) ? query : "",
+                  q: year || topic ? query : "",
                   year: "",
                   topic: "",
                 })
               }
             >
-              {isOrdinance && !year && !topic
-                ? "Clear search"
-                : "Clear filters"}
+              {!year && !topic ? "Clear search" : "Clear filters"}
             </Button>
           }
         />

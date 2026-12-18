@@ -244,6 +244,8 @@ const resolutions: LegislativeDocument[] = [
     slug: "resolution-no-127-2026",
     documentType: "resolution",
     number: "RESOLUTION NO. 127-2026",
+    shortTitle:
+      "Authority for the mayor to sign a disaster relief supply agreement with RO8 Grocery",
     title:
       "A RESOLUTION OF THE SANGGUNIANG BAYAN OF PAGSANJAN, LAGUNA, AUTHORIZING THE MUNICIPAL MAYOR, HON. JANUARIO FERRY G. GARCIA, TO REPRESENT THE MUNICIPAL GOVERNMENT OF PAGSANJAN AND ENTER AND SIGN A MEMORANDUM OF AGREEMENT WITH RO8 GROCERY, REPRESENTED BY MS. MARITES LEE ONG, FOR THE IMMEDIATE PROVISION OF BASIC SUPPLIES AND RELIEF GOODS TO BE UTILIZED DURING CALAMITIES AND DISASTERS.",
     summary: "Approved August 24, 2026. Author: HON. MELVIN B. MADRIAGA.",
@@ -259,6 +261,8 @@ const resolutions: LegislativeDocument[] = [
     slug: "resolution-no-128-2026",
     documentType: "resolution",
     number: "RESOLUTION NO. 128-2026",
+    shortTitle:
+      "Confirmation of Noogine Ablir Pabilonia's appointment to the Sangguniang Bayan",
     title:
       "A RESOLUTION OF THE SANGGUNIANG BAYAN OF PAGSANJAN CONFIRMING THE APPOINTMENT OF HON. NOOGINE ABLIR PABILONIA AS A REGULAR MEMBER OF THE SANGGUNIANG BAYAN OF PAGSANJAN, LAGUNA (AUGUST 17, 2026 - JUNE 30, 2028).",
     summary: "Approved August 24, 2026. Author: HON. MELVIN B. MADRIAGA.",
@@ -274,6 +278,8 @@ const resolutions: LegislativeDocument[] = [
     slug: "kapasiyahan-blg-129-2026",
     documentType: "resolution",
     number: "KAPASIYAHAN BLG. 129-2026",
+    shortTitle:
+      "Condolences to the family of Antonio Cabantog Oliveros of Barangay Calusiche",
     title:
       "KAPASIYAHANG PINAGTITIBAY NG KAGALANG-GALANG NA SANGGUNIANG BAYAN NG PAGSANJAN ANG PAGPAPAABOT NG TAOS-PUSONG PAKIKIRAMAY SA PAMILYA AT MGA KAANAK NG YUMAONG DATING INGAT-YAMAN AT BARANGAY KAGAWAD NA SI KAGALANG-GALANG ANTONIO CABANTOG OLIVEROS NG BARANGAY CALUSICHE, PAGSANJAN, LAGUNA, NA PUMANAW NOONG AGOSTO 21, 2026 SA EDAD NA PITUMPU\u2019T ISA (71 YEARS OLD).",
     summary:
@@ -299,6 +305,8 @@ const resolutions: LegislativeDocument[] = [
     slug: "resolution-no-121-2026",
     documentType: "resolution",
     number: "RESOLUTION NO. 121-2026",
+    shortTitle:
+      "Declaring July 12 West Philippine Sea Victory Day in Pagsanjan",
     title:
       "RESOLUTION DECLARING THE TWELFTH (12TH) DAY OF JULY OF EVERY YEAR AS \u201cWEST PHILIPPINE SEA VICTORY DAY\u201d IN THE MUNICIPALITY OF PAGSANJAN IN COMMEMORATION OF THE 12 JULY 2016 SOUTH CHINA SEA ARBITRAL AWARD, AFFIRMING SUPPORT FOR THE PHILIPPINES\u2019 SOVEREIGN RIGHTS AND MARITIME ENTITLEMENTS IN THE WEST PHILIPPINE SEA, PROMOTING PUBLIC AWARENESS OF THE RULE OF LAW, PEACEFUL DISPUTE SETTLEMENT, MARITIME HERITAGE, AND ENCOURAGING CIVIC, CULTURAL, ENVIRONMENTAL, AND EDUCATIONAL ACTIVITIES IN ITS ANNUAL OBSERVANCE.",
     summary:
@@ -319,6 +327,8 @@ const resolutions: LegislativeDocument[] = [
     slug: "resolution-no-122-2026",
     documentType: "resolution",
     number: "RESOLUTION NO. 122-2026",
+    shortTitle:
+      "Authority to sign a DBP salary loan agreement for eligible municipal employees",
     title:
       "A RESOLUTION OF THE SANGGUNIANG BAYAN OF PAGSANJAN AUTHORIZING THE MUNICIPAL MAYOR, HON. JANUARIO FERRY G. GARCIA, TO ENTER INTO AND SIGN A MEMORANDUM OF AGREEMENT (MOA) WITH THE DEVELOPMENT BANK OF THE PHILIPPINES (DBP), REPRESENTED BY ITS VICE PRESIDENT AND OFFICER-IN-CHARGE OF THE BRANCH BANKING GROUP SOUTHERN LUZON, CHED B. SY, FOR THE IMPLEMENTATION OF A SALARY LOAN FACILITY FOR QUALIFIED EMPLOYEES OF THE MUNICIPAL GOVERNMENT OF PAGSANJAN.",
     summary: "Approved August 3, 2026. Author: HON. MELVIN B. MADRIAGA.",
@@ -334,6 +344,8 @@ const resolutions: LegislativeDocument[] = [
     slug: "resolution-no-123-2026",
     documentType: "resolution",
     number: "RESOLUTION NO. 123-2026",
+    shortTitle:
+      "Proposed permit for vendors to run a Friday-to-Sunday tiangge at Pagsanjan Public Market",
     title:
       "A PROPOSED RESOLUTION OF THE SANGGUNIANG BAYAN GRANTING PERMIT TO THE PAGSANJAN PUBLIC MARKET VENDORS ASSOCIATION (PPMVA) TO MANAGE THE OPERATION OF TIANGGE PROJECT IN THE FRONTAGE AREA OF THE PAGSANJAN PUBLIC MARKET, BRGY. BI\u00d1AN, PAGSANJAN, LAGUNA EVERY FRIDAY, SATURDAY AND SUNDAY.",
     summary: "Approved August 3, 2026. Author: HON. NOEL L. CABELA.",
@@ -349,6 +361,8 @@ const resolutions: LegislativeDocument[] = [
     slug: "resolution-no-124-2026",
     documentType: "resolution",
     number: "RESOLUTION NO. 124-2026",
+    shortTitle:
+      "Authority for the assistant treasurer to certify funds and sign checks during the treasurer's absence",
     title:
       "A RESOLUTION OF THE SANGGUNIANG BAYAN OF PAGSANJAN AUTHORIZING THE ASSISTANT MUNICIPAL TREASURER, MS. JOAL C. GUAN, TO CERTIFY THE AVAILABILITY OF FUNDS AND SIGN MUNICIPAL CHECKS DURING THE OFFICIAL LEAVE, OFFICIAL TRAVEL, AND TEMPORARY ABSENCE OF THE MUNICIPAL TREASURER.",
     summary:
@@ -365,6 +379,8 @@ const resolutions: LegislativeDocument[] = [
     slug: "resolution-no-125-2026",
     documentType: "resolution",
     number: "RESOLUTION NO. 125-2026",
+    shortTitle:
+      "Request for FLECO to address deteriorating electric poles and dangling wires",
     title:
       "A RESOLUTION OF THE SANGGUNIANG BAYAN REQUESTING THE FIRST LAGUNA ELECTRIC COOPERATIVE INC. (FLECO) TO REPLACE OR REMOVE ALL DILAPIDATED ELECTRIC POST AND ARRANGE DANGLING ELECTRIC AND SPAGHETTI WIRES WITHIN THE TERRITORIAL JURISDICTION OF THE MUNICIPALITY OF PAGSANJAN, PROVINCE OF LAGUNA.",
     summary: "Approved August 3, 2026. Author: HON. NATHANAEL C. BERNALES II.",
@@ -380,6 +396,8 @@ const resolutions: LegislativeDocument[] = [
     slug: "resolution-no-126-2026",
     documentType: "resolution",
     number: "RESOLUTION NO. 126-2026",
+    shortTitle:
+      "Request for telecom and cable providers to address damaged poles and hanging cables",
     title:
       "A RESOLUTION OF THE SANGGUNIANG BAYAN REQUESTING THE PHILIPPINE LONG DISTANCE TELEPHONE COMPANY INC. (PLDT), GLOBE TELECOMS, DITO TELECOMMUNITY, CABLE VISION AND OTHER TELECOMMUNICATIONS AND CABLE COMPANY OPERATING WITHIN THE TERRITORIAL JURISDICTION OF THE MUNICIPALITY OF PAGSANJAN, PROVINCE OF LAGUNA TO REPLACE OR REMOVE ALL DILAPIDATED COMMUNICATION POST AND ARRANGE DANGLING CABLE AND INTERNET SPAGHETTI WIRES IN THE MUNICIPALITY.",
     summary: "Approved August 3, 2026. Author: HON. NATHANAEL C. BERNALES II.",
@@ -395,6 +413,7 @@ const resolutions: LegislativeDocument[] = [
     slug: "resolution-no-118-2026",
     documentType: "resolution",
     number: "RESOLUTION NO. 118-2026",
+    shortTitle: "Declaration of a permanent vacancy in the Sangguniang Bayan",
     title:
       "A RESOLUTION DECLARING ONE (1) PERMANENTLY VACANT SEAT IN THE SANGGUNIANG BAYAN OF PAGSANJAN, PROVINCE OF LAGUNA.",
     summary: "Approved July 27, 2026. Author: HON. MELVIN B. MADRIAGA.",
