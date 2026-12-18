@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import { ArrowRight, FileText } from "lucide-react";
 import { BarangayDirectory } from "@/components/civic/barangay-directory";
+import { BarangaySources } from "@/components/civic/barangay-sources";
 import { getPagsanjanMapGeometry } from "@/components/civic/civic-map-loader";
-import { CivicNotice } from "@/components/civic/civic-notice";
 import { ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { barangays } from "@/data/barangays/barangays";
-import { getSource, LAST_CHECKED } from "@/data/sources";
+import { getSource } from "@/data/sources";
 import { canonical } from "@/lib/metadata";
 
 export const metadata: Metadata = {
@@ -54,38 +54,7 @@ export default function BarangaysPage() {
       </header>
       <Container className="pt-6 pb-12">
         <BarangayDirectory boundaries={getPagsanjanMapGeometry().barangays} />
-        <CivicNotice
-          className="mt-8"
-          title="About the directory"
-          links={[
-            {
-              label: "PSA barangay listing",
-              href: psaListing,
-              external: true,
-            },
-            {
-              label: "PSGC codes via BetterGov",
-              href: getSource("bettergov-psgc-api")!.url!,
-              external: true,
-            },
-            {
-              label: "Compare populations",
-              href: "/statistics?section=barangays",
-            },
-          ]}
-        >
-          <p>
-            Names, urban and rural classifications, and 2024 census counts come
-            from the Philippine Statistics Authority. Philippine Standard
-            Geographic Code (PSGC) numbers use the second quarter 2024 listing.
-            Last checked in {LAST_CHECKED}.
-          </p>
-          <p>
-            OpenStreetMap labels the two town center areas Uno and Dos. We
-            matched them to Barangay I and II (Poblacion) by name. These matches
-            still need municipal verification.
-          </p>
-        </CivicNotice>
+        <BarangaySources />
       </Container>
     </div>
   );

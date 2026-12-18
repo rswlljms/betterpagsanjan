@@ -23,6 +23,10 @@ const WITH_CENTAVOS = new Intl.NumberFormat("en-PH", {
   currency: "PHP",
 });
 
+export function formatBarangayName(name: string): string {
+  return name.startsWith("Barangay ") ? name : `Barangay ${name}`;
+}
+
 export function formatPesos(amount: number): string {
   return (Number.isInteger(amount) ? PESOS : WITH_CENTAVOS).format(amount);
 }

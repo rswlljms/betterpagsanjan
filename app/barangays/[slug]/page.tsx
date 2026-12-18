@@ -1,12 +1,24 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import {
+  ArrowRight,
+  ChartColumn,
+  ChevronRight,
+  FileText,
+  Landmark,
+  MapPin,
+  PhoneCall,
+} from "lucide-react";
+import { BarangayMap } from "@/components/civic/barangay-map";
+import { BarangaySources } from "@/components/civic/barangay-sources";
 import { Breadcrumbs } from "@/components/civic/breadcrumbs";
-import { SourceAttribution } from "@/components/civic/source-attribution";
+import { getPagsanjanMapGeometry } from "@/components/civic/civic-map-loader";
 import { VerificationBadge } from "@/components/civic/verification-badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { barangays, getBarangayBySlug } from "@/data/barangays/barangays";
+import { formatBarangayName } from "@/lib/format";
 import { canonical } from "@/lib/metadata";
 
 interface BarangayPageProps {
@@ -25,122 +37,167 @@ export async function generateMetadata({
   const { slug } = await params;
   const barangay = getBarangayBySlug(slug);
   if (!barangay) return {};
+  const title = formatBarangayName(barangay.name);
   return {
     ...canonical(`/barangays/${barangay.slug}`),
-    title: `Barangay ${barangay.name}`,
-    description: `Information about Barangay ${barangay.name}, Pagsanjan, Laguna.`,
+    title,
+    description: `Find ${title} on the map of Pagsanjan, Laguna. See its 2024 census population, classification, PSGC code and links to local services.`,
   };
 }
+
+const services = [
+  {
+    href: "/services/barangay-clearance",
+    icon: FileText,
+    title: "Barangay clearance",
+    description: "See what to prepare before visiting your barangay hall.",
+  },
+  {
+    href: "/government",
+    icon: Landmark,
+    title: "Municipal offices",
+    description: "Find Municipal Hall’s address, phone number and email.",
+  },
+  {
+    href: "/emergency",
+    icon: PhoneCall,
+    title: "Emergency contacts",
+    description: "Find hotlines and disaster preparedness guides.",
+  },
+];
 
 export default async function BarangayPage({ params }: BarangayPageProps) {
   const { slug } = await params;
   const barangay = getBarangayBySlug(slug);
   if (!barangay) notFound();
 
+  const { name, population2024, urbanRural, psgcCode, verification } = barangay;
+
   return (
-    <Container className="py-8 sm:py-10">
-      <Breadcrumbs
-        items={[
-          { label: "Home", href: "/" },
-          { label: "Barangays", href: "/barangays" },
-          { label: `Barangay ${barangay.name}` },
-        ]}
-      />
-
-      <div className="mt-6 max-w-3xl">
-        <h1 className="text-3xl font-bold tracking-tight text-ink sm:text-4xl">
-          Barangay {barangay.name}
-        </h1>
-        <div className="mt-3">
-          <VerificationBadge verification={barangay.verification} />
-        </div>
-        {barangay.psgcCode ? (
-          <p className="mt-3 text-sm text-muted">
-            PSGC code:{" "}
-            <span className="font-mono text-[13px] text-slate-700">
-              {barangay.psgcCode}
-            </span>{" "}
-            <span className="text-xs">
-              (Q2_2024 snapshot, PSA data via BetterGov mirror)
-            </span>
-          </p>
-        ) : null}
-        {barangay.population2024 ? (
-          <p className="mt-3 text-sm text-muted">
-            Population (2024 census):{" "}
-            <span className="font-semibold text-slate-700">
-              {barangay.population2024.toLocaleString("en-PH")}
-            </span>
-            {barangay.urbanRural ? ` · ${barangay.urbanRural}` : null}{" "}
-            <span className="text-xs">(PSA PSGC listing)</span>
-          </p>
-        ) : null}
-        {barangay.description ? (
-          <p className="mt-5 text-base leading-relaxed text-slate-700">
-            {barangay.description}
-          </p>
-        ) : null}
-      </div>
-
-      <div className="mt-8 grid gap-6 lg:grid-cols-[2fr_1fr]">
-        <div className="rounded-lg border border-dashed border-slate-300 bg-surface p-6 text-sm">
-          <p className="font-semibold text-ink">
-            Barangay officials, office, and contacts
-          </p>
-          <p className="mt-2 leading-relaxed text-muted">
-            Information not yet available. BetterPagsanjan does not publish
-            barangay officials, addresses, or contact numbers that cannot be
-            verified from official sources. For barangay matters, visit or call
-            your barangay hall directly.
-          </p>
-        </div>
-
-        <aside className="space-y-6">
-          <Card>
-            <CardHeader>
-              <CardTitle as="h2" className="text-base">
-                Common needs
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-2 text-sm">
-              <p>
-                <Link
-                  href="/services/barangay-clearance"
-                  className="font-medium text-primary-700 hover:underline"
-                >
-                  Barangay clearance
-                </Link>{" "}
-                — issued by the barangay hall where you reside.
-              </p>
-              <p>
-                <Link
-                  href="/government"
-                  className="font-medium text-primary-700 hover:underline"
-                >
-                  Municipal offices
-                </Link>{" "}
-                — Municipal Hall contact details.
-              </p>
-              <p>
-                <Link
-                  href="/emergency"
-                  className="font-medium text-primary-700 hover:underline"
-                >
-                  Emergency information
-                </Link>{" "}
-                — hotlines and preparedness guides.
-              </p>
-            </CardContent>
-          </Card>
-
-          <SourceAttribution
-            sourceId={barangay.verification.sourceId}
-            sourceUrl={barangay.verification.sourceUrl}
-            lastChecked="September 2026"
-            note={barangay.verification.note}
+    <div className="bg-white">
+      <header className="border-b border-line bg-surface">
+        <Container className="py-6 sm:py-8">
+          <Breadcrumbs
+            items={[
+              { label: "Home", href: "/" },
+              { label: "Barangays", href: "/barangays" },
+              { label: name },
+            ]}
           />
-        </aside>
-      </div>
-    </Container>
+          <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
+            <div>
+              <h1 className="text-[1.65rem] leading-tight tracking-tight sm:text-4xl">
+                {formatBarangayName(name)}
+              </h1>
+              <p className="flex flex-wrap items-center gap-1.5 text-sm text-muted sm:text-base lg:mt-2">
+                <MapPin className="size-4 text-link" aria-hidden />
+                Pagsanjan, Laguna
+                <a
+                  href="#barangay-map"
+                  className="ml-2 inline-flex min-h-11 items-center font-semibold text-link lg:hidden"
+                >
+                  View map
+                </a>
+              </p>
+            </div>
+            <ButtonLink
+              href="/statistics?section=barangays"
+              variant="secondary"
+              size="sm"
+              className="w-fit shrink-0 border-link text-link hover:bg-primary-50"
+            >
+              <ChartColumn className="size-4" aria-hidden />
+              Compare populations
+              <ArrowRight className="size-4" aria-hidden />
+            </ButtonLink>
+          </div>
+        </Container>
+      </header>
+
+      <Container className="py-6 sm:py-8">
+        <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] xl:gap-12">
+          <div className="min-w-0">
+            <section aria-labelledby="profile-title">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2
+                  id="profile-title"
+                  className="text-xl tracking-tight sm:text-2xl"
+                >
+                  Barangay profile
+                </h2>
+                <VerificationBadge verification={verification} />
+              </div>
+              {barangay.description && (
+                <p className="mt-3 leading-relaxed">{barangay.description}</p>
+              )}
+              <dl className="mt-4 grid grid-cols-2 gap-y-4 border-y border-line py-5 sm:grid-cols-[1fr_1fr_auto]">
+                <div>
+                  <dt className="text-sm text-muted">2024 population</dt>
+                  <dd className="mt-1 text-xl font-semibold text-ink tabular-nums sm:text-2xl">
+                    {population2024?.toLocaleString("en-PH") ?? "Unavailable"}
+                  </dd>
+                </div>
+                <div className="border-l border-line pl-4 sm:pl-6">
+                  <dt className="text-sm text-muted">Classification</dt>
+                  <dd className="mt-1 text-xl font-semibold text-ink sm:text-2xl">
+                    {urbanRural ?? "Unavailable"}
+                  </dd>
+                </div>
+                <div className="col-span-2 sm:col-span-1 sm:border-l sm:border-line sm:pl-6">
+                  <dt className="text-sm text-muted">PSGC code</dt>
+                  <dd className="mt-1 text-xl font-semibold text-ink tabular-nums sm:text-2xl">
+                    {psgcCode ?? "Unavailable"}
+                  </dd>
+                </div>
+              </dl>
+            </section>
+
+            <section aria-labelledby="services-title" className="mt-8">
+              <h2
+                id="services-title"
+                className="text-xl tracking-tight sm:text-2xl"
+              >
+                Local services and contacts
+              </h2>
+              <p className="mt-2 text-sm leading-relaxed text-muted">
+                Visit your barangay hall for local concerns. We haven’t verified
+                the hall’s address, phone number or list of officials.
+              </p>
+              <ul className="mt-4 divide-y divide-line border-y border-line">
+                {services.map(({ href, icon: Icon, title, description }) => (
+                  <li key={href}>
+                    <Link
+                      href={href}
+                      className="group flex items-center gap-3 py-4 hover:bg-surface sm:gap-4 sm:px-2"
+                    >
+                      <Icon className="size-5 shrink-0 text-link" aria-hidden />
+                      <span className="flex-1">
+                        <span className="block font-semibold text-link group-hover:underline">
+                          {title}
+                        </span>
+                        <span className="mt-1 block text-sm text-muted">
+                          {description}
+                        </span>
+                      </span>
+                      <ChevronRight
+                        className="size-4 shrink-0 text-link"
+                        aria-hidden
+                      />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          </div>
+
+          <BarangayMap
+            boundaries={getPagsanjanMapGeometry().barangays}
+            current={barangay}
+          />
+        </div>
+
+        <BarangaySources verification={verification} />
+      </Container>
+    </div>
   );
 }

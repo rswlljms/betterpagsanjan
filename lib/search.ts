@@ -8,7 +8,7 @@ import { civicLocations } from "@/data/locations/locations";
 import { projects } from "@/data/projects/projects";
 import { getServiceCategory, services } from "@/data/services";
 import { transparencyRecords } from "@/data/transparency/records";
-import { formatLongDate } from "@/lib/format";
+import { formatBarangayName, formatLongDate } from "@/lib/format";
 
 import type { Verification } from "@/types/civic";
 import { searchRecordsRanked } from "./search-match";
@@ -338,7 +338,7 @@ export const searchIndex: SearchRecord[] = [
   })),
   ...barangays.map((barangay): SearchRecord => ({
     id: `barangay-${barangay.id}`,
-    title: `Barangay ${barangay.name}`,
+    title: formatBarangayName(barangay.name),
     type: "barangay",
     description: barangay.description ?? "Barangay of Pagsanjan, Laguna.",
     href: `/barangays/${barangay.slug}`,

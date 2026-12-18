@@ -19,7 +19,7 @@ import {
   RotateCcw,
 } from "lucide-react";
 import { locationCategoryLabels } from "@/data/locations/locations";
-import { formatMonthYear } from "@/lib/format";
+import { formatBarangayName, formatMonthYear } from "@/lib/format";
 import {
   projectCoordinate,
   type PagsanjanMapGeometry,
@@ -494,7 +494,7 @@ export function CivicMap({
                     <a
                       key={barangay.slug}
                       href={`/barangays/${barangay.slug}`}
-                      aria-label={`Barangay ${barangay.name}${barangay.population2024 ? `, population ${barangay.population2024.toLocaleString("en-PH")}` : ""}. Open barangay page.`}
+                      aria-label={`${formatBarangayName(barangay.name)}${barangay.population2024 ? `, population ${barangay.population2024.toLocaleString("en-PH")}` : ""}. Open barangay page.`}
                       data-active={isActive ? "true" : undefined}
                       onClick={(event) =>
                         handleBarangayClick(event, barangay.slug)

@@ -25,6 +25,12 @@ const questions = [
 ];
 
 assert.deepEqual(findBarangays("", "").results, barangays);
+for (const barangay of barangays) {
+  const result = searchIndex.find(
+    (item) => item.href === `/barangays/${barangay.slug}`,
+  );
+  assert.match(result?.title ?? "", /^Barangay (?!Barangay )\S/);
+}
 assert.equal(findBarangays("  BINAN ", "Urban").results[0]?.name, "Biñan");
 assert.equal(findBarangays("Biñan", "Rural").hiddenByFilter, true);
 assert.equal(findBarangays("0403419002", "").results[0]?.slug, "binan");
