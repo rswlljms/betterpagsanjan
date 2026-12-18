@@ -8,6 +8,7 @@ import {
 } from "../data/emergency/contacts";
 import { emergencyMatches, searchIndex, searchRecords } from "../lib/search";
 import { searchServices } from "../lib/search-match";
+import { findDirectoryEntries } from "../lib/government-directory";
 import { findNotices } from "../lib/procurement";
 import { findProjects } from "../lib/project-finder";
 import { POST } from "../app/api/ask/route";
@@ -37,6 +38,34 @@ assert.equal(findBarangays("0403419002", "").results[0]?.slug, "binan");
 assert.equal(findBarangays("Poblacion II", "").results[0]?.slug, "barangay-ii");
 assert.deepEqual(findBarangays("0403419999", ""), {
   results: [],
+  hiddenByFilter: false,
+});
+
+const directoryEntries = (query: string, filter = "") =>
+  findDirectoryEntries(query, filter, services);
+assert.equal(directoryEntries("RHU").offices[0]?.id, "rural-health-unit");
+assert.equal(
+  directoryEntries("sertipiko ng kapanganakan").offices[0]?.id,
+  "municipal-civil-registrar",
+);
+assert.equal(
+  directoryEntries("birth certificate", "finance").hiddenByFilter,
+  true,
+);
+assert.equal(
+  directoryEntries("birth certificate", "administration").offices.length,
+  1,
+);
+assert.equal(directoryEntries("vice mayor", "executive").offices.length, 0);
+assert.deepEqual(
+  directoryEntries("vice mayor", "officials").officials.map(
+    (person) => person.id,
+  ),
+  ["vice-mayor"],
+);
+assert.deepEqual(directoryEntries("???"), {
+  offices: [],
+  officials: [],
   hiddenByFilter: false,
 });
 
