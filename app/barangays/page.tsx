@@ -1,61 +1,92 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { ChevronRight } from "lucide-react";
-import { PageHero } from "@/components/civic/page-hero";
-import { SourceAttribution } from "@/components/civic/source-attribution";
+import { ArrowRight, FileText } from "lucide-react";
+import { BarangayDirectory } from "@/components/civic/barangay-directory";
+import { getPagsanjanMapGeometry } from "@/components/civic/civic-map-loader";
+import { CivicNotice } from "@/components/civic/civic-notice";
+import { ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { barangays } from "@/data/barangays/barangays";
+import { getSource, LAST_CHECKED } from "@/data/sources";
 import { canonical } from "@/lib/metadata";
 
 export const metadata: Metadata = {
   ...canonical("/barangays"),
   title: "Barangays",
   description:
-    "Directory of the 16 barangays of Pagsanjan, Laguna, verified against the Philippine Standard Geographic Code.",
+    "Find the 16 barangays of Pagsanjan, Laguna by name or PSGC code. View their locations, urban or rural classifications and 2024 census populations.",
 };
 
 export default function BarangaysPage() {
+  const psaListing = getSource("psa-psgc")!.url!;
+  const population = barangays.reduce(
+    (sum, barangay) => sum + (barangay.population2024 ?? 0),
+    0,
+  );
+
   return (
-    <>
-      <PageHero
-        eyebrow="Barangays"
-        title="Barangays of Pagsanjan"
-        description="Pagsanjan has 16 barangays — two poblacion barangays at the town proper and 14 more across the municipality. Barangay names are verified against the PSA Philippine Standard Geographic Code."
-      />
-
-      <Container className="py-10 sm:py-12">
-        <ul className="grid list-none gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {barangays.map((barangay) => (
-            <li key={barangay.id}>
-              <Link
-                href={`/barangays/${barangay.slug}`}
-                className="flex items-center justify-between gap-2 rounded-lg border border-line bg-white px-4 py-3 text-sm font-medium text-slate-800 transition-colors hover:border-primary-300 hover:bg-primary-50/40 hover:text-primary-900"
-              >
-                {barangay.name}
-                <span className="flex shrink-0 items-center gap-2">
-                  {barangay.population2024 ? (
-                    <span className="text-xs font-normal tabular-nums text-muted">
-                      {barangay.population2024.toLocaleString("en-PH")}
-                    </span>
-                  ) : null}
-                  <ChevronRight
-                    className="size-4 shrink-0 text-slate-400"
-                    aria-hidden
-                  />
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-
-        <SourceAttribution
-          className="mt-8 max-w-3xl"
-          sourceId="psa-psgc"
-          sourceUrl="https://psa.gov.ph/classification/psgc/barangays/0403419000"
-          lastChecked="September 2026"
-          note="Barangay count confirmed through the PSA Philippine Standard Geographic Code; names cross-checked against two secondary compilations (PhilAtlas, Wikipedia) that agree with the PSGC listing."
-        />
+    <div className="bg-white">
+      <header className="border-b border-line bg-surface">
+        <Container className="flex flex-col gap-3 py-6 sm:py-9 lg:flex-row lg:items-center lg:justify-between lg:gap-8">
+          <div>
+            <h1 className="text-[1.65rem] leading-tight tracking-tight sm:text-4xl">
+              Barangays of Pagsanjan
+            </h1>
+            <p className="mt-2 text-sm leading-relaxed sm:text-base">
+              The{" "}
+              <a href={psaListing} className="text-link">
+                2024 census
+              </a>{" "}
+              counted {population.toLocaleString("en-PH")} residents across
+              Pagsanjan’s {barangays.length} barangays.
+            </p>
+          </div>
+          <ButtonLink
+            href="/services/barangay-clearance"
+            variant="secondary"
+            size="sm"
+            className="w-fit border-link text-link hover:bg-primary-50"
+          >
+            <FileText aria-hidden className="size-4" />
+            Barangay clearance guide
+            <ArrowRight aria-hidden className="size-4" />
+          </ButtonLink>
+        </Container>
+      </header>
+      <Container className="pt-6 pb-12">
+        <BarangayDirectory boundaries={getPagsanjanMapGeometry().barangays} />
+        <CivicNotice
+          className="mt-8"
+          title="About the directory"
+          links={[
+            {
+              label: "PSA barangay listing",
+              href: psaListing,
+              external: true,
+            },
+            {
+              label: "PSGC codes via BetterGov",
+              href: getSource("bettergov-psgc-api")!.url!,
+              external: true,
+            },
+            {
+              label: "Compare populations",
+              href: "/statistics?section=barangays",
+            },
+          ]}
+        >
+          <p>
+            Names, urban and rural classifications, and 2024 census counts come
+            from the Philippine Statistics Authority. Philippine Standard
+            Geographic Code (PSGC) numbers use the second quarter 2024 listing.
+            Last checked in {LAST_CHECKED}.
+          </p>
+          <p>
+            OpenStreetMap labels the two town center areas Uno and Dos. We
+            matched them to Barangay I and II (Poblacion) by name. These matches
+            still need municipal verification.
+          </p>
+        </CivicNotice>
       </Container>
-    </>
+    </div>
   );
 }

@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { isEmergencyQuery } from "../lib/ask";
+import { barangays, findBarangays } from "../data/barangays/barangays";
 import { services } from "../data/services";
 import {
   emergencyContacts,
@@ -22,6 +23,16 @@ const questions = [
   ["Sertipiko ng kapanganakan", "birth-certificate"],
   ["Renew business permit", "business-permit-renewal"],
 ];
+
+assert.deepEqual(findBarangays("", "").results, barangays);
+assert.equal(findBarangays("  BINAN ", "Urban").results[0]?.name, "Biñan");
+assert.equal(findBarangays("Biñan", "Rural").hiddenByFilter, true);
+assert.equal(findBarangays("0403419002", "").results[0]?.slug, "binan");
+assert.equal(findBarangays("Poblacion II", "").results[0]?.slug, "barangay-ii");
+assert.deepEqual(findBarangays("0403419999", ""), {
+  results: [],
+  hiddenByFilter: false,
+});
 
 for (const [query, slug] of questions) {
   assert.equal(

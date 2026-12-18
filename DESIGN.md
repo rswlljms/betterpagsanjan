@@ -110,6 +110,7 @@ Use 8px corners on actions and 12px on cards and the photograph. Use compact pil
 - **Header menus** use a single disclosure button for each section. Put the overview link first, then show icon links in two columns for longer lists. Use compact accordion rows on phones. Escape closes the current level and returns focus to its trigger.
 - **Filter dropdowns** use a native select with a filter or calendar icon. Keep the device picker on touch screens. On supporting desktop browsers, mark the selected option with a check and a blue tint.
 - **Discovery** pairs a labeled search field with a result count and native filter. Preserve the query when clearing a restrictive filter. Offer a guided route for residents unsure of the service name.
+- **Barangays** pairs the searchable PSA directory with a labeled map. Keep all profiles accessible in the list. Use approximate OpenStreetMap boundaries for orientation and identify the census year alongside population figures.
 - **Service guides** link directly to available sections and the responsible office. Show printable checklists only for verified requirements. Retain the service name, sources, date and independent status in print.
 - **Ask** separates AI summaries from matching pages. Urgent messages display local verified contact data immediately.
 - **Announcements** share the same review date and stale-content notice across the homepage and directory.

@@ -11,7 +11,7 @@ import type { CivicLocation } from "@/types/civic";
 
 let cachedGeometry: PagsanjanMapGeometry | null = null;
 
-function getPagsanjanMapGeometry(): PagsanjanMapGeometry {
+export function getPagsanjanMapGeometry(): PagsanjanMapGeometry {
   if (cachedGeometry) return cachedGeometry;
   const raw = readFileSync(
     join(process.cwd(), "public", "data", "pagsanjan-barangays.geojson"),

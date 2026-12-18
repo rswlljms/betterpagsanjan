@@ -271,3 +271,16 @@ export const barangays: Barangay[] = [
 export function getBarangayBySlug(slug: string): Barangay | undefined {
   return barangays.find((barangay) => barangay.slug === slug);
 }
+
+export function findBarangays(query: string, area: string) {
+  const words = query.trim().toLowerCase().split(/\s+/);
+  const matches = barangays.filter(({ name, slug, psgcCode }) => {
+    // The slug also matches unaccented spellings such as "Binan".
+    const text = [name.toLowerCase(), slug, psgcCode].join(" ");
+    return words.every((word) => text.includes(word));
+  });
+  const results = area
+    ? matches.filter((item) => item.urbanRural === area)
+    : matches;
+  return { results, hiddenByFilter: !results.length && matches.length > 0 };
+}
