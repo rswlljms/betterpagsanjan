@@ -167,6 +167,8 @@ export interface LegislativeDocument {
   /** e.g. "Ordinance No. 2024-01" — only when published officially. */
   number?: string;
   title: string;
+  /** BetterPagsanjan browsing label, separate from the published title. */
+  shortTitle?: string;
   summary: string;
   /** ISO date passed/approved, when published. */
   date?: string;

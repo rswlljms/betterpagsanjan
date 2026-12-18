@@ -779,6 +779,9 @@ for (const document of legislativeDocuments) {
   requireString(document.id, "legislative", context, "id");
   requireString(document.slug, "legislative", context, "slug");
   requireString(document.title, "legislative", context, "title");
+  if (document.shortTitle !== undefined) {
+    requireString(document.shortTitle, "legislative", context, "shortTitle");
+  }
   requireString(document.summary, "legislative", context, "summary");
   checkSlugShape(document.slug, "legislative", context);
   if (

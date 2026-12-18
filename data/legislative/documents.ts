@@ -47,6 +47,8 @@ const ordinances: LegislativeDocument[] = [
     topics: ["budget"],
     slug: "appropriation-ordinance-no-04-2026",
     documentType: "ordinance",
+    shortTitle:
+      "Supplemental budget No. 04-2026 for priority programs and projects",
     number: "APPROPRIATION ORDINANCE NO. 04-2026",
     title:
       "AN APPROPRIATION ORDINANCE OF THE SANGGUNIANG BAYAN OF PAGSANJAN, LAGUNA, AUTHORIZING, APPROVING AND RATIFYING THE SUPPLEMENTAL BUDGET NO. 04-2026 AMOUNTING TO FIVE HUNDRED TWENTY THOUSAND PESOS (Php 520,000.00) FOR THE PRIORITY PROGRAMS AND PROJECTS OF THE MUNICIPAL GOVERNMENT OF PAGSANJAN, LAGUNA.",
@@ -67,6 +69,8 @@ const ordinances: LegislativeDocument[] = [
     topics: ["personnel", "education"],
     slug: "municipal-ordinance-no-11-2026",
     documentType: "ordinance",
+    shortTitle:
+      "Administrative Aide IV (Driver II) position at the DepEd Pagsanjan sub-office",
     number: "MUNICIPAL ORDINANCE NO. 11-2026",
     title:
       "AN ORDINANCE CREATING THE POSITION OF ADMINISTRATIVE AIDE IV (DRIVER II), SALARY GRADE 4, UNDER THE DEPARTMENT OF EDUCATION (DepEd) PAGSANJAN SUB-OFFICE, MUNICIPALITY OF PAGSANJAN, PROVINCE OF LAGUNA, AND APPROPRIATING FUNDS THEREOF.",
@@ -82,6 +86,8 @@ const ordinances: LegislativeDocument[] = [
     topics: ["fees", "business"],
     slug: "municipal-ordinance-no-10-2026",
     documentType: "ordinance",
+    shortTitle:
+      "Changes to cockpit and cockfighting fees under Ordinance No. 09-2026",
     number: "MUNICIPAL ORDINANCE NO. 10-2026",
     title:
       "AN ORDINANCE AMENDING SECTION 9 (a) (1, 2, and 3); (c) (1); and (d) (1) (IMPOSITION OF FEES) OF MUNICIPAL ORDINANCE NO. 09-2026, OTHERWISE KNOWN AS \u201cTHE COCKPIT AND COCKFIGHT REGULATION ORDINANCE OF THE MUNICIPALITY OF PAGSANJAN, LAGUNA\u201d.",
@@ -97,6 +103,7 @@ const ordinances: LegislativeDocument[] = [
     topics: ["roads", "naming"],
     slug: "natatanging-kautusang-bayan-blg-01-2026",
     documentType: "ordinance",
+    shortTitle: "Naming R. A. Caballes Sr. Street in Barangay Lambac",
     number: "NATATANGING KAUTUSANG BAYAN BLG. 01-2026",
     title:
       "NATATANGING KAUTUSANG BAYANG PINAGTITIBAY NG SANGGUNIANG BAYAN NG PAGSANJAN NA PANGALANAN NG \u201cR. A. CABALLES SR. STREET\u201d ANG DAAN NA NASASAKUPAN NG PUROK I, BILANG PAGKILALA SA KABUTIHANG-LOOB NG NAGKALOOB NG LUPA NA SI G. RICARDO A. CABALLES SR. SA BARANGAY LAMBAC, PAGSANJAN, LAGUNA AT PAGTATAKDA NG MGA KAUGNAY NA HAKBANG PARA SA PAGPAPATUPAD NITO.",
@@ -113,6 +120,8 @@ const ordinances: LegislativeDocument[] = [
     topics: ["budget"],
     slug: "appropriation-ordinance-no-03-2026",
     documentType: "ordinance",
+    shortTitle:
+      "Supplemental budget No. 03-2026 for priority programs and projects",
     number: "APPROPRIATION ORDINANCE NO. 03-2026",
     title:
       "AN APPROPRIATION ORDINANCE OF THE SANGGUNIANG BAYAN OF PAGSANJAN, LAGUNA, AUTHORIZING, APPROVING AND RATIFYING THE SUPPLEMENTAL BUDGET NO. 03-2026 AMOUNTING TO SIX MILLION FIVE HUNDRED SEVENTY-NINE THOUSAND FIVE HUNDRED PESOS (Php 6,579,500.00) FOR THE PRIORITY PROGRAMS AND PROJECTS OF THE MUNICIPAL GOVERNMENT OF PAGSANJAN, LAGUNA.",
@@ -133,6 +142,8 @@ const ordinances: LegislativeDocument[] = [
     topics: ["business", "fees"],
     slug: "municipal-ordinance-no-09-2026",
     documentType: "ordinance",
+    shortTitle:
+      "Licensing and regulation of cockpits and cockfighting in Pagsanjan",
     number: "MUNICIPAL ORDINANCE NO. 09-2026",
     title:
       "AN ORDINANCE REGULATING THE ESTABLISHMENT, FRANCHISING, LICENSING, OPERATION, AND MAINTENANCE OF COCKPITS AND COCKFIGHTS WITHIN THE TERRITORIAL JURISDICTION OF THE MUNICIPALITY OF PAGSANJAN, LAGUNA, PROVIDING RULES, REGULATIONS, AND FISCAL IMPOSITIONS THEREFOR, AND FOR OTHER PURPOSES.",
@@ -158,6 +169,8 @@ const ordinances: LegislativeDocument[] = [
     topics: ["personnel", "education"],
     slug: "municipal-ordinance-no-08-2026",
     documentType: "ordinance",
+    shortTitle:
+      "Administrative Aide IV position at the DepEd Pagsanjan sub-office",
     number: "MUNICIPAL ORDINANCE NO. 08-2026",
     title:
       "AN ORDINANCE CREATING THE POSITION OF ADMINISTRATIVE AIDE IV (SALARY GRADE 4) UNDER THE DEPARTMENT OF EDUCATION (DEPED) PAGSANJAN SUB-OFFICE, MUNICIPALITY OF PAGSANJAN, PROVINCE OF LAGUNA, AND APPROPRIATING FUNDS THEREOF.",
@@ -173,6 +186,8 @@ const ordinances: LegislativeDocument[] = [
     topics: ["education", "naming"],
     slug: "municipal-ordinance-no-06-2026",
     documentType: "ordinance",
+    shortTitle:
+      "Renaming Pagsanjan Senior High School to Dingin National High School",
     number: "MUNICIPAL ORDINANCE NO. 06-2026",
     title:
       "A MUNICIPAL ORDINANCE RENAMING THE PAGSANJAN SENIOR HIGH SCHOOL TO DINGIN NATIONAL HIGH SCHOOL, SITUATED IN BARANGAY DINGIN, PAGSANJAN, LAGUNA, AND PROVIDING FOR OTHER PURPOSES RELATED THERETO.",
@@ -188,6 +203,7 @@ const ordinances: LegislativeDocument[] = [
     topics: ["budget"],
     slug: "appropriation-ordinance-no-02-2026",
     documentType: "ordinance",
+    shortTitle: "Supplemental budget No. 02-2026",
     number: "APPROPRIATION ORDINANCE NO. 02-2026",
     title:
       "AN APPROPRIATION ORDINANCE OF THE SANGGUNIANG BAYAN OF PAGSANJAN, LAGUNA, AUTHORIZING, APPROVING AND RATIFYING THE SUPPLEMENTAL BUDGET NO. 02-2026 AMOUNTING TO THIRTY-ONE MILLION PESOS (PHP31,000,000.00)",
@@ -208,6 +224,7 @@ const ordinances: LegislativeDocument[] = [
     topics: ["transportation", "fees"],
     slug: "municipal-ordinance-no-05-2026",
     documentType: "ordinance",
+    shortTitle: "Temporary emergency fare matrix for motorized tricycles",
     number: "MUNICIPAL ORDINANCE NO. 05-2026",
     title:
       "AN ORDINANCE OF THE SANGGUNIANG BAYAN ESTABLISHING AND APPROVING A TEMPORARY EMERGENCY PROVISIONAL FARE MATRIX FOR MOTORIZED TRICYCLES OPERATING WITHIN THE MUNICIPALITY OF PAGSANJAN, LAGUNA, TO ADDRESS THE IMPACT OF INCREASING FUEL COSTS.",
