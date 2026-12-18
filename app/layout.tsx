@@ -86,7 +86,7 @@ export default function RootLayout({
         <main
           id="main-content"
           tabIndex={-1}
-          className="focus:outline-2 focus:outline-offset-[-2px] focus:outline-bp-ink"
+          className="focus-visible:outline-offset-[-2px]"
         >
           {children}
         </main>
