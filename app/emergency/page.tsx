@@ -1,20 +1,40 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import {
-  PhoneCall,
-  Backpack,
-  Droplets,
+  ChevronDown,
+  CloudRain,
+  Flame,
   House,
+  Landmark,
+  LifeBuoy,
+  Phone,
+  PhoneCall,
+  Shield,
   TriangleAlert,
+  type LucideIcon,
 } from "lucide-react";
-import { SourceAttribution } from "@/components/civic/source-attribution";
+import {
+  PhoneLink,
+  SourceLink,
+  phoneHref,
+} from "@/components/civic/contact-links";
 import { VerificationBadge } from "@/components/civic/verification-badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { buttonStyles } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
-import { emergencyContacts, nationalHotline } from "@/data/emergency/contacts";
+import {
+  emergencyContacts,
+  nationalHotline,
+  verifiedEmergencyContacts,
+  type EmergencyContact,
+} from "@/data/emergency/contacts";
+import { getSource, LAST_CHECKED } from "@/data/sources";
 import { canonical } from "@/lib/metadata";
+import kitImage from "./emergency-kit.webp";
 
 export const metadata: Metadata = {
   ...canonical("/emergency"),
+  // Keep mobile browsers from making old or unverified numbers dialable.
+  formatDetection: { telephone: false },
   title: "Emergency & disaster information",
   description:
     "Emergency hotlines, disaster preparedness guides, and safety information for Pagsanjan, Laguna. In a life-threatening emergency, call 911.",
@@ -54,243 +74,292 @@ const kitItems = [
   "Comfort items for children and pets",
 ];
 
-export default function EmergencyPage() {
+const contactIcons: Record<string, LucideIcon> = {
+  "mdrrmo-opcen": LifeBuoy,
+  "bfp-pagsanjan": Flame,
+  "municipal-hall": Landmark,
+  "pnp-pagsanjan": Shield,
+};
+
+const localContacts = [
+  ...verifiedEmergencyContacts,
+  ...emergencyContacts.filter(
+    (contact) => contact.verification.status === "pending",
+  ),
+];
+
+function EmergencyHeader() {
   return (
-    <>
-      <Container className="space-y-8 py-6 sm:py-10">
-        <section aria-labelledby="hotline-911">
-          <h1 className="text-2xl font-semibold tracking-tight sm:text-4xl">
+    <header id="hotline-911" className="border-b border-line bg-surface">
+      <Container className="grid items-center pt-4 pb-2 sm:pt-9 sm:pb-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-x-8 xl:grid-cols-[minmax(0,1fr)_24rem] xl:gap-x-12">
+        <div>
+          <h1 className="text-[1.65rem] leading-tight tracking-tight sm:text-4xl">
             Emergency &amp; disaster information
           </h1>
-          <div className="mt-5 flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-6">
-            <a
-              className="inline-flex min-h-16 shrink-0 items-center gap-3 rounded-lg bg-red-700 px-6 text-3xl font-bold text-white hover:bg-red-800"
-              href={`tel:${nationalHotline.number}`}
-            >
-              <PhoneCall aria-hidden className="size-6" /> Call{" "}
-              {nationalHotline.number}
-            </a>
-            <div>
-              <h2 id="hotline-911" className="font-semibold">
-                National emergency hotline
-              </h2>
-              <p className="mt-1 max-w-[64ch] text-sm leading-relaxed">
-                {nationalHotline.description}
-              </p>
-            </div>
-          </div>
-          <SourceAttribution
-            className="mt-4 max-w-3xl"
-            sourceId={nationalHotline.sourceId}
-            sourceUrl={nationalHotline.sourceUrl}
-            lastChecked={nationalHotline.lastChecked}
-          />
-        </section>
-        {/* Cached-copy notice: emergency numbers change — cached pages go stale. */}
-        <div
-          role="note"
-          className="max-w-[60ch] rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm leading-relaxed text-amber-900"
-        >
-          <p>
-            <strong>Check the date before you rely on these numbers.</strong>{" "}
-            Local hotlines can change. If you saved or printed this page, check
-            each source and date when you’re back online. For life-threatening
-            emergencies, call{" "}
-            <a
-              href="tel:911"
-              className="font-bold underline underline-offset-2"
-            >
-              911
-            </a>{" "}
-            first.
+          <p className="mt-2 text-sm leading-relaxed sm:text-base">
+            Call {nationalHotline.number} first for police, fire or medical
+            help.
           </p>
         </div>
-
-        {/* Local contacts */}
-        <section aria-labelledby="local-contacts">
-          <h2
-            id="local-contacts"
-            className="text-xl font-bold tracking-tight text-ink"
-          >
-            Local contacts
-          </h2>
-          <div className="mt-4 grid gap-4 sm:grid-cols-2">
-            {emergencyContacts.map((contact) => (
-              <Card key={contact.id}>
-                <CardHeader>
-                  <CardTitle className="text-base">{contact.name}</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-sm leading-relaxed text-muted">
-                    {contact.description}
-                  </p>
-                  <div className="mt-3">
-                    <VerificationBadge verification={contact.verification} />
-                  </div>
-                  <ul className="mt-2 list-none space-y-1.5">
-                    {contact.numbers.map((number) => (
-                      <li
-                        key={number.value}
-                        className="flex flex-wrap items-center justify-between gap-x-4 text-sm tabular-nums"
-                      >
-                        <span className="text-muted">
-                          {number.label ?? "Phone"}
-                        </span>
-                        {contact.verification.status === "verified" ? (
-                          <a
-                            href={`tel:${number.value.replace(/[^0-9+]/g, "")}`}
-                            className="inline-flex min-h-11 items-center font-semibold text-link underline"
-                          >
-                            {number.value}
-                          </a>
-                        ) : (
-                          <span>{number.value}</span>
-                        )}
-                      </li>
-                    ))}
-                  </ul>
-                  {contact.caution ? (
-                    <p className="mt-3 flex items-start gap-1.5 rounded-lg border border-amber-200 bg-amber-50 p-2.5 text-xs leading-relaxed text-amber-900">
-                      <TriangleAlert
-                        className="mt-0.5 size-3.5 shrink-0"
-                        aria-hidden
-                      />
-                      {contact.caution}
-                    </p>
-                  ) : null}
-                  {contact.previouslyPosted &&
-                  contact.previouslyPosted.length > 0 ? (
-                    <details className="mt-3 text-xs">
-                      <summary className="min-h-11 cursor-pointer font-medium text-muted hover:text-ink">
-                        Previously posted numbers (do not use — kept for
-                        transparency)
-                      </summary>
-                      <p className="mt-1.5 leading-relaxed text-muted">
-                        {contact.previouslyPosted.join(" · ")}. These older
-                        numbers conflict with the current listing above and may
-                        be disconnected. They are shown only so the conflict
-                        stays visible — call 911 first in a life-threatening
-                        emergency.
-                      </p>
-                    </details>
-                  ) : null}
-                  <SourceAttribution
-                    className="mt-3 bg-transparent p-0"
-                    sourceId={contact.verification.sourceId}
-                    sourceUrl={contact.verification.sourceUrl}
-                    lastChecked={contact.lastChecked}
-                  />
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-          <p className="mt-4 max-w-[60ch] text-sm leading-relaxed text-muted">
-            Local numbers can change. BetterPagsanjan reproduces them exactly as
-            posted by the cited source, with a caution when the transcription
-            still needs confirmation. For life-threatening emergencies, always
-            call 911 first.
-          </p>
-        </section>
-
-        {/* Preparedness */}
-        <section aria-labelledby="preparedness" className="[&_li]:text-pretty">
-          <h2
-            id="preparedness"
-            className="text-xl font-bold tracking-tight text-ink"
-          >
-            Disaster preparedness
-          </h2>
-          <p className="mt-2 max-w-[60ch] text-sm leading-relaxed text-muted">
-            General guidance prepared by BetterPagsanjan for Philippine
-            disasters. Always follow official advisories from the MDRRMO,
-            PAGASA, and the NDRRMC.
-          </p>
-
-          <div className="mt-6 grid gap-4 lg:grid-cols-3">
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-base">
-                  <Droplets
-                    className="size-5 shrink-0 text-primary-700"
-                    aria-hidden
-                  />
-                  Typhoon &amp; flood safety
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <ul className="list-disc space-y-2 pl-5 text-sm leading-relaxed text-slate-700">
-                  {typhoonFloodTips.map((tip) => (
-                    <li key={tip}>{tip}</li>
-                  ))}
-                </ul>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-base">
-                  <House
-                    className="size-5 shrink-0 text-primary-700"
-                    aria-hidden
-                  />
-                  Earthquake safety
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <ul className="list-disc space-y-2 pl-5 text-sm leading-relaxed text-slate-700">
-                  {earthquakeTips.map((tip) => (
-                    <li key={tip}>{tip}</li>
-                  ))}
-                </ul>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-base">
-                  <Backpack
-                    className="size-5 shrink-0 text-primary-700"
-                    aria-hidden
-                  />
-                  Emergency kit checklist
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <ul className="list-disc space-y-2 pl-5 text-sm leading-relaxed text-slate-700">
-                  {kitItems.map((item) => (
-                    <li key={item}>{item}</li>
-                  ))}
-                </ul>
-              </CardContent>
-            </Card>
-          </div>
-
-          <Card lang="fil" className="mt-4">
-            <CardHeader>
-              <CardTitle className="text-base">
-                Sa panahon ng kalamidad
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="max-w-[60ch] text-sm leading-relaxed text-slate-700">
-                Kapag may bagyo, baha, o lindol: tumawag sa 911 kapag may
-                emergency. Maghanda ng tubig, pagkain, gamot, flashlight, at
-                mahahalagang dokumento sa waterproof na supot. Manatiling
-                updated sa lagay ng panahon mula sa mga opisyal na babala ng
-                PAGASA at ng MDRRMO — hindi mula sa balitang kalye. Mag-evacuate
-                agad kapag inutos ito ng mga opisyal, at lumayo sa ilog at mga
-                mabababang lugar tuwing malakas ang ulan.
-              </p>
-            </CardContent>
-          </Card>
-
-          <SourceAttribution
-            className="mt-4 max-w-3xl"
-            sourceId="betterpagsanjan"
-            note="General preparedness guidance written by BetterPagsanjan. It is not an official government advisory."
-          />
-        </section>
+        <a
+          href={phoneHref(nationalHotline.number)}
+          className={buttonStyles({
+            variant: "danger",
+            className:
+              "mt-3 min-h-16 gap-3 text-left lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-0 lg:mb-3 print:border-ink print:bg-white print:text-ink",
+          })}
+        >
+          <PhoneCall className="size-6 shrink-0" aria-hidden />
+          <span>
+            <span className="block text-xs font-medium sm:text-sm">
+              {nationalHotline.name}
+            </span>
+            <span className="block text-2xl font-bold tabular-nums">
+              Call {nationalHotline.number}
+            </span>
+          </span>
+        </a>
+        <div className="flex flex-wrap items-center gap-x-3 text-xs text-muted sm:text-sm">
+          <SourceLink href={nationalHotline.sourceUrl}>
+            {`DILG Unified ${nationalHotline.number}`}
+          </SourceLink>
+          <span>Checked {nationalHotline.lastChecked}</span>
+        </div>
       </Container>
-    </>
+    </header>
+  );
+}
+
+function ContactRow({ contact }: { contact: EmergencyContact }) {
+  const { verification, previouslyPosted, lastChecked } = contact;
+  const verified = verification.status === "verified";
+  const source = verification.sourceId
+    ? getSource(verification.sourceId)
+    : undefined;
+  const href = verification.sourceUrl ?? source?.url;
+  const Icon = contactIcons[contact.id] ?? Phone;
+  return (
+    <li className="break-inside-avoid py-3 sm:px-3 sm:py-4 print:py-2">
+      <div className="flex items-start gap-3 sm:gap-4">
+        <Icon
+          className="mt-0.5 size-6 shrink-0 text-link"
+          strokeWidth={1.8}
+          aria-hidden
+        />
+        <div className="flex grow flex-wrap items-center justify-between gap-2">
+          <h3 className="font-ui text-base leading-snug sm:text-lg">
+            {contact.name}
+          </h3>
+          <VerificationBadge verification={verification} />
+        </div>
+      </div>
+      <div className="mt-1 sm:pl-10">
+        {verified && (
+          <ul className="flex flex-wrap items-center gap-x-3 text-sm min-[380px]:gap-x-5 min-[380px]:text-base">
+            {contact.numbers.map(({ value }) => (
+              <li key={value}>
+                <PhoneLink number={value} />
+              </li>
+            ))}
+          </ul>
+        )}
+        <p className="max-w-[70ch] text-sm leading-relaxed text-muted">
+          {contact.description}
+        </p>
+        {contact.caution && (
+          <p className="mt-2 flex gap-2 text-sm leading-relaxed text-amber-900">
+            <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
+            {contact.caution}
+          </p>
+        )}
+        {!verified && (
+          <ul className="mt-1 flex flex-wrap gap-x-5 text-sm text-muted tabular-nums">
+            {contact.numbers.map(({ value, label }) => (
+              <li className="py-2" key={value}>
+                {label ?? "Phone"} {value}
+              </li>
+            ))}
+          </ul>
+        )}
+        <div className="flex flex-wrap items-start gap-x-4 text-xs text-muted print:gap-x-2">
+          {href && (
+            <SourceLink href={href}>
+              {source?.organization ?? source?.name ?? "Contact source"}
+            </SourceLink>
+          )}
+          {(!verified || !verification.verifiedAt) && lastChecked && (
+            <span className="inline-flex min-h-11 items-center">
+              Last checked {lastChecked}
+            </span>
+          )}
+          {previouslyPosted?.length ? (
+            <details className="group min-w-0 flex-[1_1_11rem] print:hidden">
+              <summary className="flex min-h-11 w-fit list-none items-center gap-1.5 font-medium hover:text-link [&::-webkit-details-marker]:hidden">
+                Older numbers (do not use)
+                <ChevronDown
+                  aria-hidden
+                  className="size-4 shrink-0 transition-transform group-open:rotate-180"
+                />
+              </summary>
+              <ul className="mt-2 flex flex-wrap gap-x-3 tabular-nums line-through">
+                {previouslyPosted.map((number) => (
+                  <li key={number} className="whitespace-nowrap">
+                    {number}
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-1 max-w-[64ch] pb-1 leading-relaxed">
+                These older numbers conflict with the current listing and may be
+                disconnected. Call {nationalHotline.number} first in a
+                life-threatening emergency.
+              </p>
+            </details>
+          ) : null}
+        </div>
+      </div>
+    </li>
+  );
+}
+
+function Preparedness() {
+  return (
+    <section aria-labelledby="preparedness" className="mt-8">
+      <h2 id="preparedness" className="text-xl tracking-tight sm:text-2xl">
+        Disaster preparedness
+      </h2>
+      <p className="mt-2 max-w-[70ch] text-sm leading-relaxed text-muted">
+        Follow official advisories from the MDRRMO, PAGASA and the NDRRMC.
+      </p>
+      <div className="mt-4 divide-y divide-line border-y border-line">
+        {[
+          {
+            title: "Typhoon & flood safety",
+            icon: CloudRain,
+            tips: typhoonFloodTips,
+          },
+          { title: "Earthquake safety", icon: House, tips: earthquakeTips },
+        ].map(({ title, icon: Icon, tips }) => (
+          <details
+            key={title}
+            className="group print:[&::details-content]:[content-visibility:visible]"
+          >
+            <summary className="flex min-h-16 list-none items-center gap-3 py-4 font-semibold text-ink hover:bg-surface group-open:bg-primary-50 group-open:text-link sm:gap-4 sm:px-3 sm:text-lg [&::-webkit-details-marker]:hidden">
+              <Icon
+                className="size-6 shrink-0 text-link"
+                strokeWidth={1.8}
+                aria-hidden
+              />
+              {title}
+              <ChevronDown
+                className="ml-auto size-5 shrink-0 text-link transition-transform group-open:rotate-180 print:hidden"
+                aria-hidden
+              />
+            </summary>
+            <ul className="max-w-[72ch] list-disc space-y-2 py-4 pl-5 text-sm leading-relaxed text-pretty marker:text-link sm:pl-18">
+              {tips.map((tip) => (
+                <li key={tip}>{tip}</li>
+              ))}
+            </ul>
+          </details>
+        ))}
+      </div>
+      <p className="mt-4 max-w-[70ch] text-xs leading-relaxed text-muted">
+        BetterPagsanjan wrote these general guides and the kit checklist. They
+        are not official advisories. Last checked {LAST_CHECKED}.
+      </p>
+    </section>
+  );
+}
+
+function EmergencyKit() {
+  return (
+    <section
+      aria-labelledby="kit-heading"
+      className="rounded-xl bg-bp-info-banner-bg p-5 sm:p-6 print:bg-white print:p-0"
+    >
+      <Image
+        src={kitImage}
+        alt=""
+        priority
+        sizes="(min-width: 1024px) 336px, 288px"
+        className="mx-auto mb-5 h-auto w-full max-w-72 lg:max-w-none print:hidden"
+      />
+      <h2 id="kit-heading" className="text-xl tracking-tight">
+        Emergency kit checklist
+      </h2>
+      <p className="mt-2 text-sm leading-relaxed text-muted print:hidden">
+        Check off items as you pack. We don’t save your selections.
+      </p>
+      <ul className="mt-3 divide-y divide-primary-100 text-sm leading-relaxed">
+        {kitItems.map((item) => (
+          <li key={item} className="break-inside-avoid">
+            <label className="flex min-h-11 cursor-pointer items-start gap-3 py-3 print:min-h-0 print:py-1">
+              <input
+                type="checkbox"
+                className="mt-0.5 size-5 shrink-0 accent-link"
+              />
+              {item}
+            </label>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+export default function EmergencyPage() {
+  return (
+    <div className="bg-white">
+      <EmergencyHeader />
+      <Container className="grid items-start gap-8 pt-5 pb-12 sm:pt-8 lg:grid-cols-[minmax(0,1fr)_22rem] xl:grid-cols-[minmax(0,1fr)_24rem] xl:gap-12 print:block">
+        <div>
+          {/* Local contacts */}
+          <section aria-labelledby="local-contacts">
+            <h2
+              id="local-contacts"
+              className="text-xl tracking-tight sm:text-2xl"
+            >
+              Local contacts
+            </h2>
+            {/* Cached-copy notice: emergency numbers change — cached pages go stale. */}
+            <p
+              role="note"
+              className="mt-2 max-w-[70ch] text-sm leading-relaxed text-muted"
+            >
+              Saved or printed copies may be outdated. Check dates and sources
+              online.
+            </p>
+            <ul className="mt-3 divide-y divide-line border-y border-line sm:mt-4">
+              {localContacts.map((contact) => (
+                <ContactRow key={contact.id} contact={contact} />
+              ))}
+            </ul>
+          </section>
+          {/* Preparedness */}
+          <Preparedness />
+        </div>
+        <div className="space-y-6 print:mt-6">
+          <EmergencyKit />
+          <section
+            lang="fil"
+            aria-labelledby="filipino-heading"
+            className="break-inside-avoid"
+          >
+            <h2 id="filipino-heading" className="text-xl tracking-tight">
+              Sa panahon ng kalamidad
+            </h2>
+            <p className="mt-3 max-w-[70ch] text-sm leading-relaxed">
+              Kapag may bagyo, baha, o lindol: tumawag sa 911 kapag may
+              emergency. Maghanda ng tubig, pagkain, gamot, flashlight, at
+              mahahalagang dokumento sa waterproof na supot. Manatiling updated
+              sa lagay ng panahon mula sa mga opisyal na babala ng PAGASA at ng
+              MDRRMO — hindi mula sa balitang kalye. Mag-evacuate agad kapag
+              inutos ito ng mga opisyal, at lumayo sa ilog at mga mabababang
+              lugar tuwing malakas ang ulan.
+            </p>
+          </section>
+        </div>
+      </Container>
+    </div>
   );
 }

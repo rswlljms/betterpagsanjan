@@ -41,7 +41,9 @@ the robots file point at the real domain.
 
 See [DESIGN.md](DESIGN.md) for interaction patterns and visual tokens. The homepage shortcuts link directly to guides. Site search uses `/search?q=…&type=…` and Service Finder uses `/services?q=…&category=…`. Both use the local matcher in `lib/search-match.ts`. Search tries all terms first, keeps numeric identifiers strict and then tries meaningful terms and ranked suggestions. Office and location results link to the matching directory entry.
 
-The emergency directory renders without JavaScript. Only verified contacts get call actions. Ask handles urgent messages locally and the server skips model generation for emergency queries. Pending records may be linked with a warning and are excluded from generated context when marked pending. Service checklists use browser checkboxes and print styles without submitting resident data.
+The emergency directory, safety guides and emergency kit checklist work without JavaScript. Only verified contacts get call links. Older numbers stay separate and are hidden in print. The site does not store checklist selections.
+
+Ask handles urgent messages locally and the server skips model generation for emergency queries. Pending records may be linked with a warning and are excluded from generated context when marked pending. Service checklists use browser checkboxes and print styles without submitting resident data.
 
 On `/report`, residents can expand an issue to see the office, contact options, preparation tips and sources without JavaScript. Emergency and Municipal Hall calls stay available above the list. Pending guides ask residents to confirm the responsible office. BetterPagsanjan does not accept or forward reports.
 

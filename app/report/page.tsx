@@ -19,6 +19,11 @@ import {
   Waves,
   type LucideIcon,
 } from "lucide-react";
+import {
+  PhoneLink,
+  SourceLink,
+  phoneHref,
+} from "@/components/civic/contact-links";
 import { VerificationBadge } from "@/components/civic/verification-badge";
 import { buttonStyles } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
@@ -79,10 +84,6 @@ const reportSteps = [
   },
 ];
 
-function phoneHref(number: string) {
-  return `tel:${number.replace(/[^0-9+]/g, "")}`;
-}
-
 function CallButton({
   number,
   emergency = false,
@@ -140,18 +141,6 @@ function ReportHeader() {
   );
 }
 
-function PhoneLink({ number, label }: { number: string; label?: string }) {
-  return (
-    <a
-      href={phoneHref(number)}
-      className="inline-flex min-h-11 items-center gap-2 font-semibold text-link tabular-nums hover:underline"
-    >
-      <Phone className="size-4 shrink-0" aria-hidden />
-      {label ? `${label} ${number}` : number}
-    </a>
-  );
-}
-
 function EmailLink({ email }: { email: string }) {
   const [account, domain] = email.split("@");
   return (
@@ -164,21 +153,6 @@ function EmailLink({ email }: { email: string }) {
         {account}@<wbr />
         {domain}
       </span>
-    </a>
-  );
-}
-
-function SourceLink({ href, children }: { href: string; children: string }) {
-  return (
-    <a
-      href={href}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="inline-flex min-h-11 items-center gap-1.5 font-medium text-link hover:underline"
-    >
-      {children}
-      <ExternalLink className="size-3.5 shrink-0" aria-hidden />
-      <span className="sr-only"> (opens in a new tab)</span>
     </a>
   );
 }
