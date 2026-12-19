@@ -78,8 +78,6 @@ export const reportingCategories: ReportingCategory[] = [
       "Water entering homes",
     ],
     officeId: "mdrrmo",
-    officeNote:
-      "Call 911 first in a life-threatening emergency. MDRRMO emergency hotlines are 0918-208-9305 and 0995-964-8402 (re-checked December 14, 2026).",
     urgent: true,
     whatToPrepare: LOCATION_PREP,
     verification: {
@@ -141,7 +139,7 @@ export const reportingCategories: ReportingCategory[] = [
     ],
     officeId: "gso",
     officeNote:
-      "The 2026 Citizen's Charter lists GSO's contact block as “General Services Office/GSO Streetlights” (gsopagsanjanlgu@gmail.com). Confirm streetlight repair routing with GSO, the Municipal Hall, or your barangay hall.",
+      "The 2026 Citizen's Charter lists “General Services Office/GSO Streetlights”. Ask GSO, Municipal Hall or your barangay hall where to request a repair.",
     whatToPrepare: LOCATION_PREP,
     verification: {
       status: "verified",

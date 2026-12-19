@@ -1,11 +1,26 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
-import { ExternalLink, TriangleAlert } from "lucide-react";
-import { PageHero } from "@/components/civic/page-hero";
-import { SourceAttribution } from "@/components/civic/source-attribution";
+import {
+  ArrowRight,
+  Building2,
+  CarFront,
+  ChevronDown,
+  Droplets,
+  ExternalLink,
+  Lightbulb,
+  Mail,
+  MessageCircleMore,
+  Phone,
+  PhoneCall,
+  TrafficCone,
+  Trash2,
+  Trees,
+  Waves,
+  type LucideIcon,
+} from "lucide-react";
 import { VerificationBadge } from "@/components/civic/verification-badge";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { buttonStyles } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import {
   nationalHotline,
@@ -14,7 +29,10 @@ import {
 import { getOffice } from "@/data/government/offices";
 import { reportingCategories } from "@/data/reporting";
 import { site } from "@/data/site";
+import { getSource } from "@/data/sources";
 import { canonical } from "@/lib/metadata";
+import type { ReportingCategory } from "@/types/civic";
+import guideImage from "./reporting-guide.webp";
 
 export const metadata: Metadata = {
   ...canonical("/report"),
@@ -27,288 +45,406 @@ const municipalHall = verifiedEmergencyContacts.find(
   (contact) => contact.id === "municipal-hall",
 );
 
+const mdrrmo = verifiedEmergencyContacts.find(
+  (contact) => contact.id === "mdrrmo-opcen",
+);
+
+const issueIcons: Record<string, LucideIcon> = {
+  "road-damage": TrafficCone,
+  flooding: Waves,
+  drainage: Droplets,
+  garbage: Trash2,
+  streetlights: Lightbulb,
+  "public-facilities": Building2,
+  traffic: CarFront,
+  environment: Trees,
+  "other-concerns": MessageCircleMore,
+};
+
 const reportSteps = [
   {
     step: "Note the details",
     detail:
-      "Exact location with street, landmark, and barangay, plus the date and time. A photo from a safe distance helps — only if it is safe to take one.",
+      "Write down what happened, where and when. Take a photo only if it’s safe.",
   },
   {
-    step: "Contact the official channel",
+    step: "Contact the office",
     detail:
-      "Call the Municipal Hall trunkline, visit your barangay hall in person, or use the official LGU website. In a life-threatening emergency, call 911 first.",
+      "Use the phone number or email listed for your issue. If you’re unsure, ask Municipal Hall or visit your barangay hall.",
   },
   {
     step: "Keep a reference",
     detail:
-      "Ask for a reference number and note the name of the person you spoke with and the date, so you can follow up through the same channel.",
+      "Ask for a reference number. Note who you spoke to and when so you can follow up.",
   },
 ];
 
-export default function ReportPage() {
+function phoneHref(number: string) {
+  return `tel:${number.replace(/[^0-9+]/g, "")}`;
+}
+
+function CallButton({
+  number,
+  emergency = false,
+}: {
+  number: string;
+  emergency?: boolean;
+}) {
+  const Icon = emergency ? PhoneCall : Phone;
   return (
-    <>
-      <PageHero
-        eyebrow="Civic participation"
-        title="Report a community issue"
-        description="A guide to reporting road damage, flooding, garbage, streetlights, and other local concerns to the right office through official channels."
-      />
-      <Container className="space-y-12 py-10 sm:py-12">
-        <div
-          role="note"
-          className="max-w-3xl rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm leading-relaxed text-amber-900"
-        >
-          <p>
-            <strong>BetterPagsanjan does not receive reports.</strong> Nothing
-            on this page sends a complaint to the LGU. To file an official
-            report, contact the Municipal Hall, your barangay hall, or — in a
-            life-threatening emergency — call{" "}
-            <a
-              href="tel:911"
-              className="font-bold underline underline-offset-2"
-            >
-              911
-            </a>{" "}
-            first.{" "}
-            <Link
-              href="/emergency"
-              className="font-medium underline underline-offset-2"
-            >
-              Open the emergency center
-            </Link>
-            .
+    <a
+      href={phoneHref(number)}
+      className={buttonStyles({
+        variant: emergency ? "danger" : "primary",
+        className:
+          "grow gap-1.5 px-1.5 py-3 text-left tabular-nums sm:grow-0 sm:gap-3 sm:px-4",
+      })}
+    >
+      <Icon className="size-5 shrink-0" aria-hidden />
+      <span>
+        <span className="block text-xs font-medium sm:text-sm">
+          {emergency ? "Emergency" : "Municipal Hall"}
+        </span>
+        <span className="block text-base font-bold sm:text-xl">
+          {emergency && "Call "}
+          {number}
+        </span>
+      </span>
+    </a>
+  );
+}
+
+function ReportHeader() {
+  return (
+    <header className="border-b border-line bg-surface">
+      <Container className="flex flex-col gap-5 py-6 sm:py-9 lg:flex-row lg:items-center lg:justify-between lg:gap-8">
+        <div>
+          <h1 className="text-[1.65rem] leading-tight tracking-tight sm:text-4xl">
+            Report a community issue
+          </h1>
+          <p className="mt-2 text-sm leading-relaxed sm:text-base">
+            Choose an issue to find the right office.
+          </p>
+          <p className="mt-1 text-sm leading-relaxed text-muted">
+            BetterPagsanjan does not receive or forward reports.
           </p>
         </div>
+        <div className="flex flex-wrap gap-2 sm:gap-3 lg:shrink-0">
+          <CallButton number={nationalHotline.number} emergency />
+          {municipalHall?.numbers.map(({ value }) => (
+            <CallButton key={value} number={value} />
+          ))}
+        </div>
+      </Container>
+    </header>
+  );
+}
 
-        <section aria-labelledby="how-to-report">
-          <h2
-            id="how-to-report"
-            className="text-xl font-bold tracking-tight text-ink"
+function PhoneLink({ number, label }: { number: string; label?: string }) {
+  return (
+    <a
+      href={phoneHref(number)}
+      className="inline-flex min-h-11 items-center gap-2 font-semibold text-link tabular-nums hover:underline"
+    >
+      <Phone className="size-4 shrink-0" aria-hidden />
+      {label ? `${label} ${number}` : number}
+    </a>
+  );
+}
+
+function EmailLink({ email }: { email: string }) {
+  const [account, domain] = email.split("@");
+  return (
+    <a
+      href={`mailto:${email}`}
+      className="inline-flex min-h-11 min-w-0 items-center gap-2 font-semibold text-link hover:underline"
+    >
+      <Mail className="size-4 shrink-0" aria-hidden />
+      <span>
+        {account}@<wbr />
+        {domain}
+      </span>
+    </a>
+  );
+}
+
+function SourceLink({ href, children }: { href: string; children: string }) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="inline-flex min-h-11 items-center gap-1.5 font-medium text-link hover:underline"
+    >
+      {children}
+      <ExternalLink className="size-3.5 shrink-0" aria-hidden />
+      <span className="sr-only"> (opens in a new tab)</span>
+    </a>
+  );
+}
+
+function IssueGuide({ category }: { category: ReportingCategory }) {
+  const { verification, officeId } = category;
+  const Icon = issueIcons[category.id] ?? MessageCircleMore;
+  const office = officeId ? getOffice(officeId) : undefined;
+  const verifiedContact =
+    office?.verification.status === "verified" ? office : undefined;
+  const hotlines = officeId === "mdrrmo" ? mdrrmo : undefined;
+  const pending = verification.status === "pending";
+  const source = verification.sourceId
+    ? getSource(verification.sourceId)
+    : undefined;
+  const sourceUrl = verification.sourceUrl ?? source?.url;
+
+  return (
+    <details className="group [overflow-wrap:anywhere]">
+      <summary
+        aria-labelledby={`issue-${category.id}`}
+        aria-describedby={`examples-${category.id}`}
+        className="flex list-none items-center gap-3 py-4 hover:bg-surface group-open:bg-primary-50 sm:gap-4 sm:px-3 [&::-webkit-details-marker]:hidden"
+      >
+        <Icon
+          className="size-6 shrink-0 text-link"
+          strokeWidth={1.8}
+          aria-hidden
+        />
+        <span>
+          <span
+            id={`issue-${category.id}`}
+            className="block font-semibold text-ink group-open:text-link sm:text-lg"
           >
-            How to make an official report
-          </h2>
-          <ol className="mt-4 grid gap-3 sm:grid-cols-3">
-            {reportSteps.map((item, index) => (
-              <li
-                key={item.step}
-                className="rounded-lg border border-line bg-white p-4"
-              >
-                <p className="text-xs font-semibold uppercase tracking-wider text-primary-700">
-                  Step {index + 1}
-                </p>
-                <p className="mt-1 font-semibold text-ink">{item.step}</p>
-                <p className="mt-1 text-sm leading-relaxed text-slate-600">
-                  {item.detail}
-                </p>
-              </li>
-            ))}
-          </ol>
-        </section>
+            {category.title}
+          </span>
+          <span
+            id={`examples-${category.id}`}
+            className="mt-0.5 block text-sm leading-relaxed text-pretty text-muted"
+          >
+            <span className="group-open:hidden">
+              {category.examples.join(" · ")}
+            </span>
+            <span className="hidden group-open:block">
+              {category.description}
+            </span>
+          </span>
+        </span>
+        <ChevronDown
+          className="ml-auto size-5 shrink-0 text-link transition-transform group-open:rotate-180"
+          aria-hidden
+        />
+      </summary>
 
+      <div className="space-y-4 py-5 text-sm leading-relaxed sm:pr-4 sm:pl-13">
+        {category.urgent && (
+          <a
+            href={phoneHref(nationalHotline.number)}
+            className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-red-50 px-3 py-2 font-semibold text-red-800 hover:underline"
+          >
+            <PhoneCall className="size-4 shrink-0" aria-hidden />
+            In a life-threatening emergency, call {nationalHotline.number}{" "}
+            first.
+          </a>
+        )}
+        <div>
+          <div className="flex flex-wrap items-center gap-2">
+            <h3 className="text-base">
+              {pending
+                ? "Confirm which office to contact"
+                : (office?.name ?? "Where to report")}
+            </h3>
+            <VerificationBadge verification={verification} />
+          </div>
+          {pending &&
+            municipalHall?.numbers.map(({ value }) => (
+              <PhoneLink key={value} number={value} label="Municipal Hall" />
+            ))}
+          {office && (
+            <div className="mt-2">
+              {pending && (
+                <p className="font-semibold">
+                  You can also ask the {office.name}.
+                </p>
+              )}
+              <div className="flex flex-wrap gap-x-5">
+                {hotlines
+                  ? hotlines.numbers.map(({ value }) => (
+                      <PhoneLink key={value} number={value} />
+                    ))
+                  : verifiedContact?.phone && (
+                      <PhoneLink number={verifiedContact.phone} />
+                    )}
+                {verifiedContact?.email && (
+                  <EmailLink email={verifiedContact.email} />
+                )}
+              </div>
+            </div>
+          )}
+          {category.officeNote && (
+            <p className="mt-2 max-w-[70ch]">{category.officeNote}</p>
+          )}
+          {office && (
+            <Link
+              href={`/government#office-${office.id}`}
+              className="inline-flex min-h-11 items-center gap-1.5 font-medium text-link hover:underline"
+            >
+              View in the government directory
+              <ArrowRight className="size-4 shrink-0" aria-hidden />
+            </Link>
+          )}
+        </div>
+        <div>
+          <h3 className="text-base">What to prepare</h3>
+          <ul className="mt-2 list-disc space-y-1 pl-5 marker:text-link">
+            {category.whatToPrepare.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-x-3 border-t border-line pt-2 text-xs text-muted">
+          {sourceUrl && (
+            <SourceLink href={sourceUrl}>
+              {`${pending ? "General reference" : "Source"} · ${source?.name ?? "Official source"}`}
+            </SourceLink>
+          )}
+          {hotlines?.verification.sourceUrl && (
+            <SourceLink href={hotlines.verification.sourceUrl}>
+              Municipal hotline directory
+            </SourceLink>
+          )}
+          {category.lastChecked && (
+            <span>Last checked {category.lastChecked}</span>
+          )}
+        </div>
+      </div>
+    </details>
+  );
+}
+
+function ReportingSteps() {
+  return (
+    <aside
+      aria-labelledby="how-to-report"
+      className="rounded-xl bg-bp-info-banner-bg p-5 sm:p-6"
+    >
+      <Image
+        src={guideImage}
+        alt=""
+        priority
+        sizes="(min-width: 1024px) 336px, 288px"
+        className="mx-auto mb-5 h-auto w-full max-w-72 lg:max-w-none"
+      />
+      <h2 id="how-to-report" className="text-xl tracking-tight">
+        How to make a report
+      </h2>
+      <ol className="mt-5 space-y-5">
+        {reportSteps.map(({ step, detail }, index) => (
+          <li key={step} className="flex gap-3">
+            <span
+              aria-hidden
+              className="grid size-7 shrink-0 place-items-center rounded-full bg-link text-sm font-semibold text-white"
+            >
+              {index + 1}
+            </span>
+            <div>
+              <h3 className="text-base">{step}</h3>
+              <p className="mt-1 text-sm leading-relaxed">{detail}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+      <a
+        href={site.officialWebsite}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="mt-5 flex min-h-11 items-center gap-2 border-t border-primary-300 pt-4 text-sm font-semibold text-link hover:underline"
+      >
+        Official municipal website
+        <span className="sr-only"> (opens in a new tab)</span>
+        <ExternalLink className="size-4 shrink-0" aria-hidden />
+      </a>
+    </aside>
+  );
+}
+
+export default function ReportPage() {
+  return (
+    <div className="bg-white">
+      <ReportHeader />
+      <Container className="grid items-start gap-8 pt-6 pb-12 sm:pt-8 lg:grid-cols-[minmax(0,1fr)_22rem] xl:grid-cols-[minmax(0,1fr)_24rem] xl:gap-12">
         <section aria-labelledby="categories-heading">
           <h2
             id="categories-heading"
-            className="text-xl font-bold tracking-tight text-ink"
+            className="text-xl tracking-tight sm:text-2xl"
           >
             What do you want to report?
           </h2>
-          <p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted">
-            Choose a category to see what counts, which office handles it, and
-            what to prepare before you contact the official channel. Where
-            verified, office contacts come from the 2026 Pagsanjan
-            Citizen&apos;s Charter; pending categories remain general guidance —
-            confirm routing with the Municipal Hall or your barangay hall.
-          </p>
-          <ul className="mt-6 grid list-none gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {reportingCategories.map((category) => {
-              const office = category.officeId
-                ? getOffice(category.officeId)
-                : undefined;
-              return (
-                <li key={category.id} className="h-full">
-                  <Card className="h-full">
-                    <CardHeader>
-                      <div className="flex flex-wrap items-center gap-2">
-                        {category.urgent ? (
-                          <Badge variant="warning">
-                            <TriangleAlert
-                              className="mr-1 size-3.5"
-                              aria-hidden
-                            />
-                            Call 911 first if dangerous
-                          </Badge>
-                        ) : null}
-                      </div>
-                      <CardTitle className="text-base">
-                        {category.title}
-                      </CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                      <p className="text-sm leading-relaxed text-slate-600">
-                        {category.description}
-                      </p>
-                      <p className="mt-3 text-xs font-semibold uppercase tracking-wider text-muted">
-                        Examples
-                      </p>
-                      <ul className="mt-1.5 list-disc space-y-1 pl-5 text-sm text-slate-700">
-                        {category.examples.map((example) => (
-                          <li key={example}>{example}</li>
-                        ))}
-                      </ul>
-                      <p className="mt-3 text-xs font-semibold uppercase tracking-wider text-muted">
-                        Where to report
-                      </p>
-                      <p className="mt-1 text-sm leading-relaxed text-slate-700 [overflow-wrap:anywhere]">
-                        {office ? (
-                          <>
-                            {office.name}.{" "}
-                            <Link
-                              href={`/government#office-${office.id}`}
-                              className="font-medium text-link hover:underline"
-                            >
-                              View in the government directory
-                            </Link>
-                          </>
-                        ) : (
-                          "Information not yet available."
-                        )}
-                        {category.officeNote ? (
-                          <> {category.officeNote}</>
-                        ) : null}
-                      </p>
-                      {office &&
-                      office.verification.status === "verified" &&
-                      (office.phone || office.email) ? (
-                        <p className="mt-2 text-xs leading-relaxed text-slate-700 [overflow-wrap:anywhere]">
-                          {office.phone ? (
-                            <a
-                              href={`tel:${office.phone.replace(/[^0-9+]/g, "")}`}
-                              className="font-semibold text-link tabular-nums hover:underline"
-                            >
-                              {office.phone}
-                            </a>
-                          ) : null}
-                          {office.phone && office.email ? " · " : null}
-                          {office.email ? (
-                            <a
-                              href={`mailto:${office.email}`}
-                              className="font-medium text-link hover:underline"
-                            >
-                              {office.email}
-                            </a>
-                          ) : null}
-                        </p>
-                      ) : null}
-                      <p className="mt-3 text-xs font-semibold uppercase tracking-wider text-muted">
-                        What to prepare
-                      </p>
-                      <ul className="mt-1.5 list-disc space-y-1 pl-5 text-sm text-slate-700">
-                        {category.whatToPrepare.map((item) => (
-                          <li key={item}>{item}</li>
-                        ))}
-                      </ul>
-                      <div className="mt-3 flex flex-wrap items-center gap-2">
-                        <VerificationBadge
-                          verification={category.verification}
-                        />
-                        {category.lastChecked ? (
-                          <span className="text-xs text-muted">
-                            Last checked: {category.lastChecked}
-                          </span>
-                        ) : null}
-                      </div>
-                    </CardContent>
-                  </Card>
-                </li>
-              );
-            })}
+          <ul className="mt-4 divide-y divide-line border-y border-line">
+            {reportingCategories.map((category) => (
+              <li key={category.id}>
+                <IssueGuide category={category} />
+              </li>
+            ))}
           </ul>
         </section>
-
-        <section aria-labelledby="channels-heading">
-          <h2
-            id="channels-heading"
-            className="text-xl font-bold tracking-tight text-ink"
+        <div className="space-y-6">
+          <ReportingSteps />
+          <section
+            aria-labelledby="channels-heading"
+            className="text-sm leading-relaxed"
           >
-            Official channels
-          </h2>
-          <p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted">
-            These are the verified channels where an actual report is filed.
-            BetterPagsanjan is not one of them.
-          </p>
-          <div className="mt-4 grid gap-4 sm:grid-cols-2">
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-base">
-                  {nationalHotline.number} — {nationalHotline.name}
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="text-sm leading-relaxed text-slate-600">
-                  {nationalHotline.description}
-                </p>
-                <p className="mt-3">
+            <h2 id="channels-heading" className="text-xl tracking-tight">
+              Official contacts
+            </h2>
+            <p className="mt-3">
+              For police, fire or medical emergencies, call{" "}
+              <a
+                href={phoneHref(nationalHotline.number)}
+                className="font-bold text-red-800"
+              >
+                {nationalHotline.number}
+              </a>{" "}
+              first.
+            </p>
+            <Link
+              href="/emergency"
+              className="inline-flex min-h-11 items-center gap-2 font-semibold text-link hover:underline"
+            >
+              All emergency hotlines{" "}
+              <ArrowRight className="size-4" aria-hidden />
+            </Link>
+            <p className="text-xs text-muted">
+              <a
+                href={nationalHotline.sourceUrl}
+                className="font-medium text-link"
+              >
+                DILG Unified {nationalHotline.number}
+              </a>{" "}
+              · Checked {nationalHotline.lastChecked}
+            </p>
+            {municipalHall && (
+              <div className="mt-4 border-t border-line pt-4">
+                <p>{municipalHall.description}</p>
+                {municipalHall.numbers.map(({ value }) => (
+                  <PhoneLink
+                    key={value}
+                    number={value}
+                    label="Municipal Hall"
+                  />
+                ))}
+                <p className="text-xs text-muted">
                   <a
-                    href="tel:911"
-                    className="inline-flex min-h-11 items-center rounded-lg bg-red-700 px-4 text-sm font-bold text-white hover:bg-red-800"
+                    href={municipalHall.verification.sourceUrl}
+                    className="font-medium text-link"
                   >
-                    Call 911
-                  </a>
+                    DTI Municipal Hall listing
+                  </a>{" "}
+                  · Checked {municipalHall.lastChecked}
                 </p>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-base">
-                  Municipal Hall trunkline
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="text-sm leading-relaxed text-slate-600">
-                  For non-emergency reports and routing to the responsible
-                  office. Office hours and department extensions have not yet
-                  been verified.
-                </p>
-                {municipalHall ? (
-                  <ul className="mt-3 list-none space-y-1.5">
-                    {municipalHall.numbers.map((number) => (
-                      <li key={number.value} className="text-sm">
-                        <a
-                          href={`tel:${number.value.replace(/[^0-9+]/g, "")}`}
-                          className="font-semibold text-primary-800 hover:underline"
-                        >
-                          {number.value}
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                ) : null}
-                <p className="mt-3 text-sm">
-                  <a
-                    href={site.officialWebsite}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 font-medium text-link hover:underline"
-                  >
-                    Official LGU website
-                    <ExternalLink className="size-4" aria-hidden />
-                  </a>
-                </p>
-                <p className="mt-2 text-sm leading-relaxed text-slate-600">
-                  Your barangay hall in person — ask which office handles your
-                  concern and request a reference for follow-up.
-                </p>
-              </CardContent>
-            </Card>
-          </div>
-          <SourceAttribution
-            className="mt-4 max-w-3xl"
-            sourceId="pagsanjan-citizens-charter"
-            lastChecked="December 14, 2026"
-            note="Verified office mappings and contacts (MENRO, GSO, Municipal Engineering, and MDRRMO) come from the 2026 Pagsanjan Citizen's Charter. The Municipal Hall trunkline is listed on the DTI CMCI LGU profile (re-checked December 14, 2026). Pending categories remain general guidance written by BetterPagsanjan — confirm routing with the Municipal Hall or your barangay hall."
-          />
-        </section>
+              </div>
+            )}
+          </section>
+        </div>
       </Container>
-    </>
+    </div>
   );
 }

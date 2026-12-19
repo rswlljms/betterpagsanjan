@@ -43,6 +43,8 @@ See [DESIGN.md](DESIGN.md) for interaction patterns and visual tokens. The homep
 
 The emergency directory renders without JavaScript. Only verified contacts get call actions. Ask handles urgent messages locally and the server skips model generation for emergency queries. Pending records may be linked with a warning and are excluded from generated context when marked pending. Service checklists use browser checkboxes and print styles without submitting resident data.
 
+On `/report`, residents can expand an issue to see the office, contact options, preparation tips and sources without JavaScript. Emergency and Municipal Hall calls stay available above the list. Pending guides ask residents to confirm the responsible office. BetterPagsanjan does not accept or forward reports.
+
 ## Configuration
 
 Copy `.env.example` to `.env.local` and fill in what you need. Real values are
