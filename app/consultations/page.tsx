@@ -1,11 +1,16 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
-import { ExternalLink, MessagesSquare } from "lucide-react";
-import { CivicNotice } from "@/components/civic/civic-notice";
+import {
+  ArrowRight,
+  ExternalLink,
+  Landmark,
+  Megaphone,
+  ScrollText,
+} from "lucide-react";
 import { PageHero } from "@/components/civic/page-hero";
-import { EmptyState } from "@/components/civic/empty-state";
-import { SourceAttribution } from "@/components/civic/source-attribution";
 import { Badge } from "@/components/ui/badge";
+import { buttonStyles } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import {
   consultationStatusLabels,
@@ -13,132 +18,259 @@ import {
   getConsultationStatus,
 } from "@/data/consultations";
 import { site } from "@/data/site";
-import { formatLongDate } from "@/lib/format";
+import { getSource } from "@/data/sources";
+import { formatLongDate, formatMonthYear } from "@/lib/format";
 import { canonical } from "@/lib/metadata";
+import type { Consultation } from "@/types/civic";
+import discussion from "./community-discussion.webp";
 
 export const metadata: Metadata = {
   ...canonical("/consultations"),
   title: "Public consultations",
   description:
-    "Public consultations affecting Pagsanjan — listed only when traceable to an official government notice, with dates, documents, and how to participate.",
+    "Find public consultation notices for Pagsanjan, check dates and documents, and learn how to share feedback with the responsible office.",
 };
 
-const statusValues = Object.values(consultationStatusLabels);
+const portal = getSource("pagsanjan-legislative-portal");
+
+const statusVariants = {
+  open: "success",
+  upcoming: "primary",
+  closed: "neutral",
+} as const;
+
+const steps = [
+  {
+    title: "Read the official notice",
+    detail:
+      "Find out what would change, who can take part and which office to contact.",
+  },
+  {
+    title: "Check the dates",
+    detail:
+      "Check the deadline for comments. For a meeting, confirm the time and venue.",
+  },
+  {
+    title: "Share your feedback",
+    detail:
+      "Follow the instructions in the notice to send comments or attend a meeting.",
+  },
+];
+
+const relatedPages = [
+  {
+    href: "/announcements",
+    label: "Announcements & advisories",
+    icon: Megaphone,
+  },
+  { href: "/government", label: "Government directory", icon: Landmark },
+  { href: "/ordinances", label: "Municipal ordinances", icon: ScrollText },
+];
+
+function MunicipalPortal() {
+  return (
+    <div>
+      <a
+        href={portal?.url ?? site.officialWebsite}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={buttonStyles({ className: "w-full sm:w-auto" })}
+      >
+        Visit municipal portal
+        <ExternalLink className="size-4 shrink-0" aria-hidden />
+        <span className="sr-only"> (opens in a new tab)</span>
+      </a>
+      {portal?.accessedAt && (
+        <p className="mt-2.5 text-xs text-muted">
+          Portal last checked {formatMonthYear(portal.accessedAt)}
+        </p>
+      )}
+    </div>
+  );
+}
+
+function ConsultationRow({ notice }: { notice: Consultation }) {
+  const status = getConsultationStatus(notice);
+  const documentUrl =
+    notice.documentUrl ?? notice.sourceUrl ?? notice.verification.sourceUrl;
+
+  return (
+    <article className="relative grid items-start gap-3 py-5 hover:bg-surface sm:px-3 md:grid-cols-[minmax(0,1fr)_15rem] md:gap-x-6 lg:grid-cols-[10rem_minmax(0,1fr)_15rem]">
+      <Badge
+        variant={status ? statusVariants[status] : "outline"}
+        className="justify-self-start md:col-span-2 lg:col-span-1"
+      >
+        {status ? consultationStatusLabels[status] : "Dates not published"}
+      </Badge>
+      <div>
+        <h3 className="text-lg leading-snug">
+          <Link
+            href={`/consultations/${notice.slug}`}
+            className="text-link after:absolute after:inset-0 hover:underline"
+          >
+            {notice.topic}
+            <ArrowRight className="ml-2 inline size-4" aria-hidden />
+          </Link>
+        </h3>
+        <p className="mt-1 max-w-[68ch] text-sm leading-relaxed [overflow-wrap:anywhere]">
+          {notice.description}
+        </p>
+        {documentUrl && notice.verification.status === "verified" && (
+          <a
+            href={documentUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="relative inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-link hover:underline"
+          >
+            Official notice
+            <span className="sr-only">
+              {" "}
+              for {notice.topic} (opens in a new tab)
+            </span>
+            <ExternalLink className="size-4" aria-hidden />
+          </a>
+        )}
+      </div>
+      <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm tabular-nums">
+        <dt className="text-muted">Opens</dt>
+        <dd>
+          {notice.opensAt ? formatLongDate(notice.opensAt) : "Not published"}
+        </dd>
+        <dt className="text-muted">Closes</dt>
+        <dd>
+          {notice.closesAt ? formatLongDate(notice.closesAt) : "Not published"}
+        </dd>
+        {notice.lastChecked && (
+          <>
+            <dt className="text-muted">Checked</dt>
+            <dd>{formatMonthYear(notice.lastChecked)}</dd>
+          </>
+        )}
+      </dl>
+    </article>
+  );
+}
+
+function ConsultationNotices() {
+  if (consultations.length === 0) {
+    return (
+      <section
+        aria-labelledby="notices-heading"
+        className="grid items-center gap-6 rounded-xl bg-bp-info-banner-bg p-5 sm:p-8 md:grid-cols-[1.2fr_1fr] lg:gap-12 lg:px-12 lg:py-9"
+      >
+        <div>
+          <h2
+            id="notices-heading"
+            className="text-xl leading-snug tracking-tight sm:text-2xl"
+          >
+            No consultations listed yet
+          </h2>
+          <p className="mt-2 mb-5 max-w-[52ch] text-sm leading-relaxed sm:text-base">
+            We only list consultations with an official notice. Check the
+            Municipality of Pagsanjan’s website for the latest updates.
+          </p>
+          <MunicipalPortal />
+        </div>
+        <Image
+          src={discussion}
+          alt=""
+          priority
+          sizes="(min-width: 1024px) 416px, (min-width: 768px) 38vw, 256px"
+          className="mx-auto h-auto w-full max-w-64 md:max-w-[26rem]"
+        />
+      </section>
+    );
+  }
+
+  return (
+    <section aria-labelledby="notices-heading">
+      <div className="mb-5 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <h2 id="notices-heading" className="text-xl tracking-tight sm:text-2xl">
+          Consultation notices
+        </h2>
+        <MunicipalPortal />
+      </div>
+      <ul className="divide-y divide-line border-y border-line">
+        {consultations.map((notice) => (
+          <li key={notice.id}>
+            <ConsultationRow notice={notice} />
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
 
 export default function ConsultationsPage() {
   return (
-    <>
+    <div className="bg-white">
       <PageHero
-        eyebrow="Civic participation"
         title="Public consultations"
-        description="Draft ordinances, public notices, and community consultations that affect Pagsanjan — with opening dates, official documents, and how to participate through official channels."
+        description="See how to comment on draft ordinances and other proposals in Pagsanjan."
       />
-      <Container className="py-10 sm:py-12">
-        <CivicNotice
-          className="mb-8"
-          title="Independent consultation guide"
-          links={[
-            {
-              label: "Official municipal portal",
-              href: site.officialWebsite,
-              external: true,
-            },
-          ]}
-        >
-          <p>
-            BetterPagsanjan provides information{" "}
-            <strong className="font-semibold text-ink">about</strong> a
-            consultation. It is not the official government consultation system
-            — participation always happens through the official channel listed
-            on each record.
-          </p>
-        </CivicNotice>
-
-        {consultations.length === 0 ? (
-          <div className="max-w-2xl">
-            <EmptyState
-              icon={MessagesSquare}
-              title="No consultations listed yet"
-              description="When a consultation is announced through an official government notice — with its topic, dates, document, and participation instructions — it will appear here with its source. Nothing unverifiable is posted here."
-              action={
-                <a
-                  href={site.officialWebsite}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-900 hover:bg-slate-50"
-                >
-                  Official LGU website
-                  <ExternalLink className="size-4" aria-hidden />
-                </a>
-              }
-            />
-            <SourceAttribution
-              className="mt-6"
-              sourceId="pagsanjan-lgu-website"
-              note="Consultation notices should always be confirmed with the Municipality of Pagsanjan's official channels."
-            />
-          </div>
-        ) : (
-          <ul className="grid list-none gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {consultations.map((consultation) => {
-              const status = getConsultationStatus(consultation);
-              return (
-                <li key={consultation.id} className="h-full">
-                  <article className="flex h-full flex-col rounded-lg border border-line bg-white p-5">
-                    {status ? (
-                      <Badge variant="primary" className="self-start">
-                        {consultationStatusLabels[status]}
-                      </Badge>
-                    ) : (
-                      <Badge variant="outline" className="self-start">
-                        Dates not published
-                      </Badge>
-                    )}
-                    <h2 className="mt-3 font-semibold text-ink">
-                      <Link
-                        href={`/consultations/${consultation.slug}`}
-                        className="hover:underline"
-                      >
-                        {consultation.topic}
-                      </Link>
-                    </h2>
-                    <p className="mt-1 line-clamp-3 text-sm leading-relaxed text-slate-600">
-                      {consultation.description}
+      <Container className="pt-6 pb-12 sm:pt-8">
+        <ConsultationNotices />
+        <div className="mt-8 grid gap-8 sm:mt-10 lg:grid-cols-[1.65fr_1fr] lg:gap-16">
+          <section aria-labelledby="participate-heading">
+            <h2
+              id="participate-heading"
+              className="text-xl tracking-tight sm:text-2xl"
+            >
+              How to participate
+            </h2>
+            <ol className="mt-5">
+              {steps.map(({ title, detail }, index) => (
+                <li key={title} className="group flex gap-4">
+                  <div
+                    aria-hidden
+                    className="flex shrink-0 flex-col items-center"
+                  >
+                    <span className="grid size-8 place-items-center rounded-full bg-primary-50 text-sm font-semibold text-link">
+                      {index + 1}
+                    </span>
+                    <span className="my-1 w-px grow bg-line group-last:hidden" />
+                  </div>
+                  <div className="pt-1 pb-5 group-last:pb-0">
+                    <h3 className="text-base">{title}</h3>
+                    <p className="mt-1 max-w-[68ch] text-sm leading-relaxed text-muted">
+                      {detail}
                     </p>
-                    <p className="mt-3 text-xs text-muted">
-                      {consultation.opensAt
-                        ? formatLongDate(consultation.opensAt)
-                        : "Opening date not published"}
-                      {" → "}
-                      {consultation.closesAt
-                        ? formatLongDate(consultation.closesAt)
-                        : "Closing date not published"}
-                    </p>
-                  </article>
+                  </div>
                 </li>
-              );
-            })}
-          </ul>
-        )}
-
-        <div className="mt-8 max-w-2xl rounded-lg border border-line bg-surface p-4 text-sm">
-          <p className="font-semibold text-ink">
-            Consultation record structure
-          </p>
-          <p className="mt-1 leading-relaxed text-slate-600">
-            Topic · Description · Opening date · Closing date · Official
-            document · How to participate · Source · Last checked
-          </p>
-          <p className="mt-3 font-semibold text-ink">Status values</p>
-          <div className="mt-2 flex flex-wrap gap-1.5">
-            {statusValues.map((status) => (
-              <Badge key={status} variant="outline">
-                {status}
-              </Badge>
-            ))}
-          </div>
+              ))}
+            </ol>
+          </section>
+          <nav aria-labelledby="related-heading">
+            <h2
+              id="related-heading"
+              className="text-xl tracking-tight sm:text-2xl"
+            >
+              Related pages
+            </h2>
+            <ul className="mt-3 divide-y divide-line">
+              {relatedPages.map(({ href, label, icon: Icon }) => (
+                <li key={href}>
+                  <Link
+                    href={href}
+                    className="flex min-h-14 items-center gap-3 py-3 text-sm font-semibold text-link hover:underline"
+                  >
+                    <Icon className="size-5 shrink-0" aria-hidden />
+                    {label}
+                    <ArrowRight
+                      className="ml-auto size-4 shrink-0"
+                      aria-hidden
+                    />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
         </div>
+        <p className="mt-8 border-t border-line pt-5 text-sm leading-relaxed text-muted">
+          BetterPagsanjan is an independent guide. We don’t collect or forward
+          comments on behalf of the municipality.
+        </p>
       </Container>
-    </>
+    </div>
   );
 }
