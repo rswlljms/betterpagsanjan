@@ -49,7 +49,7 @@ with features.
 ```bash
 git diff --staged            # review what you are about to commit
 npm run lint                 # eslint (runs automatically on staged files via husky)
-npm run typecheck            # tsc --noEmit
+npm run typecheck            # next typegen && tsc --noEmit
 ```
 
 Never commit secrets, `.env` files, or build output. If a test fails, revert

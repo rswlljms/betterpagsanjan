@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "next typegen && tsc --noEmit",
     "check:discovery": "tsx scripts/check-discovery.ts",
     "check:data": "tsx scripts/check-civic-data.ts",
     "check:rate-limit": "tsx scripts/check-rate-limit.ts",
