@@ -69,7 +69,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#101010",
+  themeColor: "#ffffff",
 };
 
 export default function RootLayout({
@@ -79,6 +79,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
+      <head>
+        <link rel="preconnect" href="https://api.open-meteo.com" />
+        <link rel="preconnect" href="https://tile.openstreetmap.org" />
+      </head>
       <body className={`${poppins.variable} ${inter.variable} font-ui`}>
         <SkipLink />
         <EmergencyStrip />

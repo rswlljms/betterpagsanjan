@@ -171,9 +171,18 @@
 html {
   scroll-behavior: smooth;
   scroll-padding-block-start: 5.5rem;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: rgb(0 50 160 / 12%);
+  color-scheme: light;
   accent-color: var(--color-link);
   caret-color: var(--color-link);
   scrollbar-color: var(--color-muted) var(--color-surface);
+}
+
+@media (pointer: fine) {
+  html {
+    overscroll-behavior: none;
+  }
 }
 
 /*
@@ -200,7 +209,7 @@ html {
     -webkit-font-smoothing: antialiased;
   }
 
-  li[id]:focus {
+  li[id]:focus-visible {
     outline: 2px solid var(--color-link);
     outline-offset: 3px;
   }

@@ -105,7 +105,7 @@ export default function HomePage() {
               An independent guide to public services and local information in
               Pagsanjan, Laguna.
             </p>
-            <div className="@container mt-6 rounded-xl bg-white has-[input:focus]:outline-3 has-[input:focus]:outline-offset-4 has-[input:focus]:outline-gold sm:mt-8">
+            <div className="@container mt-6 rounded-xl bg-white has-[input:focus-visible]:outline-3 has-[input:focus-visible]:outline-offset-4 has-[input:focus-visible]:outline-gold sm:mt-8">
               <form
                 action="/search"
                 method="get"
