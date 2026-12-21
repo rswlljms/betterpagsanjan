@@ -1,16 +1,28 @@
 import assert from "node:assert/strict";
-import { isEmergencyQuery } from "../lib/ask";
+import {
+  DEFAULT_LLM_MODEL,
+  isEmergencyQuery,
+  resolveLlmModel,
+} from "../lib/ask";
 import { barangays, findBarangays } from "../data/barangays/barangays";
+import { getConsultationStatus } from "../data/consultations";
 import { services } from "../data/services";
 import {
   emergencyContacts,
   verifiedEmergencyContacts,
 } from "../data/emergency/contacts";
-import { emergencyMatches, searchIndex, searchRecords } from "../lib/search";
-import { searchServices } from "../lib/search-match";
+import {
+  emergencyMatches,
+  searchIndex,
+  searchRecords,
+  searchRecordsRanked,
+} from "../lib/search";
+import { foldAccents, searchServices } from "../lib/search-match";
+import { formatLongDate, formatMonthYear, formatPesos } from "../lib/format";
 import { findDirectoryEntries } from "../lib/government-directory";
 import { findNotices } from "../lib/procurement";
 import { findProjects } from "../lib/project-finder";
+import { observedAt } from "../components/civic/weather-card";
 import { POST } from "../app/api/ask/route";
 
 const questions = [
@@ -96,6 +108,69 @@ assert.equal(
   searchRecords(searchIndex, "PhilGEPS")[0]?.href,
   "/transparency/procurement",
 );
+// Accent-free queries must still find Biñan across site search, resolutions, and Ask.
+assert.ok(
+  searchRecords(searchIndex, "Binan").some(
+    (record) => record.href === "/barangays/binan",
+  ),
+);
+assert.ok(
+  searchRecords(searchIndex, "Binan").some(
+    (record) => record.href === "/resolutions/resolution-no-123-2026",
+  ),
+);
+assert.equal(
+  searchRecordsRanked(searchIndex, "Barangay Binan", 4, 30)[0]?.href,
+  "/barangays/binan",
+);
+assert.equal(foldAccents("Biñan"), "binan");
+
+// Blank or whitespace LLM_MODEL values must fall back to the default model.
+assert.equal(resolveLlmModel(undefined), DEFAULT_LLM_MODEL);
+assert.equal(resolveLlmModel(""), DEFAULT_LLM_MODEL);
+assert.equal(resolveLlmModel("   "), DEFAULT_LLM_MODEL);
+assert.equal(resolveLlmModel(" gemini-2.5-flash "), "gemini-2.5-flash");
+
+// Weather observation time is always interpreted in Asia/Manila even on non-PHT hosts.
+assert.equal(observedAt("2026-12-21T14:00"), "2:00 PM PHT");
+assert.equal(observedAt("2026-12-21T06:00:00Z"), "2:00 PM PHT");
+
+// Consultation windows follow Asia/Manila (+08:00) calendar days.
+const sampleConsultation = { opensAt: "2026-10-10", closesAt: "2026-10-15" };
+assert.equal(
+  getConsultationStatus(
+    sampleConsultation,
+    new Date("2026-10-09T15:59:59.000Z"),
+  ),
+  "upcoming",
+);
+assert.equal(
+  getConsultationStatus(
+    sampleConsultation,
+    new Date("2026-10-09T16:00:00.000Z"),
+  ),
+  "open",
+);
+assert.equal(
+  getConsultationStatus(
+    sampleConsultation,
+    new Date("2026-10-15T15:59:59.000Z"),
+  ),
+  "open",
+);
+assert.equal(
+  getConsultationStatus(
+    sampleConsultation,
+    new Date("2026-10-15T16:00:00.000Z"),
+  ),
+  "closed",
+);
+
+// Date and peso formatting guard against impossible dates and preserve centavos.
+assert.equal(formatLongDate("2026-02-31"), "2026-02-31");
+assert.equal(formatMonthYear("2026-02-31"), "2026-02-31");
+assert.equal(formatPesos(100), "₱100");
+assert.equal(formatPesos(100.5), "₱100.50");
 
 // Bid and award publication years can differ, even on a single purchase.
 const procurement = (query: string) => findNotices(new URLSearchParams(query));
