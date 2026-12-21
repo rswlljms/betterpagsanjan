@@ -148,6 +148,35 @@ export function GovernmentDirectory({ guides }: { guides: DirectoryGuide[] }) {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState("");
   const input = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const qParam = params.get("q") ?? "";
+    const filterParam = params.get("filter") ?? "";
+    if (qParam) setQuery(qParam);
+    if (
+      filterParam === "offices" ||
+      filterParam === "officials" ||
+      filterParam in officeGroups
+    ) {
+      setFilter(filterParam);
+    }
+  }, []);
+
+  function updateFilters(next: { query?: string; filter?: string }) {
+    const nextQuery = next.query ?? query;
+    const nextFilter = next.filter ?? filter;
+    setQuery(nextQuery);
+    setFilter(nextFilter);
+    const url = new URL(window.location.href);
+    if (nextQuery) url.searchParams.set("q", nextQuery);
+    else url.searchParams.delete("q");
+    if (nextFilter) url.searchParams.set("filter", nextFilter);
+    else url.searchParams.delete("filter");
+    url.hash = "";
+    window.history.replaceState(null, "", url);
+  }
+
   const { offices, officials, hiddenByFilter } = findDirectoryEntries(
     query,
     filter,
@@ -190,11 +219,13 @@ export function GovernmentDirectory({ guides }: { guides: DirectoryGuide[] }) {
           <input
             id="directory-search"
             ref={input}
+            name="q"
             type="search"
+            autoComplete="off"
             aria-label="Search offices, services or officials"
-            placeholder="Office, service or name"
+            placeholder="Office, service or name…"
             value={query}
-            onChange={(event) => setQuery(event.target.value)}
+            onChange={(event) => updateFilters({ query: event.target.value })}
             className="min-h-12 w-full rounded-lg border border-slate-500 bg-white px-11 text-base text-ink placeholder:text-muted hover:border-link [&::-webkit-search-cancel-button]:hidden"
           />
           {query && (
@@ -202,7 +233,7 @@ export function GovernmentDirectory({ guides }: { guides: DirectoryGuide[] }) {
               type="button"
               aria-label="Clear search"
               onClick={() => {
-                setQuery("");
+                updateFilters({ query: "" });
                 input.current?.focus();
               }}
               className="absolute top-0 right-0 grid size-12 place-items-center rounded-lg text-muted hover:text-ink"
@@ -212,10 +243,11 @@ export function GovernmentDirectory({ guides }: { guides: DirectoryGuide[] }) {
           )}
         </div>
         <FilterSelect
+          name="filter"
           aria-label="Filter directory"
           className="min-h-12 w-full"
           value={filter}
-          onChange={(event) => setFilter(event.target.value)}
+          onChange={(event) => updateFilters({ filter: event.target.value })}
         >
           <option value="">All entries</option>
           <option value="offices">Municipal offices</option>
@@ -262,8 +294,10 @@ export function GovernmentDirectory({ guides }: { guides: DirectoryGuide[] }) {
             <Button
               variant="secondary"
               onClick={() => {
-                if (!hiddenByFilter) setQuery("");
-                setFilter("");
+                updateFilters({
+                  query: hiddenByFilter ? query : "",
+                  filter: "",
+                });
                 input.current?.focus();
               }}
             >

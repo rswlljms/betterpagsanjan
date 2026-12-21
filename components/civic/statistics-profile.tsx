@@ -218,7 +218,47 @@ export function StatisticsProfile({
       setActiveTab(section as StatisticsSectionId);
       setShowAll(false);
     }
+    const qParam = params.get("q") ?? "";
+    const classParam = params.get("class") ?? "";
+    const sortParam = params.get("sort") ?? "";
+    if (qParam) setBarangayQuery(qParam);
+    if (classParam === "Urban" || classParam === "Rural") {
+      setClassification(classParam);
+    }
+    if (
+      sortParam === "pop-desc" ||
+      sortParam === "pop-asc" ||
+      sortParam === "name-asc" ||
+      sortParam === "psgc-asc"
+    ) {
+      setSortBy(sortParam);
+    }
   }, []);
+
+  function updateBarangayFilters(next: {
+    query?: string;
+    classification?: "" | "Urban" | "Rural";
+    sortBy?: BarangaySortKey;
+  }) {
+    const nextQuery = next.query ?? barangayQuery;
+    const nextClass = next.classification ?? classification;
+    const nextSort = next.sortBy ?? sortBy;
+    setBarangayQuery(nextQuery);
+    setClassification(nextClass);
+    setSortBy(nextSort);
+    const url = new URL(window.location.href);
+    if (nextQuery) url.searchParams.set("q", nextQuery);
+    else url.searchParams.delete("q");
+    if (nextClass) url.searchParams.set("class", nextClass);
+    else url.searchParams.delete("class");
+    if (nextSort !== "pop-desc") url.searchParams.set("sort", nextSort);
+    else url.searchParams.delete("sort");
+    window.history.replaceState(
+      null,
+      "",
+      `${url.pathname}${url.search}${url.hash}`,
+    );
+  }
 
   useEffect(() => {
     if (showAll) return;
@@ -767,9 +807,13 @@ export function StatisticsProfile({
               <input
                 ref={searchInputRef}
                 id="barangay-stat-search"
+                name="q"
                 type="search"
+                autoComplete="off"
                 value={barangayQuery}
-                onChange={(event) => setBarangayQuery(event.target.value)}
+                onChange={(event) =>
+                  updateBarangayFilters({ query: event.target.value })
+                }
                 placeholder="Search barangay or PSGC code…"
                 className="min-h-11 w-full rounded-lg border border-slate-500 bg-white py-2 pr-11 pl-10 text-base text-ink transition-colors placeholder:text-muted hover:border-link focus-visible:border-link focus-visible:outline-2 focus-visible:outline-ink"
               />
@@ -777,7 +821,7 @@ export function StatisticsProfile({
                 <button
                   type="button"
                   onClick={() => {
-                    setBarangayQuery("");
+                    updateBarangayFilters({ query: "" });
                     searchInputRef.current?.focus();
                   }}
                   aria-label="Clear barangay search"
@@ -789,10 +833,13 @@ export function StatisticsProfile({
             </div>
 
             <FilterSelect
+              name="classification"
               aria-label="Filter by urban or rural classification"
               value={classification}
               onChange={(event) =>
-                setClassification(event.target.value as "" | "Urban" | "Rural")
+                updateBarangayFilters({
+                  classification: event.target.value as "" | "Urban" | "Rural",
+                })
               }
               className="w-full"
             >
@@ -807,10 +854,13 @@ export function StatisticsProfile({
                 className="pointer-events-none absolute left-3 z-10 size-4 text-link"
               />
               <select
+                name="sort"
                 aria-label="Sort barangays"
                 value={sortBy}
                 onChange={(event) =>
-                  setSortBy(event.target.value as BarangaySortKey)
+                  updateBarangayFilters({
+                    sortBy: event.target.value as BarangaySortKey,
+                  })
                 }
                 className={cn(
                   "civic-select min-h-11 w-full min-w-0 max-w-full appearance-none rounded-lg border border-slate-500 bg-white px-9 text-base font-medium text-ink transition-colors hover:border-link focus-visible:outline-link sm:text-sm",
@@ -848,7 +898,9 @@ export function StatisticsProfile({
                 {classification && barangayQuery ? (
                   <button
                     type="button"
-                    onClick={() => setClassification("")}
+                    onClick={() =>
+                      updateBarangayFilters({ classification: "" })
+                    }
                     className="inline-flex min-h-11 items-center text-sm font-semibold text-link hover:underline"
                   >
                     Show all classes for &ldquo;{barangayQuery.trim()}&rdquo;
@@ -856,10 +908,9 @@ export function StatisticsProfile({
                 ) : null}
                 <button
                   type="button"
-                  onClick={() => {
-                    setBarangayQuery("");
-                    setClassification("");
-                  }}
+                  onClick={() =>
+                    updateBarangayFilters({ query: "", classification: "" })
+                  }
                   className="inline-flex min-h-11 items-center text-sm font-semibold text-link hover:underline"
                 >
                   Clear filters
@@ -875,8 +926,8 @@ export function StatisticsProfile({
                 title="No matching barangays"
                 description={
                   classification && barangayQuery
-                    ? `No ${classification.toLowerCase()} barangays matched "${barangayQuery.trim()}". Try clearing the classification filter while keeping your search.`
-                    : `No barangays matched "${barangayQuery.trim()}". Search by barangay name (such as Biñan or Magdapio) or 10-digit PSGC code.`
+                    ? `No ${classification.toLowerCase()} barangays matched “${barangayQuery.trim()}”. Try clearing the classification filter while keeping your search.`
+                    : `No barangays matched “${barangayQuery.trim()}”. Search by barangay name (such as Biñan or Magdapio) or 10-digit PSGC code.`
                 }
                 action={
                   <div className="flex flex-wrap justify-center gap-2">
@@ -884,7 +935,9 @@ export function StatisticsProfile({
                       <Button
                         type="button"
                         variant="secondary"
-                        onClick={() => setClassification("")}
+                        onClick={() =>
+                          updateBarangayFilters({ classification: "" })
+                        }
                       >
                         Keep search, show all classes
                       </Button>
@@ -892,10 +945,9 @@ export function StatisticsProfile({
                     <Button
                       type="button"
                       variant="primary"
-                      onClick={() => {
-                        setBarangayQuery("");
-                        setClassification("");
-                      }}
+                      onClick={() =>
+                        updateBarangayFilters({ query: "", classification: "" })
+                      }
                     >
                       Reset filters
                     </Button>
@@ -1400,7 +1452,7 @@ export function StatisticsProfile({
                   </h3>
                 </div>
                 <p className="mt-1.5 text-sm leading-relaxed text-graphite">
-                  Researchers and developers can query BetterPagsanjan&apos;s
+                  Researchers and developers can query BetterPagsanjan’s
                   independent read-only JSON feeds with source IDs and review
                   dates intact. This is a BetterPagsanjan project feed, not an
                   official municipal or PSA API.

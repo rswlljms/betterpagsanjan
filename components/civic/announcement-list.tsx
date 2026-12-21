@@ -81,6 +81,46 @@ export function AnnouncementList({ items }: { items: Post[] }) {
     ...new Set(items.flatMap((item) => (item.category ? [item.category] : []))),
   ].sort();
   const months = [...new Set(items.map((item) => item.date.slice(0, 7)))];
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const qParam = params.get("q") ?? "";
+    const topicParam = params.get("topic") ?? "";
+    const monthParam = params.get("month") ?? "";
+    if (qParam) setQuery(qParam);
+    if (topicParam && items.some((item) => item.category === topicParam)) {
+      setTopic(topicParam);
+    }
+    if (
+      monthParam &&
+      items.some((item) => item.date.slice(0, 7) === monthParam)
+    ) {
+      setMonth(monthParam);
+    }
+  }, [items]);
+
+  function updateFilters(next: {
+    query?: string;
+    topic?: string;
+    month?: string;
+  }) {
+    const nextQuery = next.query ?? query;
+    const nextTopic = next.topic ?? topic;
+    const nextMonth = next.month ?? month;
+    setQuery(nextQuery);
+    setTopic(nextTopic);
+    setMonth(nextMonth);
+    const url = new URL(window.location.href);
+    if (nextQuery) url.searchParams.set("q", nextQuery);
+    else url.searchParams.delete("q");
+    if (nextTopic) url.searchParams.set("topic", nextTopic);
+    else url.searchParams.delete("topic");
+    if (nextMonth) url.searchParams.set("month", nextMonth);
+    else url.searchParams.delete("month");
+    url.hash = "";
+    window.history.replaceState(null, "", url);
+  }
+
   const words = searchable(query).trim().split(/\s+/);
   const groups = new Map<string, Post[]>();
   let count = 0;
@@ -99,9 +139,7 @@ export function AnnouncementList({ items }: { items: Post[] }) {
   }
 
   function reset() {
-    setQuery("");
-    setTopic("");
-    setMonth("");
+    updateFilters({ query: "", topic: "", month: "" });
   }
 
   // Homepage and site search links point directly to a summary.
@@ -109,7 +147,11 @@ export function AnnouncementList({ items }: { items: Post[] }) {
     function revealPost() {
       const id = window.location.hash.slice(1);
       if (!items.some((item) => item.id === id)) return;
-      if (!document.getElementById(id)) reset();
+      if (!document.getElementById(id)) {
+        setQuery("");
+        setTopic("");
+        setMonth("");
+      }
       requestAnimationFrame(() => {
         const post = document.getElementById(id);
         if (post instanceof HTMLDetailsElement) {
@@ -141,18 +183,21 @@ export function AnnouncementList({ items }: { items: Post[] }) {
           />
           <input
             ref={search}
+            name="q"
             type="search"
+            autoComplete="off"
             aria-label="Search announcements"
-            placeholder="Search announcements"
+            placeholder="Search announcements…"
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => updateFilters({ query: e.target.value })}
             className="min-h-12 w-full rounded-lg border border-slate-500 bg-white pr-3 pl-12 text-base text-ink placeholder:text-muted hover:border-link focus-visible:outline-link"
           />
         </label>
         <FilterSelect
+          name="topic"
           aria-label="Topic"
           value={topic}
-          onChange={(e) => setTopic(e.target.value)}
+          onChange={(e) => updateFilters({ topic: e.target.value })}
           className="h-full w-full max-[360px]:pr-7 max-[360px]:text-sm"
         >
           <option value="">All topics</option>
@@ -162,9 +207,10 @@ export function AnnouncementList({ items }: { items: Post[] }) {
         </FilterSelect>
         <FilterSelect
           year
+          name="month"
           aria-label="Publication month"
           value={month}
-          onChange={(e) => setMonth(e.target.value)}
+          onChange={(e) => updateFilters({ month: e.target.value })}
           className="h-full w-full max-[360px]:pr-7 max-[360px]:text-sm"
         >
           <option value="">All months</option>

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ChevronRight, Map, Search, SearchX, X } from "lucide-react";
 import { BarangayMap } from "@/components/civic/barangay-map";
 import { EmptyState } from "@/components/civic/empty-state";
@@ -20,6 +20,28 @@ export function BarangayDirectory({
   const [area, setArea] = useState("");
   const [active, setActive] = useState<string | null>(null);
   const input = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const qParam = params.get("q") ?? "";
+    const areaParam = params.get("area") ?? "";
+    if (qParam) setQuery(qParam);
+    if (areaParam === "Urban" || areaParam === "Rural") setArea(areaParam);
+  }, []);
+
+  function updateFilters(next: { query?: string; area?: string }) {
+    const nextQuery = next.query ?? query;
+    const nextArea = next.area ?? area;
+    setQuery(nextQuery);
+    setArea(nextArea);
+    const url = new URL(window.location.href);
+    if (nextQuery) url.searchParams.set("q", nextQuery);
+    else url.searchParams.delete("q");
+    if (nextArea) url.searchParams.set("area", nextArea);
+    else url.searchParams.delete("area");
+    window.history.replaceState(null, "", url);
+  }
+
   const { results, hiddenByFilter } = findBarangays(query, area);
 
   function highlight(slug: string) {
@@ -46,11 +68,13 @@ export function BarangayDirectory({
             />
             <input
               ref={input}
+              name="q"
               type="search"
+              autoComplete="off"
               aria-label="Search by barangay name or PSGC code"
-              placeholder="Name or PSGC code"
+              placeholder="Name or PSGC code…"
               value={query}
-              onChange={(event) => setQuery(event.target.value)}
+              onChange={(event) => updateFilters({ query: event.target.value })}
               className="min-h-11 w-full rounded-lg border border-slate-500 pr-10 pl-10 text-base text-ink placeholder:text-muted hover:border-link [&::-webkit-search-cancel-button]:hidden"
             />
             {query && (
@@ -58,7 +82,7 @@ export function BarangayDirectory({
                 type="button"
                 aria-label="Clear barangay search"
                 onClick={() => {
-                  setQuery("");
+                  updateFilters({ query: "" });
                   input.current?.focus();
                 }}
                 className="absolute top-0 right-0 grid size-11 place-items-center rounded-lg text-muted hover:text-ink"
@@ -68,9 +92,10 @@ export function BarangayDirectory({
             )}
           </div>
           <FilterSelect
+            name="area"
             aria-label="Filter by urban or rural classification"
             value={area}
-            onChange={(event) => setArea(event.target.value)}
+            onChange={(event) => updateFilters({ area: event.target.value })}
             className="w-full"
           >
             <option value="">All areas</option>
@@ -153,8 +178,10 @@ export function BarangayDirectory({
               <Button
                 variant="secondary"
                 onClick={() => {
-                  if (!hiddenByFilter) setQuery("");
-                  setArea("");
+                  updateFilters({
+                    query: hiddenByFilter ? query : "",
+                    area: "",
+                  });
                   input.current?.focus();
                 }}
               >
