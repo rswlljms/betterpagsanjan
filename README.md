@@ -27,7 +27,7 @@ npm install
 npm run dev              # local development
 npm run build            # production build
 npm run lint             # eslint
-npx tsc --noEmit         # type check
+npm run typecheck        # type check
 npm run check:data       # validate civic data and source references
 npm run check:discovery  # test English and Filipino queries and emergency handling
 npm run check:rate-limit # verify the assistant's request limiter
