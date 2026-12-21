@@ -8,15 +8,11 @@ import {
   Megaphone,
   ScrollText,
 } from "lucide-react";
+import { ConsultationStatusBadge } from "@/components/civic/consultation-status-badge";
 import { PageHero } from "@/components/civic/page-hero";
-import { Badge } from "@/components/ui/badge";
 import { buttonStyles } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
-import {
-  consultationStatusLabels,
-  consultations,
-  getConsultationStatus,
-} from "@/data/consultations";
+import { consultations } from "@/data/consultations";
 import { site } from "@/data/site";
 import { getSource } from "@/data/sources";
 import { formatLongDate, formatMonthYear } from "@/lib/format";
@@ -32,12 +28,6 @@ export const metadata: Metadata = {
 };
 
 const portal = getSource("pagsanjan-legislative-portal");
-
-const statusVariants = {
-  open: "success",
-  upcoming: "primary",
-  closed: "neutral",
-} as const;
 
 const steps = [
   {
@@ -90,18 +80,16 @@ function MunicipalPortal() {
 }
 
 function ConsultationRow({ notice }: { notice: Consultation }) {
-  const status = getConsultationStatus(notice);
   const documentUrl =
     notice.documentUrl ?? notice.sourceUrl ?? notice.verification.sourceUrl;
 
   return (
     <article className="relative grid items-start gap-3 py-5 hover:bg-surface sm:px-3 md:grid-cols-[minmax(0,1fr)_15rem] md:gap-x-6 lg:grid-cols-[10rem_minmax(0,1fr)_15rem]">
-      <Badge
-        variant={status ? statusVariants[status] : "outline"}
+      <ConsultationStatusBadge
+        opensAt={notice.opensAt}
+        closesAt={notice.closesAt}
         className="justify-self-start md:col-span-2 lg:col-span-1"
-      >
-        {status ? consultationStatusLabels[status] : "Dates not published"}
-      </Badge>
+      />
       <div>
         <h3 className="text-lg leading-snug">
           <Link

@@ -3,16 +3,11 @@ import { notFound } from "next/navigation";
 import { ExternalLink } from "lucide-react";
 import { Breadcrumbs } from "@/components/civic/breadcrumbs";
 import { CivicNotice } from "@/components/civic/civic-notice";
+import { ConsultationStatusBadge } from "@/components/civic/consultation-status-badge";
 import { SourceAttribution } from "@/components/civic/source-attribution";
 import { VerificationBadge } from "@/components/civic/verification-badge";
-import { Badge } from "@/components/ui/badge";
 import { Container } from "@/components/ui/container";
-import {
-  consultationStatusLabels,
-  getConsultationBySlug,
-  getConsultationStatus,
-  consultations,
-} from "@/data/consultations";
+import { getConsultationBySlug, consultations } from "@/data/consultations";
 import { formatLongDate } from "@/lib/format";
 import { canonical } from "@/lib/metadata";
 
@@ -46,8 +41,6 @@ export default async function ConsultationPage({
   const consultation = getConsultationBySlug(slug);
   if (!consultation) notFound();
 
-  const status = getConsultationStatus(consultation);
-
   return (
     <Container className="py-8 sm:py-10">
       <Breadcrumbs
@@ -58,11 +51,10 @@ export default async function ConsultationPage({
         ]}
       />
       <div className="mt-6 max-w-3xl">
-        {status ? (
-          <Badge variant="primary">{consultationStatusLabels[status]}</Badge>
-        ) : (
-          <Badge variant="outline">Dates not published</Badge>
-        )}
+        <ConsultationStatusBadge
+          opensAt={consultation.opensAt}
+          closesAt={consultation.closesAt}
+        />
         <h1 className="mt-3 text-3xl font-bold tracking-tight text-ink sm:text-4xl">
           {consultation.topic}
         </h1>

@@ -24,14 +24,25 @@ export function getConsultationBySlug(slug: string): Consultation | undefined {
  * "Dates not published" instead of guessing.
  */
 export function getConsultationStatus(
-  consultation: Consultation,
+  consultation: Pick<Consultation, "opensAt" | "closesAt">,
   now: Date = new Date(),
 ): ConsultationStatus | undefined {
   const { opensAt, closesAt } = consultation;
   if (!opensAt && !closesAt) return undefined;
   const nowTime = now.getTime();
-  if (opensAt && nowTime < new Date(opensAt).getTime()) return "upcoming";
-  if (closesAt && nowTime > new Date(closesAt).getTime()) return "closed";
+  // Consultation dates are Pagsanjan calendar days (Asia/Manila, UTC+08:00).
+  const openTime = opensAt
+    ? new Date(
+        opensAt.includes("T") ? opensAt : `${opensAt}T00:00:00+08:00`,
+      ).getTime()
+    : null;
+  const closeTime = closesAt
+    ? new Date(
+        closesAt.includes("T") ? closesAt : `${closesAt}T23:59:59.999+08:00`,
+      ).getTime()
+    : null;
+  if (openTime !== null && nowTime < openTime) return "upcoming";
+  if (closeTime !== null && nowTime > closeTime) return "closed";
   return "open";
 }
 

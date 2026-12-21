@@ -87,14 +87,22 @@ function compass(degrees: number): string {
   return points[index];
 }
 
-function observedAt(iso: string): string {
+export function observedAt(iso: string): string {
+  // Open-Meteo returns offsetless Asia/Manila wall time when timezone is set.
+  // Append +08:00 so browsers outside the Philippines do not parse it in their
+  // own local time zone before converting back to Asia/Manila.
+  const withOffset = /(?:[zZ]|[+-]\d{2}:\d{2})$/.test(iso)
+    ? iso
+    : `${iso}+08:00`;
+  const date = new Date(withOffset);
+  if (Number.isNaN(date.getTime())) return iso;
   try {
     return (
       new Intl.DateTimeFormat("en-PH", {
         hour: "numeric",
         minute: "2-digit",
         timeZone: "Asia/Manila",
-      }).format(new Date(iso)) + " PHT"
+      }).format(date) + " PHT"
     );
   } catch {
     return iso;
