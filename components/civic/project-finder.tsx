@@ -223,8 +223,8 @@ export function ProjectFinder() {
             onChange={(event) => update({ q: event.target.value })}
             placeholder={
               dataset === "appropriations"
-                ? "Project or location"
-                : "Project, contractor or ID"
+                ? "Project or location…"
+                : "Project, contractor or ID…"
             }
             className="min-h-12 w-full rounded-lg border border-slate-500 px-11 text-base text-ink placeholder:text-muted hover:border-link"
           />
@@ -247,6 +247,7 @@ export function ProjectFinder() {
         >
           <FilterSelect
             year
+            name="year"
             aria-label="Record year"
             className="h-full w-full max-sm:text-sm max-[360px]:pr-7"
             value={year}
@@ -261,6 +262,7 @@ export function ProjectFinder() {
         {dataset !== "appropriations" ? (
           <>
             <FilterSelect
+              name="status"
               aria-label="Status"
               className="h-full w-full max-sm:text-sm max-[360px]:pr-7"
               value={status}
@@ -277,6 +279,7 @@ export function ProjectFinder() {
             </FilterSelect>
             <div className="col-span-full grid min-w-0 sm:col-span-1">
               <FilterSelect
+                name="type"
                 aria-label="DPWH work type"
                 className="h-full w-full max-sm:text-sm"
                 value={type}

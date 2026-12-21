@@ -213,7 +213,7 @@ export function ProcurementNotice({
                   href={mirrorRowUrl(index)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-11 items-center gap-1 font-medium text-link underline"
+                  className="inline-flex min-h-11 items-center gap-1 font-medium text-link underline hover:text-primary-800"
                 >
                   <span className="sr-only">View BetterGov.PH source row </span>
                   {index}

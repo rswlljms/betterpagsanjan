@@ -146,7 +146,7 @@ export function ProcurementExplorer() {
             name="q"
             maxLength={150}
             aria-label="Search titles, references or suppliers"
-            placeholder="Title, reference or supplier"
+            placeholder="Title, reference or supplier…"
             autoComplete="off"
             className="min-h-12 w-full rounded-lg border border-slate-500 px-11 text-base text-ink placeholder:text-muted hover:border-link"
             value={query}
@@ -168,6 +168,7 @@ export function ProcurementExplorer() {
         </label>
         <FilterSelect
           year
+          name="year"
           className="h-full w-full max-sm:text-sm"
           aria-label="Publication year"
           value={year}
@@ -182,6 +183,7 @@ export function ProcurementExplorer() {
           ))}
         </FilterSelect>
         <FilterSelect
+          name="status"
           className="h-full w-full max-sm:text-sm max-[360px]:pr-7"
           aria-label="Notice status"
           value={status}
@@ -194,6 +196,7 @@ export function ProcurementExplorer() {
         </FilterSelect>
         <div className="col-span-2 grid min-w-0 sm:col-span-1">
           <FilterSelect
+            name="type"
             className="h-full w-full max-sm:text-sm"
             aria-label="Classification"
             value={type}
@@ -235,6 +238,7 @@ export function ProcurementExplorer() {
           ) : null}
         </div>
         <FilterSelect
+          name="sort"
           aria-label="Sort results"
           className="text-sm"
           value={sort}
@@ -288,6 +292,7 @@ export function ProcurementExplorer() {
                 <span className="hidden sm:inline">Previous</span>
               </Button>
               <FilterSelect
+                name="page"
                 aria-label="Page"
                 value={page}
                 className="text-sm tabular-nums"

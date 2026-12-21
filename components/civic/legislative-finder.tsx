@@ -132,8 +132,8 @@ export function LegislativeFinder({
               autoComplete="off"
               value={query}
               onChange={(event) => update({ q: event.target.value })}
-              placeholder="Search by keyword or number"
-              className="min-h-11 w-full rounded-lg border border-slate-500 bg-white pl-9 pr-10 text-base [&::-webkit-search-cancel-button]:hidden text-slate-900 placeholder:text-muted focus:border-primary-500"
+              placeholder="Search by keyword or number…"
+              className="min-h-11 w-full rounded-lg border border-slate-500 bg-white pl-9 pr-10 text-base [&::-webkit-search-cancel-button]:hidden text-slate-900 placeholder:text-muted focus-visible:border-primary-500"
             />
             {query ? (
               <button
@@ -155,6 +155,7 @@ export function LegislativeFinder({
             </label>
             <FilterSelect
               year
+              name="year"
               className="w-full"
               id={`${documentType}-year`}
               value={year}
@@ -168,6 +169,7 @@ export function LegislativeFinder({
               ))}
             </FilterSelect>
             <FilterSelect
+              name="topic"
               aria-label="Filter by topic"
               className="w-full capitalize"
               value={topic}

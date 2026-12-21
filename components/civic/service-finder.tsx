@@ -36,7 +36,7 @@ export function ServiceFinder({ services, categories }: ServiceFinderProps) {
         count={
           filtered.length === 1 ? "1 service" : `${filtered.length} services`
         }
-        placeholder="Try “permit” or “amilyar”"
+        placeholder="Try “permit” or “amilyar”…"
       />
       {filtered.length > 0 ? (
         <ul className="mt-4 grid list-none gap-3 sm:grid-cols-2 lg:grid-cols-3">

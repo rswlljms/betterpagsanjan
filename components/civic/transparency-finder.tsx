@@ -219,10 +219,11 @@ export function TransparencyFinder({
           />
           <input
             ref={searchRef}
+            name="q"
             type="search"
             autoComplete="off"
             aria-label="Search transparency records"
-            placeholder="Search transparency records"
+            placeholder="Search transparency records…"
             value={query}
             onChange={(event) => update({ q: event.target.value })}
             className="min-h-12 w-full rounded-lg border border-slate-500 bg-white pr-11 pl-12 text-base text-ink placeholder:text-muted hover:border-link focus-visible:outline-link"
@@ -243,6 +244,7 @@ export function TransparencyFinder({
         </label>
 
         <FilterSelect
+          name="category"
           aria-label="Category"
           value={category}
           onChange={(event) => update({ category: event.target.value })}
@@ -264,6 +266,7 @@ export function TransparencyFinder({
         {years.length > 0 ? (
           <FilterSelect
             year
+            name="year"
             aria-label="Year"
             value={year}
             onChange={(event) => update({ year: event.target.value })}

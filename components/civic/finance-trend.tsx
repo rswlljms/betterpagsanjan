@@ -58,6 +58,7 @@ export function FinanceTrend({ reports }: { reports: TrendRow[] }) {
         <h3 className="text-base sm:text-lg">Compare years</h3>
         <FilterSelect
           year
+          name="period"
           aria-label="Years to compare"
           value={period}
           onChange={(event) => setPeriod(Number(event.target.value))}
