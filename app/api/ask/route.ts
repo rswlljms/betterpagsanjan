@@ -1,6 +1,6 @@
 import { createGoogleGenerativeAI } from "@ai-sdk/google";
 import { generateText } from "ai";
-import { isEmergencyQuery } from "@/lib/ask";
+import { isEmergencyQuery, resolveLlmModel } from "@/lib/ask";
 import { clientIp, createRateLimiter } from "@/lib/rate-limit";
 import {
   emergencyMatches,
@@ -209,7 +209,7 @@ export async function POST(request: Request) {
     return Response.json({ mode: "fallback", emergency, matches, reply: null });
   }
 
-  const apiKey = process.env.LLM_API_KEY;
+  const apiKey = process.env.LLM_API_KEY?.trim();
   if (!apiKey) {
     return Response.json({ mode: "fallback", emergency, matches, reply: null });
   }
@@ -220,7 +220,7 @@ export async function POST(request: Request) {
     // LLM_API_KEY, and the default must never silently win.
     const gemini = createGoogleGenerativeAI({ apiKey });
     const { text } = await generateText({
-      model: gemini(process.env.LLM_MODEL ?? "gemini-3.6-flash"),
+      model: gemini(resolveLlmModel(process.env.LLM_MODEL)),
       system: SYSTEM_PROMPT,
       prompt: `<user_question>\n${message}\n</user_question>\n\n<site_pages>\n${context.map((record) => `- ${record.title} (${record.href}): ${record.description}`).join("\n")}\n</site_pages>`,
       maxOutputTokens: 1024,

@@ -43,6 +43,13 @@ export const emergencyKeywords = [
   "evacuation",
 ];
 
+export const DEFAULT_LLM_MODEL = "gemini-3.6-flash";
+
+/** Blank or whitespace-only LLM_MODEL values (e.g. from .env.example) fall back to the default. */
+export function resolveLlmModel(raw: string | undefined): string {
+  return raw?.trim() || DEFAULT_LLM_MODEL;
+}
+
 export function isEmergencyQuery(query: string): boolean {
   // Match whole words so "bahay" (house) doesn't trigger "baha" (flood).
   const words = query.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
