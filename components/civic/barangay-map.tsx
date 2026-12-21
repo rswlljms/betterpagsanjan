@@ -171,7 +171,7 @@ export function BarangayMap({
           Approximate boundaries ·{" "}
           <a
             href="https://www.openstreetmap.org/copyright"
-            className="text-link underline"
+            className="text-link underline hover:text-primary-800"
           >
             © OpenStreetMap contributors
           </a>

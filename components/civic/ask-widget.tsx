@@ -89,7 +89,7 @@ function ChatPanel() {
             ? "Close Ask BetterPagsanjan chat"
             : "Open Ask BetterPagsanjan chat"
         }
-        className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom,0px))] right-4 z-50 flex size-14 items-center justify-center rounded-full bg-bp-ink text-white shadow-bp-sm transition hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 sm:bottom-6 sm:right-6"
+        className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom,0px))] right-4 z-50 flex size-14 items-center justify-center rounded-full bg-bp-ink text-white shadow-bp-sm transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 sm:bottom-6 sm:right-6"
       >
         {open ? (
           <X className="size-6" aria-hidden />

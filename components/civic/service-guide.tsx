@@ -168,7 +168,7 @@ export function ServiceGuide() {
                   setNeedId(item.id);
                   setRefinementId(null);
                 }}
-                className="group flex w-full items-center justify-between gap-4 rounded-xl border border-line bg-white p-4 text-left transition hover:border-bp-stone hover:shadow-bp-sm-4"
+                className="group flex w-full items-center justify-between gap-4 rounded-xl border border-line bg-white p-4 text-left transition-[border-color,box-shadow] hover:border-bp-stone hover:shadow-bp-sm-4"
               >
                 <span>
                   <span className="block font-semibold text-ink">
@@ -196,7 +196,7 @@ export function ServiceGuide() {
                 <button
                   type="button"
                   onClick={() => setRefinementId(item.id)}
-                  className="group flex w-full items-center justify-between gap-4 rounded-xl border border-line bg-white p-4 text-left transition hover:border-bp-stone hover:shadow-bp-sm-4"
+                  className="group flex w-full items-center justify-between gap-4 rounded-xl border border-line bg-white p-4 text-left transition-[border-color,box-shadow] hover:border-bp-stone hover:shadow-bp-sm-4"
                 >
                   <span>
                     <span className="block font-semibold text-ink">
@@ -259,7 +259,7 @@ export function ServiceGuide() {
               </Link>
             ) : (
               <Link
-                className="inline-flex min-h-11 items-center text-link underline"
+                className="inline-flex min-h-11 items-center text-link underline hover:text-primary-800"
                 href={`/services?category=${need.category}`}
               >
                 Browse this category

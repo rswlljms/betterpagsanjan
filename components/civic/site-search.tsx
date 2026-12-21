@@ -110,7 +110,10 @@ export function SiteSearch({ records }: SiteSearchProps) {
         <>
           <ul className="mt-4 max-w-3xl list-none space-y-3">
             {results.map((record) => (
-              <li key={record.id}>
+              <li
+                key={record.id}
+                className="[content-visibility:auto] [contain-intrinsic-size:auto_7rem]"
+              >
                 <Link
                   href={record.href}
                   className="group flex flex-col gap-1.5 rounded-xl bg-white p-4 border border-line transition-colors hover:border-link sm:flex-row sm:items-start sm:gap-4"

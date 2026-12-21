@@ -293,6 +293,16 @@ export function CivicMap({
       event.preventDefault();
       return;
     }
+    // Preserve native new-tab / window clicks (Cmd/Ctrl/Shift/middle-click).
+    if (
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey ||
+      event.button !== 0
+    ) {
+      return;
+    }
     // On touch devices without hover, first tap previews the barangay and
     // second tap navigates to its directory page.
     if (
@@ -519,7 +529,7 @@ export function CivicMap({
                           current === barangay.slug ? null : current,
                         )
                       }
-                      className="bp-brgy-link cursor-pointer focus:outline-none"
+                      className="bp-brgy-link cursor-pointer focus-visible:outline-none"
                     >
                       <path
                         d={barangay.path}

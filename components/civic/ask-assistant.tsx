@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import {
   ArrowRight,
   Bot,
+  Loader2,
   PhoneCall,
   Search,
   SearchX,
@@ -76,6 +77,7 @@ interface AskResponse {
 export function AskAssistant({ idPrefix = "ask" }: { idPrefix?: string }) {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [draft, setDraft] = useState("");
+  const [confirmClear, setConfirmClear] = useState(false);
   const nextId = useRef(1);
   const pendingRequest = useRef<AbortController | null>(null);
   useEffect(() => () => pendingRequest.current?.abort(), []);
@@ -83,6 +85,7 @@ export function AskAssistant({ idPrefix = "ask" }: { idPrefix?: string }) {
     pendingRequest.current?.abort();
     pendingRequest.current = null;
     setDraft("");
+    setConfirmClear(false);
     setMessages([]);
   }
   const latestReply = useRef<HTMLDivElement>(null);
@@ -122,6 +125,7 @@ export function AskAssistant({ idPrefix = "ask" }: { idPrefix?: string }) {
       },
     ]);
     setDraft("");
+    setConfirmClear(false);
     if (urgent) return;
 
     const fallback = (): ChatMessage => ({
@@ -272,7 +276,7 @@ export function AskAssistant({ idPrefix = "ask" }: { idPrefix?: string }) {
                                     </span>
                                     <a
                                       href={`tel:${number.value.replace(/[^0-9+]/g, "")}`}
-                                      className="inline-flex min-h-11 items-center font-semibold text-link underline"
+                                      className="inline-flex min-h-11 items-center font-semibold text-link underline hover:text-primary-800"
                                     >
                                       {number.value}
                                     </a>
@@ -284,7 +288,7 @@ export function AskAssistant({ idPrefix = "ask" }: { idPrefix?: string }) {
                                 {contact.verification.sourceUrl && (
                                   <a
                                     href={contact.verification.sourceUrl}
-                                    className="inline-flex min-h-11 items-center text-link underline"
+                                    className="inline-flex min-h-11 items-center text-link underline hover:text-primary-800"
                                     target="_blank"
                                     rel="noopener noreferrer"
                                   >
@@ -310,7 +314,7 @@ export function AskAssistant({ idPrefix = "ask" }: { idPrefix?: string }) {
                             <li key={record.id}>
                               <Link
                                 href={record.href}
-                                className="group flex flex-col items-start gap-2.5 rounded-xl border border-line p-3 transition hover:border-bp-stone"
+                                className="group flex flex-col items-start gap-2.5 rounded-xl border border-line p-3 transition-colors hover:border-bp-stone"
                               >
                                 <Badge
                                   variant={typeBadgeVariant[record.type]}
@@ -359,11 +363,10 @@ export function AskAssistant({ idPrefix = "ask" }: { idPrefix?: string }) {
                         />
                         <div className="text-sm leading-relaxed">
                           <p className="font-semibold text-ink">
-                            I couldn&apos;t verify that from this site&apos;s
-                            pages.
+                            I couldn’t verify that from this site’s pages.
                           </p>
                           <p className="mt-1 text-bp-graphite">
-                            I only answer from what&apos;s published on
+                            I only answer from what’s published on
                             BetterPagsanjan. Try fewer words — like the name of
                             a service, office, or barangay.
                           </p>
@@ -409,14 +412,34 @@ export function AskAssistant({ idPrefix = "ask" }: { idPrefix?: string }) {
           </div>
         </div>
       ) : (
-        <div className="mt-4 flex justify-end">
-          <button
-            type="button"
-            onClick={clearChat}
-            className="min-h-11 text-sm font-medium text-muted hover:text-ink"
-          >
-            Clear chat
-          </button>
+        <div className="mt-4 flex items-center justify-end gap-3">
+          {confirmClear ? (
+            <>
+              <span className="text-xs text-muted">Clear conversation?</span>
+              <button
+                type="button"
+                onClick={clearChat}
+                className="min-h-11 text-sm font-semibold text-red-800 hover:underline"
+              >
+                Clear
+              </button>
+              <button
+                type="button"
+                onClick={() => setConfirmClear(false)}
+                className="min-h-11 text-sm font-medium text-muted hover:text-ink"
+              >
+                Cancel
+              </button>
+            </>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setConfirmClear(true)}
+              className="min-h-11 text-sm font-medium text-muted hover:text-ink"
+            >
+              Clear chat
+            </button>
+          )}
         </div>
       )}
 
@@ -432,6 +455,7 @@ export function AskAssistant({ idPrefix = "ask" }: { idPrefix?: string }) {
         </label>
         <input
           id={`${idPrefix}-input`}
+          name="message"
           type="text"
           value={draft}
           onChange={(event) => setDraft(event.target.value)}
@@ -442,13 +466,15 @@ export function AskAssistant({ idPrefix = "ask" }: { idPrefix?: string }) {
         />
         <button
           type="submit"
-          disabled={
-            draft.trim() === "" || (awaitingReply && !isEmergencyQuery(draft))
-          }
-          aria-label="Send message"
-          className="flex size-11 shrink-0 items-center justify-center rounded-full bg-bp-ink text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+          disabled={awaitingReply && !isEmergencyQuery(draft)}
+          aria-label={awaitingReply ? "Finding pages…" : "Send message"}
+          className="flex size-11 shrink-0 items-center justify-center rounded-full bg-bp-ink text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
         >
-          <Send className="size-4" aria-hidden />
+          {awaitingReply && !isEmergencyQuery(draft) ? (
+            <Loader2 className="size-4 motion-safe:animate-spin" aria-hidden />
+          ) : (
+            <Send className="size-4" aria-hidden />
+          )}
         </button>
       </form>
       <p className="mt-2 flex items-start gap-1.5 text-xs leading-relaxed text-muted">
