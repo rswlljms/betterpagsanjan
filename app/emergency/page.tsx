@@ -280,7 +280,6 @@ function EmergencyKit() {
       <Image
         src={kitImage}
         alt=""
-        priority
         sizes="(min-width: 1024px) 336px, 288px"
         className="mx-auto mb-5 h-auto w-full max-w-72 lg:max-w-none print:hidden"
       />

@@ -162,7 +162,6 @@ function ConsultationNotices() {
         <Image
           src={discussion}
           alt=""
-          priority
           sizes="(min-width: 1024px) 416px, (min-width: 768px) 38vw, 256px"
           className="mx-auto h-auto w-full max-w-64 md:max-w-[26rem]"
         />

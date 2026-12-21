@@ -94,7 +94,7 @@ export default async function BarangayPage({ params }: BarangayPageProps) {
                 Pagsanjan, Laguna
                 <a
                   href="#barangay-map"
-                  className="ml-2 inline-flex min-h-11 items-center font-semibold text-link lg:hidden"
+                  className="ml-2 inline-flex min-h-11 items-center font-semibold text-link hover:underline lg:hidden"
                 >
                   View map
                 </a>

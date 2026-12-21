@@ -66,7 +66,7 @@ function MunicipalHall() {
             ·
             <a
               href={photo.licenseUrl}
-              className="py-1.5 underline focus-visible:outline-white"
+              className="py-1.5 underline hover:text-gold focus-visible:outline-white"
             >
               {photo.license}
             </a>
@@ -125,7 +125,7 @@ function MunicipalHall() {
             href={getSource("dti-cmci")?.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="font-medium text-link"
+            className="font-medium text-link hover:underline"
           >
             DTI CMCI profile{" "}
             <ExternalLink aria-hidden className="inline size-3" />

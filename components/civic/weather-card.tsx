@@ -208,20 +208,20 @@ export function WeatherCard() {
                 })()}
               </span>
               <div>
-                <p className="text-4xl font-semibold tracking-tight text-ink">
+                <p className="text-4xl font-semibold tracking-tight text-ink tabular-nums">
                   {Math.round(status.current.temperature_2m)}°C
                 </p>
                 <p className="mt-0.5 text-sm font-medium text-ink">
                   {describe(status.current.weather_code).label}
                 </p>
-                <p className="text-sm text-muted">
+                <p className="text-sm text-muted tabular-nums">
                   Feels like {Math.round(status.current.apparent_temperature)}
                   °C · Pagsanjan
                 </p>
               </div>
             </div>
 
-            <dl className="mt-6 grid grid-cols-2 gap-3">
+            <dl className="mt-6 grid grid-cols-2 gap-3 tabular-nums">
               <div className="rounded-lg bg-surface p-3">
                 <dt className="flex items-center gap-1.5 text-xs text-muted">
                   <Droplets className="size-3.5" aria-hidden /> Humidity
@@ -236,7 +236,7 @@ export function WeatherCard() {
                   {compass(status.current.wind_direction_10m)}
                 </dt>
                 <dd className="mt-1 text-sm font-semibold text-ink">
-                  {Math.round(status.current.wind_speed_10m)} km/h
+                  {Math.round(status.current.wind_speed_10m)}&nbsp;km/h
                 </dd>
               </div>
               <div className="rounded-lg bg-surface p-3">
@@ -252,12 +252,12 @@ export function WeatherCard() {
                   <Eye className="size-3.5" aria-hidden /> Visibility
                 </dt>
                 <dd className="mt-1 text-sm font-semibold text-ink">
-                  {(status.current.visibility / 1000).toFixed(0)} km
+                  {(status.current.visibility / 1000).toFixed(0)}&nbsp;km
                 </dd>
               </div>
             </dl>
 
-            <p className="mt-auto pt-4 text-xs text-muted">
+            <p className="mt-auto pt-4 text-xs text-muted tabular-nums">
               Live · as of {observedAt(status.current.time)} · Weather via{" "}
               <a
                 href="https://open-meteo.com"

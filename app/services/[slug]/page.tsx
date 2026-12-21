@@ -24,6 +24,7 @@ import {
   services,
 } from "@/data/services";
 import { site } from "@/data/site";
+import { formatPesos } from "@/lib/format";
 import { canonical } from "@/lib/metadata";
 
 interface ServicePageProps {
@@ -216,8 +217,8 @@ export default async function ServicePage({ params }: ServicePageProps) {
                           ) : null}
                         </span>
                         {fee.amount != null ? (
-                          <span className="shrink-0 font-semibold text-ink">
-                            ₱{fee.amount.toLocaleString("en-PH")}
+                          <span className="shrink-0 font-semibold text-ink tabular-nums">
+                            {formatPesos(fee.amount)}
                           </span>
                         ) : null}
                       </li>

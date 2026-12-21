@@ -563,8 +563,7 @@ export default function StatisticsPage() {
               </h2>
               <p className="mt-1.5 text-sm leading-relaxed text-muted">
                 Explore individual barangay profiles, official financial
-                disclosures, and BetterPagsanjan&apos;s complete source
-                registry.
+                disclosures, and BetterPagsanjan’s complete source registry.
               </p>
             </div>
 

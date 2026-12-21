@@ -33,7 +33,7 @@ export default function BarangaysPage() {
             </h1>
             <p className="mt-2 text-sm leading-relaxed sm:text-base">
               The{" "}
-              <a href={psaListing} className="text-link">
+              <a href={psaListing} className="text-link hover:underline">
                 2024 census
               </a>{" "}
               counted {population.toLocaleString("en-PH")} residents across

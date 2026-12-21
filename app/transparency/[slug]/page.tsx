@@ -200,7 +200,7 @@ export default async function TransparencyDetailPage({
                         href={mirror.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="font-medium text-link underline"
+                        className="font-medium text-link underline hover:text-primary-800"
                       >
                         BetterGov.PH
                       </a>

@@ -303,7 +303,6 @@ function ReportingSteps() {
       <Image
         src={guideImage}
         alt=""
-        priority
         sizes="(min-width: 1024px) 336px, 288px"
         className="mx-auto mb-5 h-auto w-full max-w-72 lg:max-w-none"
       />
@@ -373,7 +372,7 @@ export default function ReportPage() {
               For police, fire or medical emergencies, call{" "}
               <a
                 href={phoneHref(nationalHotline.number)}
-                className="font-bold text-red-800"
+                className="font-bold text-red-800 hover:underline"
               >
                 {nationalHotline.number}
               </a>{" "}
@@ -389,7 +388,7 @@ export default function ReportPage() {
             <p className="text-xs text-muted">
               <a
                 href={nationalHotline.sourceUrl}
-                className="font-medium text-link"
+                className="font-medium text-link hover:underline"
               >
                 DILG Unified {nationalHotline.number}
               </a>{" "}
@@ -408,7 +407,7 @@ export default function ReportPage() {
                 <p className="text-xs text-muted">
                   <a
                     href={municipalHall.verification.sourceUrl}
-                    className="font-medium text-link"
+                    className="font-medium text-link hover:underline"
                   >
                     DTI Municipal Hall listing
                   </a>{" "}

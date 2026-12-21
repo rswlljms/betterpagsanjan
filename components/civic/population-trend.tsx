@@ -57,7 +57,7 @@ export function PopulationTrend({
         Census population trend
       </h2>
       <p className="mt-1.5 max-w-[65ch] text-sm leading-relaxed text-muted">
-        Pagsanjan&apos;s official population across the last three PSA censuses.
+        Pagsanjan’s official population across the last three PSA censuses.
         Change is measured between censuses, not annualized.
       </p>
 

@@ -98,7 +98,7 @@ export default function ProcurementPage() {
           </p>
           <p>{procurementSnapshot.amountNote}</p>
           <a
-            className="inline-flex min-h-11 items-center font-semibold text-link underline"
+            className="inline-flex min-h-11 items-center font-semibold text-link underline hover:text-primary-800"
             href="/api/v1/procurement"
             download="pagsanjan-procurement.json"
           >
