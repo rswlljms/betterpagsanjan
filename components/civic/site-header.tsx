@@ -101,7 +101,10 @@ export function SiteHeader() {
       ref={headerRef}
       className="sticky top-0 z-40 border-b border-line bg-white print:hidden"
       onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) {
+        if (
+          event.relatedTarget &&
+          !event.currentTarget.contains(event.relatedTarget)
+        ) {
           setOpen(false);
           setOpenMenu(null);
         }
@@ -154,7 +157,10 @@ export function SiteHeader() {
                   <div
                     key={item.href}
                     onBlur={(event) => {
-                      if (!event.currentTarget.contains(event.relatedTarget))
+                      if (
+                        event.relatedTarget &&
+                        !event.currentTarget.contains(event.relatedTarget)
+                      )
                         setOpenMenu(null);
                     }}
                   >

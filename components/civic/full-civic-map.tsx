@@ -2,7 +2,6 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
@@ -114,8 +113,6 @@ function barangayTooltipHtml(
 }
 
 export function FullCivicMap({ locations }: FullCivicMapProps) {
-  const router = useRouter();
-
   const mappable = useMemo(
     () =>
       locations.filter(
@@ -141,6 +138,10 @@ export function FullCivicMap({ locations }: FullCivicMapProps) {
   >("all");
   const [selectedId, setSelectedId] = useState<string>(mappable[0]?.id ?? "");
   const [hoveredBarangay, setHoveredBarangay] = useState<Barangay | null>(null);
+  const [selectedBarangay, setSelectedBarangay] = useState<Barangay | null>(
+    null,
+  );
+  const inspectedBarangay = hoveredBarangay ?? selectedBarangay;
 
   const filtered = useMemo(
     () =>
@@ -163,6 +164,7 @@ export function FullCivicMap({ locations }: FullCivicMapProps) {
   const markerLayerRef = useRef<L.LayerGroup | null>(null);
   const markersByIdRef = useRef<Map<string, L.Marker>>(new Map());
   const boundaryBoundsRef = useRef<L.LatLngBounds | null>(null);
+  const selectedLayerRef = useRef<L.Path | null>(null);
 
   // Initialize Leaflet map + vendored Pagsanjan barangay polygons once.
   useEffect(() => {
@@ -218,7 +220,10 @@ export function FullCivicMap({ locations }: FullCivicMapProps) {
             });
 
             layer.on("mouseout", () => {
-              (layer as L.Path).setStyle(BOUNDARY_STYLE);
+              const path = layer as L.Path;
+              if (selectedLayerRef.current !== path) {
+                path.setStyle(BOUNDARY_STYLE);
+              }
               setHoveredBarangay((current) =>
                 current?.slug === match?.slug ? null : current,
               );
@@ -226,7 +231,17 @@ export function FullCivicMap({ locations }: FullCivicMapProps) {
 
             if (match) {
               layer.on("click", () => {
-                router.push(`/barangays/${match.slug}`);
+                const path = layer as L.Path;
+                if (
+                  selectedLayerRef.current &&
+                  selectedLayerRef.current !== path
+                ) {
+                  selectedLayerRef.current.setStyle(BOUNDARY_STYLE);
+                }
+                selectedLayerRef.current = path;
+                path.setStyle(BOUNDARY_HOVER_STYLE);
+                path.bringToFront();
+                setSelectedBarangay(match);
               });
             }
           },
@@ -253,8 +268,8 @@ export function FullCivicMap({ locations }: FullCivicMapProps) {
       mapRef.current = null;
       markerLayerRef.current = null;
       boundaryBoundsRef.current = null;
+      selectedLayerRef.current = null;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Rebuild markers when category filter changes.
@@ -287,7 +302,10 @@ export function FullCivicMap({ locations }: FullCivicMapProps) {
       });
 
       marker.on("click", () => {
+        selectedLayerRef.current?.setStyle(BOUNDARY_STYLE);
+        selectedLayerRef.current = null;
         setHoveredBarangay(null);
+        setSelectedBarangay(null);
         setSelectedId(location.id);
       });
 
@@ -330,6 +348,18 @@ export function FullCivicMap({ locations }: FullCivicMapProps) {
     }
   }, [filtered, selected?.id]);
 
+  const clearSelectedBarangay = () => {
+    selectedLayerRef.current?.setStyle(BOUNDARY_STYLE);
+    selectedLayerRef.current = null;
+    setHoveredBarangay(null);
+    setSelectedBarangay(null);
+  };
+
+  const selectCategory = (next: "all" | CivicLocationCategory) => {
+    clearSelectedBarangay();
+    setActiveCategory(next);
+  };
+
   const handleZoomIn = () => mapRef.current?.zoomIn();
   const handleZoomOut = () => mapRef.current?.zoomOut();
   const handleResetView = () => {
@@ -353,7 +383,7 @@ export function FullCivicMap({ locations }: FullCivicMapProps) {
           <button
             type="button"
             aria-pressed={activeCategory === "all"}
-            onClick={() => setActiveCategory("all")}
+            onClick={() => selectCategory("all")}
             className={cn(
               "min-h-11 rounded-full border px-3 py-1.5 text-sm font-medium transition-colors",
               activeCategory === "all"
@@ -371,7 +401,7 @@ export function FullCivicMap({ locations }: FullCivicMapProps) {
                 key={value}
                 type="button"
                 aria-pressed={active}
-                onClick={() => setActiveCategory(active ? "all" : value)}
+                onClick={() => selectCategory(active ? "all" : value)}
                 className={cn(
                   "min-h-11 rounded-full border px-3 py-1.5 text-sm font-medium transition-colors",
                   active
@@ -392,7 +422,7 @@ export function FullCivicMap({ locations }: FullCivicMapProps) {
           <div
             ref={containerRef}
             role="region"
-            aria-label={`Interactive street map of Pagsanjan: 16 barangay boundaries plus ${filtered.length} facility marker${filtered.length === 1 ? "" : "s"}. Hover a barangay for its name and 2024 population, or select it to open its page. Use plus and minus buttons to zoom.`}
+            aria-label={`Interactive street map of Pagsanjan: 16 barangay boundaries plus ${filtered.length} facility marker${filtered.length === 1 ? "" : "s"}. Select a barangay to inspect its name, 2024 population, and page link. Use plus and minus buttons to zoom.`}
             className="civic-map z-0 h-full w-full"
           />
 
@@ -473,40 +503,40 @@ export function FullCivicMap({ locations }: FullCivicMapProps) {
           aria-live="polite"
           className="flex flex-col justify-between gap-5 border-t border-line bg-white p-5 lg:border-l lg:border-t-0"
         >
-          {hoveredBarangay ? (
+          {inspectedBarangay ? (
             <div>
               <p className="text-xs font-semibold uppercase tracking-wider text-link">
                 Barangay preview
               </p>
               <h3 className="mt-1 text-xl font-semibold tracking-tight text-ink">
-                {hoveredBarangay.name}
+                {inspectedBarangay.name}
               </h3>
               <dl className="mt-4 divide-y divide-line border-y border-line text-sm">
                 <div className="flex items-center justify-between gap-2 py-2.5">
                   <dt className="text-muted">2024 population</dt>
                   <dd className="font-semibold tabular-nums text-ink">
-                    {hoveredBarangay.population2024 !== undefined
-                      ? hoveredBarangay.population2024.toLocaleString("en-PH")
+                    {inspectedBarangay.population2024 !== undefined
+                      ? inspectedBarangay.population2024.toLocaleString("en-PH")
                       : "Not available"}
                   </dd>
                 </div>
                 <div className="flex items-center justify-between gap-2 py-2.5">
                   <dt className="text-muted">Classification</dt>
                   <dd className="font-medium text-ink">
-                    {hoveredBarangay.urbanRural ?? "Not available"}
+                    {inspectedBarangay.urbanRural ?? "Not available"}
                   </dd>
                 </div>
-                {hoveredBarangay.psgcCode ? (
+                {inspectedBarangay.psgcCode ? (
                   <div className="flex items-center justify-between gap-2 py-2.5">
                     <dt className="text-muted">PSGC code</dt>
                     <dd className="font-mono text-xs text-bp-graphite">
-                      {hoveredBarangay.psgcCode}
+                      {inspectedBarangay.psgcCode}
                     </dd>
                   </div>
                 ) : null}
               </dl>
               <Link
-                href={`/barangays/${hoveredBarangay.slug}`}
+                href={`/barangays/${inspectedBarangay.slug}`}
                 className="mt-4 inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg bg-ink px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-bp-graphite"
               >
                 Open barangay page
@@ -569,8 +599,9 @@ export function FullCivicMap({ locations }: FullCivicMapProps) {
           )}
 
           <p className="border-t border-line pt-3 text-xs leading-relaxed text-muted">
-            Hover any of the 16 barangays to preview its 2024 PSA census figure,
-            or select a marker to inspect its verification status.
+            Select or hover any of the 16 barangays to preview its 2024 PSA
+            census figure, or select a marker to inspect its verification
+            status.
           </p>
         </aside>
       </div>
