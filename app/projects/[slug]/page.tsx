@@ -38,7 +38,7 @@ export async function generateMetadata({
   return {
     ...canonical(`/projects/${project.slug}`),
     title: project.dpwh
-      ? `${project.dpwh.contractId} · ${project.displayName}`
+      ? `${project.dpwh.contractId} · ${project.displayName ?? project.name}`
       : project.name,
     description: project.description,
   };
@@ -141,11 +141,16 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
               {project.description}
             </p>
           )}
-          {statusNote || dpwh?.siteCount ? (
+          {statusNote ? (
             <p className="mt-4 flex items-start gap-2 rounded-lg bg-amber-50 p-4 text-sm leading-relaxed text-amber-950">
               <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
-              {statusNote ??
-                `This contract covers ${dpwh?.siteCount} sites across Laguna. The figures apply to the entire contract. The Pagsanjan amount is unavailable.`}
+              {statusNote}
+            </p>
+          ) : null}
+          {dpwh?.siteCount ? (
+            <p className="mt-4 flex items-start gap-2 rounded-lg bg-amber-50 p-4 text-sm leading-relaxed text-amber-950">
+              <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
+              {`This contract covers ${dpwh.siteCount} sites across Laguna. The figures apply to the entire contract. The Pagsanjan amount is unavailable.`}
             </p>
           ) : null}
 

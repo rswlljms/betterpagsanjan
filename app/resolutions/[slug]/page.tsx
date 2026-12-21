@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ExternalLink } from "lucide-react";
 import { Breadcrumbs } from "@/components/civic/breadcrumbs";
@@ -10,6 +11,7 @@ import {
   getLegislativeBySlug,
   legislativeDocuments,
 } from "@/data/legislative/documents";
+import { getTransparencyByLegislativeSlug } from "@/data/transparency/records";
 import { formatMonthYear, formatLongDate } from "@/lib/format";
 import { canonical } from "@/lib/metadata";
 
@@ -42,6 +44,7 @@ export default async function ResolutionPage({ params }: ResolutionPageProps) {
   const { slug } = await params;
   const doc = getLegislativeBySlug(slug);
   if (!doc || doc.documentType !== "resolution") notFound();
+  const transparencyRecord = getTransparencyByLegislativeSlug(doc.slug);
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -113,6 +116,18 @@ export default async function ResolutionPage({ params }: ResolutionPageProps) {
               View original official document
               <ExternalLink className="size-4" aria-hidden />
             </a>
+          </p>
+        ) : null}
+        {transparencyRecord ? (
+          <p className="mt-4 text-sm leading-relaxed text-slate-700">
+            Also listed under{" "}
+            <Link
+              href={`/transparency/${transparencyRecord.slug}`}
+              className="font-medium text-primary-700 hover:underline"
+            >
+              Transparency: {transparencyRecord.title}
+            </Link>
+            .
           </p>
         ) : null}
         <SourceAttribution
