@@ -8,6 +8,8 @@ import { canonical } from "@/lib/metadata";
 
 export const metadata: Metadata = {
   ...canonical("/offline"),
+  // Keep mobile browsers from turning unverified emergency numbers into tel: links.
+  formatDetection: { telephone: false },
   title: "Offline",
   description:
     "You are offline. Core emergency numbers cached on this device are shown below, but cached content can be outdated.",

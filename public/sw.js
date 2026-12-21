@@ -9,7 +9,7 @@
  * Cached content can be stale. The /offline page says so explicitly, and
  * the /emergency page carries its own cached-copy notice.
  */
-const VERSION = "v5";
+const VERSION = "v6";
 const PRECACHE_NAME = `betterpagsanjan-precache-${VERSION}`;
 const RUNTIME_CACHE_NAME = `betterpagsanjan-runtime-${VERSION}`;
 const ACTIVE_CACHES = new Set([PRECACHE_NAME, RUNTIME_CACHE_NAME]);
@@ -67,6 +67,16 @@ async function putAndTrim(request, responseClone) {
   }
 }
 
+async function matchCached(request) {
+  // Check runtime cache before precache so fresher online copies win over
+  // install-time precached pages such as /emergency.
+  const runtime = await caches.open(RUNTIME_CACHE_NAME);
+  const fresh = await runtime.match(request);
+  if (fresh) return fresh;
+  const precache = await caches.open(PRECACHE_NAME);
+  return precache.match(request);
+}
+
 self.addEventListener("fetch", (event) => {
   const { request } = event;
   if (request.method !== "GET") return;
@@ -88,7 +98,7 @@ self.addEventListener("fetch", (event) => {
         })
         .catch(async () => {
           const cached =
-            (await caches.match(request)) ?? (await caches.match("/offline"));
+            (await matchCached(request)) ?? (await matchCached("/offline"));
           if (cached) return cached;
           return new Response(FALLBACK_OFFLINE_HTML, {
             status: 503,
@@ -105,19 +115,21 @@ self.addEventListener("fetch", (event) => {
     /\.(css|js|woff2?|svg|png|jpe?g|webp|ico)$/.test(url.pathname);
 
   if (isStatic) {
+    let cacheWrite;
+    const network = fetch(request).then((response) => {
+      if (isCacheable(response)) {
+        cacheWrite = putAndTrim(request, response.clone());
+      }
+      return response;
+    });
+    // Register waitUntil synchronously so the worker stays alive for
+    // background cache refresh even when respondWith resolves from cache.
+    event.waitUntil(network.then(() => cacheWrite).catch(() => {}));
+
     event.respondWith(
-      caches.match(request).then((cached) => {
-        const network = fetch(request)
-          .then((response) => {
-            if (isCacheable(response)) {
-              const copy = response.clone();
-              event.waitUntil(putAndTrim(request, copy));
-            }
-            return response;
-          })
-          .catch(() => cached ?? Response.error());
-        return cached ?? network;
-      }),
+      matchCached(request).then(
+        (cached) => cached ?? network.catch(() => Response.error()),
+      ),
     );
   }
 });
