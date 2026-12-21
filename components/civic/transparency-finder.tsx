@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowRight,
@@ -61,28 +61,41 @@ export function TransparencyFinder({
   years,
   officialWebsite,
 }: TransparencyFinderProps) {
-  const router = useRouter();
-  const pathname = usePathname();
   const searchParams = useSearchParams();
   const searchRef = useRef<HTMLInputElement>(null);
 
-  const [query, setQuery] = useState(searchParams.get("q") ?? "");
-  const [category, setCategory] = useState(searchParams.get("category") ?? "");
-  const [year, setYear] = useState(searchParams.get("year") ?? "");
+  const validCategories = useMemo(
+    () => new Set<string>(areas.map((area) => area.id)),
+    [areas],
+  );
+  const validYears = useMemo(() => new Set<string>(years), [years]);
+
+  const queryParam = searchParams.get("q") ?? "";
+  const rawCategory = searchParams.get("category") ?? "";
+  const categoryParam = validCategories.has(rawCategory) ? rawCategory : "";
+  const rawYear = searchParams.get("year") ?? "";
+  const yearParam = validYears.has(rawYear) ? rawYear : "";
+
+  const [query, setQuery] = useState(queryParam);
+  const [category, setCategory] = useState(categoryParam);
+  const [year, setYear] = useState(yearParam);
 
   useEffect(() => {
-    setQuery(searchParams.get("q") ?? "");
-    setCategory(searchParams.get("category") ?? "");
-    setYear(searchParams.get("year") ?? "");
-  }, [searchParams]);
+    setQuery(queryParam);
+    setCategory(categoryParam);
+    setYear(yearParam);
+  }, [queryParam, categoryParam, yearParam]);
 
   function applyParams(next: { q: string; category: string; year: string }) {
-    const params = new URLSearchParams();
-    if (next.q.trim()) params.set("q", next.q.trim());
-    if (next.category) params.set("category", next.category);
-    if (next.year) params.set("year", next.year);
-    const qs = params.toString();
-    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+    const url = new URL(window.location.href);
+    if (next.q) url.searchParams.set("q", next.q);
+    else url.searchParams.delete("q");
+    if (next.category) url.searchParams.set("category", next.category);
+    else url.searchParams.delete("category");
+    if (next.year) url.searchParams.set("year", next.year);
+    else url.searchParams.delete("year");
+    url.hash = "";
+    window.history.replaceState(null, "", url);
   }
 
   function update(

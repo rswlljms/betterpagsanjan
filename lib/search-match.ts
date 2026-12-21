@@ -86,11 +86,15 @@ type Matchable = Pick<
   "id" | "title" | "description" | "keywords"
 >;
 
+export function foldAccents(value: string): string {
+  return value.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+}
+
 function tokens(query: string) {
   // Keep internal separators so ordinance numbers and project IDs stay precise.
   return [
     ...new Set(
-      query.toLowerCase().match(/[\p{L}\p{N}]+(?:[.\-/'’+][\p{L}\p{N}]+)*/gu) ??
+      foldAccents(query).match(/[\p{L}\p{N}]+(?:[.\-/'’+][\p{L}\p{N}]+)*/gu) ??
         [],
     ),
   ];
@@ -105,9 +109,9 @@ function rank<T extends Matchable>(
   if (!terms.length) return [];
   const scored: { record: T; score: number }[] = [];
   for (const record of records) {
-    const title = record.title.toLowerCase();
-    const keywords = record.keywords.join(" ").toLowerCase();
-    const description = record.description.toLowerCase();
+    const title = foldAccents(record.title);
+    const keywords = foldAccents(record.keywords.join(" "));
+    const description = foldAccents(record.description);
     let score = 0;
     for (const term of terms) {
       if (title.startsWith(term)) score += 40;

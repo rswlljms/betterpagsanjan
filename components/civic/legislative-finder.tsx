@@ -2,12 +2,13 @@
 
 import { FilterSelect } from "@/components/ui/filter-select";
 
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { Search, SearchX, X } from "lucide-react";
 import { EmptyState } from "@/components/civic/empty-state";
 import { LegislativeCard } from "@/components/civic/legislative-card";
 import { Button } from "@/components/ui/button";
+import { foldAccents } from "@/lib/search-match";
 import type {
   LegislativeDocument,
   LegislativeDocumentType,
@@ -31,27 +32,37 @@ export function LegislativeFinder({
   topics,
   documentType,
 }: LegislativeFinderProps) {
-  const router = useRouter();
-  const pathname = usePathname();
   const searchParams = useSearchParams();
 
-  const [query, setQuery] = useState(searchParams.get("q") ?? "");
-  const [year, setYear] = useState(searchParams.get("year") ?? "");
-  const [topic, setTopic] = useState(searchParams.get("topic") ?? "");
+  const validYears = useMemo(() => new Set<string>(years), [years]);
+  const validTopics = useMemo(() => new Set<string>(topics), [topics]);
+
+  const queryParam = searchParams.get("q") ?? "";
+  const rawYear = searchParams.get("year") ?? "";
+  const yearParam = validYears.has(rawYear) ? rawYear : "";
+  const rawTopic = searchParams.get("topic") ?? "";
+  const topicParam = validTopics.has(rawTopic) ? rawTopic : "";
+
+  const [query, setQuery] = useState(queryParam);
+  const [year, setYear] = useState(yearParam);
+  const [topic, setTopic] = useState(topicParam);
 
   useEffect(() => {
-    setQuery(searchParams.get("q") ?? "");
-    setYear(searchParams.get("year") ?? "");
-    setTopic(searchParams.get("topic") ?? "");
-  }, [searchParams]);
+    setQuery(queryParam);
+    setYear(yearParam);
+    setTopic(topicParam);
+  }, [queryParam, yearParam, topicParam]);
 
   function applyParams(next: { q: string; year: string; topic: string }) {
-    const params = new URLSearchParams();
-    if (next.q) params.set("q", next.q);
-    if (next.year) params.set("year", next.year);
-    if (next.topic) params.set("topic", next.topic);
-    const qs = params.toString();
-    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+    const url = new URL(window.location.href);
+    if (next.q) url.searchParams.set("q", next.q);
+    else url.searchParams.delete("q");
+    if (next.year) url.searchParams.set("year", next.year);
+    else url.searchParams.delete("year");
+    if (next.topic) url.searchParams.set("topic", next.topic);
+    else url.searchParams.delete("topic");
+    url.hash = "";
+    window.history.replaceState(null, "", url);
   }
 
   function update(next: Partial<{ q: string; year: string; topic: string }>) {
@@ -67,20 +78,20 @@ export function LegislativeFinder({
   }
 
   const filtered = useMemo(() => {
-    const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    const terms = foldAccents(query).trim().split(/\s+/).filter(Boolean);
     return documents.filter((doc) => {
       if (year && doc.year !== year) return false;
       if (topic && !(doc.topics ?? []).includes(topic)) return false;
       if (terms.length === 0) return true;
-      const haystack = [
-        doc.title,
-        doc.shortTitle ?? "",
-        doc.summary,
-        doc.number ?? "",
-        ...(doc.topics ?? []),
-      ]
-        .join(" ")
-        .toLowerCase();
+      const haystack = foldAccents(
+        [
+          doc.title,
+          doc.shortTitle ?? "",
+          doc.summary,
+          doc.number ?? "",
+          ...(doc.topics ?? []),
+        ].join(" "),
+      );
       return terms.every((term) => haystack.includes(term));
     });
   }, [documents, query, year, topic]);
