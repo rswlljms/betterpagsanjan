@@ -18,23 +18,23 @@ colors:
   source: "#eff6fe"
 typography:
   display:
-    fontFamily: "Poppins, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "Figtree, ui-sans-serif, system-ui, sans-serif"
     fontSize: "3.5rem"
     fontWeight: 600
     lineHeight: 1.09
     letterSpacing: "-0.035em"
   display-mobile:
-    fontFamily: "Poppins, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "Figtree, ui-sans-serif, system-ui, sans-serif"
     fontSize: "2.5rem"
     fontWeight: 600
     lineHeight: 1.09
   display-compact:
-    fontFamily: "Poppins, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "Figtree, ui-sans-serif, system-ui, sans-serif"
     fontSize: "2.125rem"
     fontWeight: 600
     lineHeight: 1.09
   title-mobile:
-    fontFamily: "Poppins, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "Figtree, ui-sans-serif, system-ui, sans-serif"
     fontSize: "1.65rem"
     fontWeight: 600
     lineHeight: 1.25
@@ -90,7 +90,7 @@ Reserve emergency red for urgent actions and warnings. Pair green or amber with 
 
 ## Typography
 
-Use self-hosted Poppins for headings and Inter for reading and controls. The homepage heading scales from 34px to 56px. Interior page titles scale from about 26px to 36px. Section headings are 24–30px. Use 16px for inputs and primary prose, 14px for supporting text and at least 12px for metadata. Balance headings and aim for 65–75 characters per line of prose. Allow long addresses to wrap.
+Use self-hosted Figtree for headings and Inter for reading and controls (matching BetterGov.ph). The homepage heading scales from 34px to 56px. Interior page titles scale from about 26px to 36px. Section headings are 24–30px. Use 16px for inputs and primary prose, 14px for supporting text and at least 12px for metadata. Balance headings and aim for 65–75 characters per line of prose. Allow long addresses to wrap.
 
 ## Layout
 

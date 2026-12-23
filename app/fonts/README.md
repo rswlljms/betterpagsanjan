@@ -17,23 +17,21 @@ Why:
 
 ## Files
 
-| File                    | Family  | Weight    | Subset |
-| ----------------------- | ------- | --------- | ------ |
-| `inter-latin-var.woff2` | Inter   | 100 – 900 | latin  |
-| `poppins-400.woff2`     | Poppins | 400       | latin  |
-| `poppins-500.woff2`     | Poppins | 500       | latin  |
-| `poppins-600.woff2`     | Poppins | 600       | latin  |
-| `poppins-700.woff2`     | Poppins | 700       | latin  |
+| File                      | Family  | Weight    | Subset |
+| ------------------------- | ------- | --------- | ------ |
+| `figtree-latin-var.woff2` | Figtree | 300 – 900 | latin  |
+| `inter-latin-var.woff2`   | Inter   | 100 – 900 | latin  |
 
-Downloaded from the Google Fonts CSS API (latin subset) on October 26, 2026.
-Inter is a single variable file covering the requested weights; Poppins is
-served per weight.
+`inter-latin-var.woff2` was downloaded from the Google Fonts CSS API (latin
+subset) on October 26, 2026. `figtree-latin-var.woff2` was downloaded from
+Fontsource (`@fontsource-variable/figtree`, latin variable subset) to match
+BetterGov.ph's Figtree + Inter typography.
 
 ## License
 
 Both families are licensed under the SIL Open Font License 1.1:
 
+- Figtree — see `OFL-Figtree.txt`
 - Inter — see `OFL-Inter.txt`
-- Poppins — see `OFL-Poppins.txt`
 
 The license files must stay alongside the fonts when they are redistributed.

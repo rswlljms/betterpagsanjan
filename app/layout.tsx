@@ -12,19 +12,21 @@ import { faviconSet } from "@/data/sources";
 
 // Fonts are self-hosted (see app/fonts/README.md) so builds do not depend on
 // Google Fonts' changing response format — which broke Turbopack builds.
-const poppins = localFont({
+// Matches BetterGov.ph typography: Figtree for display/headings + Inter for UI.
+const figtree = localFont({
   src: [
-    { path: "./fonts/poppins-400.woff2", weight: "400", style: "normal" },
-    { path: "./fonts/poppins-500.woff2", weight: "500", style: "normal" },
-    { path: "./fonts/poppins-600.woff2", weight: "600", style: "normal" },
-    { path: "./fonts/poppins-700.woff2", weight: "700", style: "normal" },
+    {
+      path: "./fonts/figtree-latin-var.woff2",
+      weight: "300 900",
+      style: "normal",
+    },
   ],
-  variable: "--font-poppins",
+  variable: "--font-figtree",
   display: "swap",
   adjustFontFallback: "Arial",
 });
 
-// BP guide: Poppins for display + Inter for reading and civic UI text.
+// Inter for reading and civic UI text.
 const inter = localFont({
   src: [
     {
@@ -83,7 +85,7 @@ export default function RootLayout({
         <link rel="preconnect" href="https://api.open-meteo.com" />
         <link rel="preconnect" href="https://tile.openstreetmap.org" />
       </head>
-      <body className={`${poppins.variable} ${inter.variable} font-ui`}>
+      <body className={`${figtree.variable} ${inter.variable} font-ui`}>
         <SkipLink />
         <EmergencyStrip />
         <SiteHeader />

@@ -16,7 +16,7 @@ appropriate government office.
 
 - [Next.js 15](https://nextjs.org) (App Router, static-first) + TypeScript
 - Tailwind CSS v4 (civic design tokens in `app/globals.css`)
-- Poppins + Inter, self-hosted via `next/font/local` (`app/fonts/`), Lucide icons
+- Figtree + Inter, self-hosted via `next/font/local` (`app/fonts/`), Lucide icons
 - Structured TypeScript data (`data/`) — no database yet, migration-friendly
 - PWA foundation: web manifest + service worker (`public/sw.js`)
 
