@@ -40,6 +40,21 @@ const inter = localFont({
   adjustFontFallback: "Arial",
 });
 
+// Self-hosted SIL OFL fallback behind native "Avenir Next" / "Avenir" for the
+// footer wordmark (Avenir itself is commercial/proprietary; see app/fonts/README.md).
+const nunitoSansBold = localFont({
+  src: [
+    {
+      path: "./fonts/nunito-sans-700.woff2",
+      weight: "700",
+      style: "normal",
+    },
+  ],
+  variable: "--font-wordmark",
+  display: "swap",
+  adjustFontFallback: "Arial",
+});
+
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: {
@@ -85,7 +100,9 @@ export default function RootLayout({
         <link rel="preconnect" href="https://api.open-meteo.com" />
         <link rel="preconnect" href="https://tile.openstreetmap.org" />
       </head>
-      <body className={`${figtree.variable} ${inter.variable} font-ui`}>
+      <body
+        className={`${figtree.variable} ${inter.variable} ${nunitoSansBold.variable} font-ui`}
+      >
         <SkipLink />
         <EmergencyStrip />
         <SiteHeader />

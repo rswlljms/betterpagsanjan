@@ -122,36 +122,43 @@ export const mobileNav: NavItem[] = [
 
 export const footerNavGroups: { heading: string; items: NavItem[] }[] = [
   {
-    heading: "Civic information",
+    heading: "Civic Services",
     items: [
-      { title: "Services", href: "/services" },
-      { title: "Government", href: "/government" },
+      { title: "Browse Services", href: "/services" },
+      { title: "Service Guide", href: "/services/guide" },
+      { title: "Government Directory", href: "/government" },
       { title: "Barangays", href: "/barangays" },
-      { title: "Announcements", href: "/announcements" },
       { title: "Emergency", href: "/emergency" },
-      { title: "Consultations", href: "/consultations" },
-      { title: "Report an issue", href: "/report" },
     ],
   },
   {
     heading: "Transparency",
     items: [
-      { title: "Transparency", href: "/transparency" },
+      { title: "Transparency Portal", href: "/transparency" },
+      { title: "Procurement Explorer", href: "/transparency/procurement" },
       { title: "Ordinances", href: "/ordinances" },
       { title: "Resolutions", href: "/resolutions" },
-      { title: "Projects", href: "/projects" },
-      { title: "Statistics", href: "/statistics" },
+      { title: "Public Projects", href: "/projects" },
     ],
   },
   {
     heading: "Explore",
     items: [
       { title: "Explore Pagsanjan", href: "/tourism" },
-      { title: "Civic map", href: "/map" },
-      { title: "Search", href: "/search" },
-      { title: "Ask", href: "/ask" },
-      { title: "About", href: "/about" },
-      { title: "Sources", href: "/sources" },
+      { title: "Civic Map", href: "/map" },
+      { title: "Announcements", href: "/announcements" },
+      { title: "Local Statistics", href: "/statistics" },
+      { title: "Consultations", href: "/consultations" },
+    ],
+  },
+  {
+    heading: "Project & Help",
+    items: [
+      { title: "Ask BetterPagsanjan", href: "/ask" },
+      { title: "Site Search", href: "/search" },
+      { title: "Report an Issue", href: "/report" },
+      { title: "About BetterPagsanjan", href: "/about" },
+      { title: "Verified Sources", href: "/sources" },
     ],
   },
 ];

@@ -17,21 +17,26 @@ Why:
 
 ## Files
 
-| File                      | Family  | Weight    | Subset |
-| ------------------------- | ------- | --------- | ------ |
-| `figtree-latin-var.woff2` | Figtree | 300 – 900 | latin  |
-| `inter-latin-var.woff2`   | Inter   | 100 – 900 | latin  |
+| File                      | Family      | Weight    | Subset |
+| ------------------------- | ----------- | --------- | ------ |
+| `figtree-latin-var.woff2` | Figtree     | 300 – 900 | latin  |
+| `inter-latin-var.woff2`   | Inter       | 100 – 900 | latin  |
+| `nunito-sans-700.woff2`   | Nunito Sans | 700       | latin  |
 
 `inter-latin-var.woff2` was downloaded from the Google Fonts CSS API (latin
 subset) on October 26, 2026. `figtree-latin-var.woff2` was downloaded from
 Fontsource (`@fontsource-variable/figtree`, latin variable subset) to match
-BetterGov.ph's Figtree + Inter typography.
+BetterGov.ph's Figtree + Inter typography. `nunito-sans-700.woff2` was
+downloaded from Fontsource (`@fontsource/nunito-sans`, latin 700 static subset)
+as the legal, offline-safe geometric fallback behind native `"Avenir Next"` /
+`"Avenir"` for the footer wordmark.
 
 ## License
 
-Both families are licensed under the SIL Open Font License 1.1:
+All three families are licensed under the SIL Open Font License 1.1:
 
 - Figtree — see `OFL-Figtree.txt`
 - Inter — see `OFL-Inter.txt`
+- Nunito Sans — see `OFL-Nunito-Sans.txt`
 
 The license files must stay alongside the fonts when they are redistributed.

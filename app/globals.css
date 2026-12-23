@@ -83,6 +83,10 @@
   --bp-page-max-width: 1200px;
   --bp-section-gap: 96px;
   --bp-card-padding: 24px;
+
+  /* Custom motion curves (Emil Kowalski design-engineering scale). */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 }
 
 @theme inline {
@@ -570,5 +574,152 @@ input[type="search"]::-ms-clear {
       outline: 2px solid var(--color-link);
       outline-offset: -2px;
     }
+  }
+}
+
+/*
+ * BetterPagsanjan dark civic footer — bookends the homepage's #001945 navy
+ * hero with our own tokens (#001945, #002473, #0032a0, #0099ff, #0891b2,
+ * #ffc72c). Motion uses GPU-composited properties, custom ease-out,
+ * pointer-gated hover, and reduced-motion fallbacks.
+ */
+.bp-footer-surface {
+  background: linear-gradient(
+    180deg,
+    var(--color-primary-900) 0%,
+    #001438 68%,
+    #000e29 100%
+  );
+}
+
+.bp-footer-action {
+  transition:
+    transform 160ms var(--ease-out),
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease;
+}
+
+.bp-footer-action:active {
+  transform: scale(0.97);
+}
+
+.bp-footer-ledger-row {
+  transition:
+    transform 160ms var(--ease-out),
+    background-color 160ms ease;
+}
+
+.bp-footer-ledger-row:active {
+  transform: scale(0.99);
+}
+
+.bp-footer-link {
+  transition: color 160ms ease;
+}
+
+.bp-footer-source {
+  transition:
+    transform 160ms var(--ease-out),
+    color 160ms ease;
+}
+
+.bp-footer-source:active {
+  transform: scale(0.97);
+}
+
+.bp-footer-source-arrow {
+  transition: transform 180ms var(--ease-out);
+}
+
+.bp-footer-wordmark-band {
+  container-type: inline-size;
+}
+
+/* Soft river-blue and sun-gold bottom wash rising beneath the wordmark. */
+.bp-footer-wordmark-wash {
+  background:
+    radial-gradient(
+      ellipse 72% 85% at 50% 112%,
+      rgb(0 153 255 / 0.34) 0%,
+      rgb(0 50 160 / 0.28) 42%,
+      transparent 76%
+    ),
+    radial-gradient(
+      ellipse 30% 50% at 50% 118%,
+      rgb(255 199 44 / 0.16) 0%,
+      transparent 68%
+    );
+  transition:
+    opacity 320ms var(--ease-out),
+    transform 320ms var(--ease-out);
+}
+
+.bp-footer-wordmark-text {
+  font-family:
+    "Avenir Next", "Avenir", var(--font-wordmark), ui-sans-serif, system-ui,
+    sans-serif;
+  font-weight: 700;
+  font-size: clamp(2rem, 10.8cqw, 9.2rem);
+  line-height: 1.2;
+  padding-bottom: 0.06em;
+  letter-spacing: -0.03em;
+  color: rgb(239 246 254 / 0.92);
+  mask-image: linear-gradient(
+    to bottom,
+    rgb(0 0 0 / 0.96) 0%,
+    rgb(0 0 0 / 0.72) 56%,
+    rgb(0 0 0 / 0.2) 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    rgb(0 0 0 / 0.96) 0%,
+    rgb(0 0 0 / 0.72) 56%,
+    rgb(0 0 0 / 0.2) 100%
+  );
+}
+
+.bp-footer-wordmark-reveal {
+  transition:
+    transform 520ms var(--ease-out),
+    opacity 520ms var(--ease-out),
+    clip-path 520ms var(--ease-out);
+}
+
+.bp-footer-wordmark-reveal[data-reveal="pending"] {
+  opacity: 0.2;
+  transform: translateY(14px);
+  clip-path: inset(0 0 22% 0);
+}
+
+.bp-footer-wordmark-reveal[data-reveal="visible"] {
+  opacity: 1;
+  transform: translateY(0);
+  clip-path: inset(0 0 0 0);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .bp-footer-ledger-row:hover {
+    background-color: rgb(0 50 160 / 0.34);
+  }
+
+  .bp-footer-source:hover {
+    color: #ffffff;
+  }
+
+  .bp-footer-source:hover .bp-footer-source-arrow {
+    transform: translate(1.5px, -1.5px);
+  }
+
+  .bp-footer-wordmark-band:hover .bp-footer-wordmark-wash {
+    opacity: 1;
+    transform: scale(1.03);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bp-footer-wordmark-reveal[data-reveal="pending"] {
+    transform: none;
+    clip-path: none;
   }
 }
