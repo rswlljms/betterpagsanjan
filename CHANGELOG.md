@@ -11,7 +11,15 @@ internal mechanics.
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-23
+
 ### Added
+
+- PhilGEPS procurement explorer on `/transparency/procurement`, COA municipal
+  annual financial comparisons (2002–2025) on `/transparency`, and expanded
+  DPWH infrastructure contract records on `/projects`.
+- URL query-parameter sync for directory and statistics filters so filtered
+  views can be shared or reloaded directly.
 
 - Full verified Sangguniang Bayan roster on `/government`: all eight regular
   councilors, the ABC and SK Federation ex-officio presidents, and the
@@ -59,6 +67,19 @@ internal mechanics.
 
 ### Changed
 
+- Redesigned the site footer around BetterPagsanjan's civic navy (`#001945`)
+  and gold (`#ffc72c`) palette, adding a live Verified Pagsanjan Contacts
+  ledger (911, Municipal Hall, MDRRMO, Fire Station), 4-column navigation,
+  inline cited public sources, a single-line BetterLGU legal bar with centered
+  mobile rhythm, and a full-width Avenir Bold `"BetterPagsanjan"` wordmark
+  backed by a self-hosted SIL OFL `Nunito Sans 700` fallback.
+- Switched site-wide display and heading typography from `Poppins` to
+  self-hosted `Figtree` (`Figtree + Inter`), matching `bettergov.ph` while
+  keeping all fonts offline-safe.
+- Redesigned core civic pages (homepage hero, header menus, civic vector map,
+  directories, emergency, report, consultations, statistics, ordinances, and
+  resolutions) with unified independent notices, accessibility hardening, and
+  Asia/Manila date handling.
 - The homepage's latest announcements are now a dedicated section of cards,
   each showing the topic, publication date, a short summary, and the government
   organization that published it. A "View all updates" link leads to the full
@@ -244,7 +265,8 @@ internal mechanics.
 - PWA foundation (web manifest, service worker, offline page)
 - SEO baseline (sitemap, robots, canonical URLs, Open Graph metadata)
 
-[Unreleased]: https://github.com/rswlljms/betterpagsanjan/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/rswlljms/betterpagsanjan/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/rswlljms/betterpagsanjan/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/rswlljms/betterpagsanjan/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/rswlljms/betterpagsanjan/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/rswlljms/betterpagsanjan/compare/v0.1.0...v0.2.0
