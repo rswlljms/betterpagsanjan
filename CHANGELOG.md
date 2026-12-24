@@ -11,6 +11,21 @@ internal mechanics.
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-24
+
+### Fixed
+
+- Improved touch feel and phone ergonomics across all pages: eliminated stuck
+  hover states on touchscreens, replaced browser tap-highlight flashes with
+  immediate press feedback, removed iOS Safari auto-zoom on filter dropdowns by
+  keeping touch form controls at 16px, added `viewport-fit=cover` and safe-area
+  padding around notches and home indicators, contained overscroll on
+  horizontal strips and overlays, stopped long-press text selection on buttons
+  and tabs, added mobile keyboard search/send action keys, and enabled
+  single-finger zoomed panning on the vector civic map.
+- Removed the top margin on the site footer that exposed a `#f6f8fb` body strip
+  above the footer border on white-backed pages.
+
 ## [0.5.0] - 2026-12-23
 
 ### Added
@@ -265,7 +280,8 @@ internal mechanics.
 - PWA foundation (web manifest, service worker, offline page)
 - SEO baseline (sitemap, robots, canonical URLs, Open Graph metadata)
 
-[Unreleased]: https://github.com/rswlljms/betterpagsanjan/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/rswlljms/betterpagsanjan/compare/v0.5.1...HEAD
+[0.5.1]: https://github.com/rswlljms/betterpagsanjan/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/rswlljms/betterpagsanjan/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/rswlljms/betterpagsanjan/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/rswlljms/betterpagsanjan/compare/v0.2.0...v0.3.0
