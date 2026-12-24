@@ -9,7 +9,10 @@ import {
   FileText,
 } from "lucide-react";
 import { Breadcrumbs } from "@/components/civic/breadcrumbs";
-import { FinanceBreakdown } from "@/components/civic/finance-breakdown";
+import {
+  AuditOpinionBadge,
+  FinanceBreakdown,
+} from "@/components/civic/finance-breakdown";
 import { FinanceYears } from "@/components/civic/finance-years";
 import { SourceAttribution } from "@/components/civic/source-attribution";
 import { VerificationBadge } from "@/components/civic/verification-badge";
@@ -18,7 +21,7 @@ import { buttonStyles } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { getLegislativeBySlug } from "@/data/legislative/documents";
 import { getSource } from "@/data/sources";
-import { coaReports } from "@/data/transparency/coa";
+import { coaPdfUrl, coaReports } from "@/data/transparency/coa";
 import {
   getTransparencyByCategory,
   getTransparencyBySlug,
@@ -26,7 +29,7 @@ import {
   transparencyCategories,
   transparencyRecords,
 } from "@/data/transparency/records";
-import { formatLongDate, formatMonthYear } from "@/lib/format";
+import { formatLongDate, formatMonthYear, formatPesos } from "@/lib/format";
 import { canonical } from "@/lib/metadata";
 
 interface TransparencyDetailPageProps {
@@ -86,6 +89,9 @@ export default async function TransparencyDetailPage({
   const documentHost = getHostname(documentHref);
   const profile = record.municipalFinance;
   const balanceSheet = profile?.separateStatements;
+  const cashFlowSchedule = profile?.cashFlow?.separateSchedule;
+  const auditOpinion = profile?.auditOpinion;
+  const barangayAggregate = profile?.barangayAggregate;
   const mirror = profile ? getSource("bettergov-coa") : undefined;
 
   const relatedDoc = record.relatedLegislativeSlug
@@ -144,6 +150,9 @@ export default async function TransparencyDetailPage({
             {documentFormat ? (
               <Badge variant="neutral">{documentFormat}</Badge>
             ) : null}
+            {auditOpinion ? (
+              <AuditOpinionBadge opinion={auditOpinion.opinion} />
+            ) : null}
           </div>
         </Container>
       </header>
@@ -155,7 +164,9 @@ export default async function TransparencyDetailPage({
               {record.description}
             </p>
 
-            {profile ? <FinanceBreakdown profile={profile} /> : null}
+            {profile ? (
+              <FinanceBreakdown profile={profile} year={record.year ?? ""} />
+            ) : null}
 
             {documentHref ? (
               <section
@@ -167,7 +178,7 @@ export default async function TransparencyDetailPage({
                   className="text-base font-semibold text-ink"
                 >
                   {profile
-                    ? `COA annual financial report, Volume ${profile.volume}`
+                    ? `COA annual financial report${auditOpinion && auditOpinion.volume !== profile.volume ? `s (Volumes ${profile.volume} & ${auditOpinion.volume})` : `, Volume ${profile.volume}`}`
                     : "Original official document"}
                 </h2>
                 <div className="mt-3 flex flex-wrap items-center gap-3">
@@ -184,7 +195,11 @@ export default async function TransparencyDetailPage({
                   </a>
                   {balanceSheet ? (
                     <a
-                      href={`${documentHref.split("#")[0]}#page=${balanceSheet.balanceSheetPdfPage}`}
+                      href={coaPdfUrl(
+                        record.year ?? "",
+                        profile.volume,
+                        balanceSheet.balanceSheetPdfPage,
+                      )}
                       target="_blank"
                       rel="noopener noreferrer"
                       className={buttonStyles({ variant: "secondary" })}
@@ -193,9 +208,55 @@ export default async function TransparencyDetailPage({
                       <ExternalLink className="size-4" aria-hidden />
                     </a>
                   ) : null}
+                  {cashFlowSchedule ? (
+                    <a
+                      href={coaPdfUrl(
+                        record.year ?? "",
+                        profile.volume,
+                        cashFlowSchedule.pdfPage,
+                      )}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={buttonStyles({ variant: "secondary" })}
+                    >
+                      Cash flows (PDF p. {cashFlowSchedule.pdfPage})
+                      <ExternalLink className="size-4" aria-hidden />
+                    </a>
+                  ) : null}
+                  {auditOpinion ? (
+                    <a
+                      href={coaPdfUrl(
+                        record.year ?? "",
+                        auditOpinion.volume,
+                        auditOpinion.pdfPage,
+                      )}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={buttonStyles({ variant: "secondary" })}
+                    >
+                      Audit opinion (Vol. {auditOpinion.volume}, PDF p.{" "}
+                      {auditOpinion.pdfPage})
+                      <ExternalLink className="size-4" aria-hidden />
+                    </a>
+                  ) : null}
+                  {barangayAggregate ? (
+                    <a
+                      href={coaPdfUrl(
+                        record.year ?? "",
+                        barangayAggregate.volume,
+                        barangayAggregate.pdfPage,
+                      )}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={buttonStyles({ variant: "secondary" })}
+                    >
+                      Barangay profile (PDF p. {barangayAggregate.pdfPage})
+                      <ExternalLink className="size-4" aria-hidden />
+                    </a>
+                  ) : null}
                   {profile && mirror?.url ? (
-                    <p className="text-sm leading-relaxed text-muted">
-                      PDF hosted by{" "}
+                    <p className="w-full text-sm leading-relaxed text-muted">
+                      PDFs hosted by{" "}
                       <a
                         href={mirror.url}
                         target="_blank"
@@ -318,6 +379,55 @@ export default async function TransparencyDetailPage({
                     <dt className="text-muted">Format</dt>
                     <dd className="text-right font-medium text-ink">
                       {formatLongLabel}
+                    </dd>
+                  </div>
+                ) : null}
+
+                {auditOpinion ? (
+                  <div className="flex items-baseline justify-between gap-4 py-2.5">
+                    <dt className="text-muted">Audit opinion</dt>
+                    <dd className="text-right font-medium text-ink">
+                      <a
+                        href="#audit-opinion"
+                        className="text-link hover:underline"
+                      >
+                        {auditOpinion.opinion}
+                        {auditOpinion.findings.length > 0
+                          ? ` (${auditOpinion.findings.length})`
+                          : ""}
+                      </a>
+                    </dd>
+                  </div>
+                ) : null}
+
+                {profile?.cashFlow ? (
+                  <div className="flex items-baseline justify-between gap-4 py-2.5">
+                    <dt className="text-muted">Ending cash</dt>
+                    <dd className="text-right font-medium text-ink tabular-nums">
+                      <a
+                        href="#cash-flow"
+                        className="text-link hover:underline"
+                      >
+                        {formatPesos(profile.cashFlow.endingPhp)}
+                      </a>
+                    </dd>
+                  </div>
+                ) : null}
+
+                {barangayAggregate ? (
+                  <div className="flex items-baseline justify-between gap-4 py-2.5">
+                    <dt className="text-muted">Barangays</dt>
+                    <dd className="text-right font-medium text-ink tabular-nums">
+                      <a
+                        href="#barangay-finances"
+                        className="text-link hover:underline"
+                      >
+                        {barangayAggregate.status === "reported"
+                          ? `${barangayAggregate.reportingBarangays}/${barangayAggregate.totalBarangays} reported`
+                          : barangayAggregate.status === "not-submitted"
+                            ? "0/16 submitted"
+                            : "Omitted (misaligned)"}
+                      </a>
                     </dd>
                   </div>
                 ) : null}

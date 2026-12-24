@@ -6,6 +6,8 @@ import {
   CivicNotice,
   type CivicNoticeLink,
 } from "@/components/civic/civic-notice";
+import { CoaAuditOverview } from "@/components/civic/coa-audit-overview";
+import { AuditOpinionBadge } from "@/components/civic/finance-breakdown";
 import { FinanceTrend } from "@/components/civic/finance-trend";
 import {
   TransparencyFinder,
@@ -39,19 +41,26 @@ export const metadata: Metadata = {
   ...canonical("/transparency"),
   title: "Transparency",
   description:
-    "Compare Pagsanjan’s municipal finances, open Commission on Audit reports and explore PhilGEPS bids, awards and local budget ordinances.",
+    "Compare Pagsanjan’s municipal finances, cash flows, COA audit opinions and findings, combined barangay finances, PhilGEPS procurement, and budget ordinances.",
 };
 
 function MunicipalFinances() {
   const latest = coaReports[0];
   const profile = latest.municipalFinance;
   const trend = coaReports.map(({ year, slug, municipalFinance }) => {
-    const { incomePhp, expensesPhp, assetsPhp, liabilitiesPhp } =
+    const { incomePhp, expensesPhp, assetsPhp, liabilitiesPhp, cashFlow } =
       municipalFinance;
     return {
       year,
       slug,
-      municipalFinance: { incomePhp, expensesPhp, assetsPhp, liabilitiesPhp },
+      municipalFinance: {
+        incomePhp,
+        expensesPhp,
+        assetsPhp,
+        liabilitiesPhp,
+        endingCashPhp: cashFlow?.endingPhp,
+        netCashChangePhp: cashFlow?.netChangePhp,
+      },
     };
   });
   return (
@@ -84,6 +93,22 @@ function MunicipalFinances() {
                 {formatPesos(profile.expensesPhp)}
               </dd>
             </div>
+            {profile.cashFlow ? (
+              <div className="flex items-baseline justify-between gap-3 border-b border-line py-2.5">
+                <dt>Ending cash</dt>
+                <dd className="font-semibold">
+                  {formatPesos(profile.cashFlow.endingPhp)}
+                </dd>
+              </div>
+            ) : null}
+            {profile.auditOpinion ? (
+              <div className="flex items-center justify-between gap-3 border-b border-line py-2.5">
+                <dt>COA audit opinion</dt>
+                <dd>
+                  <AuditOpinionBadge opinion={profile.auditOpinion.opinion} />
+                </dd>
+              </div>
+            ) : null}
             <div className="pt-4">
               <dt className="text-sm font-medium text-muted">
                 Reported {profile.netResultPhp < 0 ? "deficit" : "surplus"}
@@ -288,6 +313,8 @@ export default function TransparencyPage() {
       </header>
 
       <MunicipalFinances />
+
+      <CoaAuditOverview />
 
       <section
         id="records"

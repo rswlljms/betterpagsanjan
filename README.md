@@ -131,29 +131,52 @@ the newest review is more than `ANNOUNCEMENT_STALE_AFTER_DAYS` (60) days old.
 
 ## Municipal finances
 
-`/transparency` groups years by COA reporting format. The financial information
-filter links to each annual breakdown at `/transparency/coa-<year>`. The same
-records appear in search and the `data` array of `/api/v1/transparency`.
+`/transparency` groups years by COA reporting format and also summarizes
+COA audit opinions (2008–2025) and combined barangay finances (2010–2025)
+separately from municipal accounts. The financial information filter links
+to each annual breakdown at `/transparency/coa-<year>`. The same records
+appear in search and the `data` array of `/api/v1/transparency`.
 Only COA records include `municipalFinance`. Amount fields ending in `Php`
 are in pesos, including centavos when published. Treat `netResultPhp` as the
 reported figure. Expenses are positive costs and adjustments are signed.
 In 2002–07, `expensesPhp` covers operating expenses. The separate financial
 expenses, deferred credits and balance sheet citations are in
-`separateStatements`. Reporting formats change over time. Municipal accounts,
-barangay aggregates and appropriations cover different things.
+`separateStatements`.
+
+Each COA record also carries verified structured extensions when published:
+
+- `cashFlow` (2003–2025): beginning cash, net cash change, and year-end
+  cash, with `separateSchedule` operating/investing/financing breakdowns for
+  2003–07 (including CY 2007 recovered directly from `2007_Volume_III-B.pdf`).
+  CY 2002 omits per-municipality cash flows in Volume III-B.
+- `auditOpinion` (2008–2025): COA's rendered opinion (`Unmodified`,
+  `Qualified`, `Not printed` for CY 2019's blank cell in Volume II, and
+  `No data submitted` for CY 2010 across Laguna municipalities) plus verbatim
+  COA qualification findings and Volume II/III PDF page citations.
+- `barangayAggregate` (2010–2025): combined finances of reporting Pagsanjan
+  barangays from COA's Barangay Financial Profile (`15/16` reporting in 2025,
+  `16/16` in 2011–2012, 2015–2018, and 2020–2024; `0/16` submitted in 2010,
+  2013, and 2014). CY 2019 is marked `misaligned` and its figures are omitted
+  because COA's printed Laguna table shifts financial columns upward by two
+  rows relative to municipality names.
+
+Reporting formats change over time. Municipal accounts, barangay aggregates
+and appropriations cover different things and are never added together.
 
 To add a year to `data/transparency/coa.ts`, use
 [BetterGov dataset 45](https://data.bettergov.ph/datasets/45) to locate
 Pagsanjan, Laguna (PSGC `0403419000`, LGU ID `458`). Check the municipality
-row, column headings, signs and units against the
-[Commission on Audit report](https://www.coa.gov.ph/reports/annual-financial-reports/afr-local-government-units/).
-The source PDF may be in thousands of pesos. The extract's `_php` fields
-are already scaled and may omit centavos or combine line items. Preserve
-the PDF figures, including rounding differences. Record the volume, printed
-and PDF page numbers, review date and working document link. Add the latest
-year first and check that the comparison still uses like columns. Run
-`npm run check:data` and `npm run check:discovery`. The site fetches no
-external reports at build time or during page rendering.
+row, cash flow columns, Volume II audit opinion/findings, Barangay Financial
+Profile row, column headings, signs and units directly against the
+[Commission on Audit reports](https://www.coa.gov.ph/reports/annual-financial-reports/afr-local-government-units/).
+The source PDF may be in thousands of pesos. Automated extracts may omit
+centavos, combine line items, miss audit opinion rows, or inherit COA PDF
+printing shifts. Preserve the PDF figures (including rounding differences)
+and verbatim COA findings. Record the volume, printed and PDF page numbers,
+review date and working document links. Add the latest year first and check
+that the comparison still uses like columns. Run `npm run check:data` and
+`npm run check:discovery`. The site fetches no external reports at build
+time or during page rendering.
 
 ## Procurement explorer
 
@@ -258,7 +281,9 @@ It runs in CI and checks:
 - DPWH contract IDs, supporting documents, progress, peso amounts and
   multi-site coverage, plus the separate FY2026 appropriation total;
 - placeholder or malformed URL strings;
-- COA year coverage, document citations and balances at published precision;
+- COA year coverage, document citations, balances, cross-year cash flow
+  rollover, audit opinion/finding citations, and barangay aggregate totals
+  at published precision;
 - unique procurement references, source rows, notice dates and amounts.
 
 `npm run check:links` is a **manual, report-only** audit of every URL cited in
