@@ -31,12 +31,17 @@ import {
   appropriations,
   projects,
 } from "../data/projects/projects";
+import { proposedProjects } from "../data/projects/proposals";
 import { reportingCategories } from "../data/reporting";
 import { serviceCategories, services } from "../data/services/index";
 import { LAST_CHECKED, sources } from "../data/sources";
 import { statistics } from "../data/statistics";
 import { coaReports } from "../data/transparency/coa";
 import { transparencyRecords } from "../data/transparency/records";
+import {
+  birZonalDataset,
+  getBarangayZonalInfo,
+} from "../data/zonal-values/pagsanjan";
 import type { Verification } from "../types/civic";
 
 type Level = "error" | "warning";
@@ -93,6 +98,7 @@ const COLLECTIONS = [
   { name: "emergencyContacts", value: emergencyContacts },
   { name: "nationalHotline", value: nationalHotline },
   { name: "reportingCategories", value: reportingCategories },
+  { name: "birZonalDataset", value: birZonalDataset },
 ];
 
 function label(record: { id?: unknown; slug?: unknown }): string {
@@ -953,6 +959,136 @@ for (const project of dpwhProjects) {
   }
 }
 
+const PROPOSAL_DATASETS = new Set(["dpwh", "fmr", "hfep", "nia"]);
+const PROPOSAL_BRIDGE_GROUPS = new Set([
+  "unchanged",
+  "house_only",
+  "nep_only",
+  "increased",
+  "decreased",
+  "scope_review",
+]);
+const proposalUpstreamIds = new Set<string>();
+for (const project of proposedProjects) {
+  const context = `proposal "${project.slug}"`;
+  const proposal = project.proposal;
+  if (!proposal) {
+    error("projects", `${context}: missing proposal metadata`);
+    continue;
+  }
+  if (project.year !== "2027" || project.status !== "proposed") {
+    error("projects", `${context}: must use year "2027" and status "proposed"`);
+  }
+  if (project.budget !== undefined) {
+    error(
+      "projects",
+      `${context}: must not combine NEP and House Bill amounts into budget`,
+    );
+  }
+  if (
+    project.verification.status !== "verified" ||
+    project.verification.sourceId !== "bettergov-hgab-2027" ||
+    !isNonEmptyString(project.sourceUrl)
+  ) {
+    error(
+      "projects",
+      `${context}: must cite bettergov-hgab-2027 with verified status and sourceUrl`,
+    );
+  }
+  if (!PROPOSAL_DATASETS.has(proposal.dataset)) {
+    error("projects", `${context}: invalid dataset "${proposal.dataset}"`);
+  }
+  if (!PROPOSAL_BRIDGE_GROUPS.has(proposal.bridgeGroup)) {
+    error(
+      "projects",
+      `${context}: invalid bridgeGroup "${proposal.bridgeGroup}"`,
+    );
+  }
+  requireString(
+    proposal.upstreamId,
+    "projects",
+    context,
+    "proposal.upstreamId",
+  );
+  if (proposalUpstreamIds.has(proposal.upstreamId)) {
+    error(
+      "projects",
+      `${context}: duplicate upstreamId "${proposal.upstreamId}"`,
+    );
+  }
+  proposalUpstreamIds.add(proposal.upstreamId);
+  requireString(proposal.program, "projects", context, "proposal.program");
+  requireString(
+    proposal.groupLabel,
+    "projects",
+    context,
+    "proposal.groupLabel",
+  );
+  requireString(proposal.trace, "projects", context, "proposal.trace");
+  requireString(
+    proposal.statusLabel,
+    "projects",
+    context,
+    "proposal.statusLabel",
+  );
+  if (typeof proposal.held !== "boolean") {
+    error("projects", `${context}: proposal.held must be boolean`);
+  }
+  if (
+    proposal.held &&
+    !(
+      project.verification.note?.toLowerCase().includes("unconfirmed") &&
+      (proposal.note?.toLowerCase().includes("unconfirmed") ||
+        proposal.note?.toLowerCase().includes("held"))
+    )
+  ) {
+    error(
+      "projects",
+      `${context}: held: true proposals must document the unconfirmed match caveat`,
+    );
+  }
+  const amounts = [
+    proposal.nepPhp,
+    proposal.houseSecondReadingPhp,
+    proposal.houseThirdReadingPhp,
+  ];
+  for (const amount of amounts) {
+    if (amount !== null && (!Number.isInteger(amount) || amount < 0)) {
+      error(
+        "projects",
+        `${context}: proposal peso amounts must be non-negative integers or null`,
+      );
+    }
+  }
+  if (amounts.every((amount) => amount === null)) {
+    error(
+      "projects",
+      `${context}: at least one version amount must be non-null`,
+    );
+  }
+  for (const page of [
+    proposal.nepPage,
+    proposal.houseSecondReadingPage,
+    proposal.houseThirdReadingPage,
+  ]) {
+    if (page !== null && (!Number.isInteger(page) || page < 1)) {
+      error(
+        "projects",
+        `${context}: invalid proposal PDF page number (${page})`,
+      );
+    }
+  }
+  for (const url of [
+    proposal.pdfUrls.nep,
+    proposal.pdfUrls.houseSecond,
+    proposal.pdfUrls.houseThird,
+  ]) {
+    if (url !== null) {
+      checkUrl(url, "projects", `${context} pdfUrl`);
+    }
+  }
+}
+
 const fy2026Total = appropriations
   .filter((project) => project.budget?.includes("FY2026 GAA (DPWH)"))
   .reduce((sum, project) => {
@@ -1699,6 +1835,201 @@ for (const category of reportingCategories) {
   requireString(category.lastChecked, "reporting", context, "lastChecked");
 }
 
+// ——— BIR Zonal Values ———
+
+if (
+  birZonalDataset.municipalityCode !== "0403419000" ||
+  birZonalDataset.municipalityName !== "Pagsanjan"
+) {
+  error("zonal-values", "unexpected municipality code or name");
+}
+requireString(birZonalDataset.rdo, "zonal-values", "dataset", "rdo");
+requireString(
+  birZonalDataset.departmentOrder,
+  "zonal-values",
+  "dataset",
+  "departmentOrder",
+);
+if (!YEAR.test(birZonalDataset.effectiveYear)) {
+  error("zonal-values", "effectiveYear must be four digits");
+}
+requireString(
+  birZonalDataset.sourceWorkbook,
+  "zonal-values",
+  "dataset",
+  "sourceWorkbook",
+);
+requireString(
+  birZonalDataset.sourceSheet,
+  "zonal-values",
+  "dataset",
+  "sourceSheet",
+);
+requireString(
+  birZonalDataset.sourceAttachmentUrl,
+  "zonal-values",
+  "dataset",
+  "sourceAttachmentUrl",
+);
+checkUrl(
+  birZonalDataset.sourceAttachmentUrl,
+  "zonal-values",
+  "birZonalDataset sourceAttachmentUrl",
+);
+checkDisplayDate(
+  birZonalDataset.lastChecked,
+  "zonal-values",
+  "dataset",
+  "lastChecked",
+);
+requireString(
+  birZonalDataset.lastChecked,
+  "zonal-values",
+  "dataset",
+  "lastChecked",
+);
+checkVerification(birZonalDataset, "zonal-values", "birZonalDataset");
+if (
+  birZonalDataset.verification.status !== "verified" ||
+  birZonalDataset.verification.sourceId !== "bettergov-bir-zonal"
+) {
+  error(
+    "zonal-values",
+    "birZonalDataset must be verified against bettergov-bir-zonal",
+  );
+}
+
+const VALID_ZONAL_CLASSES = new Set(["RR", "CR", "I", "A1", "A50", "GP"]);
+const VALID_ZONAL_GROUPS = new Set([
+  "residential",
+  "commercial",
+  "industrial",
+  "agricultural",
+  "general-purpose",
+]);
+const BARANGAY_BY_SLUG = new Map(barangays.map((b) => [b.slug, b]));
+
+checkUnique(birZonalDataset.entries, "zonal-values", "id");
+const zonalSourceRows = new Set<number>();
+let matchedZonalCount = 0;
+let unsplitPoblacionCount = 0;
+
+for (const entry of birZonalDataset.entries) {
+  const context = `zonal entry "${entry.id}"`;
+  requireString(entry.id, "zonal-values", context, "id");
+  checkSlugShape(entry.id, "zonal-values", context);
+  requireString(entry.zoneLabel, "zonal-values", context, "zoneLabel");
+  if (!VALID_ZONAL_CLASSES.has(entry.classification)) {
+    error(
+      "zonal-values",
+      `${context}: invalid classification "${entry.classification}"`,
+    );
+  }
+  if (!VALID_ZONAL_GROUPS.has(entry.landGroup)) {
+    error("zonal-values", `${context}: invalid landGroup "${entry.landGroup}"`);
+  }
+  if (!Number.isFinite(entry.valuePhpPerSqm) || entry.valuePhpPerSqm <= 0) {
+    error(
+      "zonal-values",
+      `${context}: valuePhpPerSqm must be a positive number`,
+    );
+  }
+  if (!Number.isInteger(entry.sourceRow) || entry.sourceRow < 1) {
+    error("zonal-values", `${context}: invalid sourceRow ${entry.sourceRow}`);
+  } else if (zonalSourceRows.has(entry.sourceRow)) {
+    error("zonal-values", `${context}: duplicate sourceRow ${entry.sourceRow}`);
+  } else {
+    zonalSourceRows.add(entry.sourceRow);
+  }
+
+  if (entry.barangayMatch === "unsplit-poblacion") {
+    unsplitPoblacionCount += 1;
+    if (
+      entry.barangaySlug !== null ||
+      entry.barangayPsgcCode !== null ||
+      entry.zoneLabel !== "POBLACION"
+    ) {
+      error(
+        "zonal-values",
+        `${context}: unsplit-poblacion entry must have null slug/PSGC and zoneLabel "POBLACION"`,
+      );
+    }
+  } else if (entry.barangayMatch === "matched") {
+    matchedZonalCount += 1;
+    const barangay = entry.barangaySlug
+      ? BARANGAY_BY_SLUG.get(entry.barangaySlug)
+      : undefined;
+    if (!barangay || barangay.psgcCode !== entry.barangayPsgcCode) {
+      error(
+        "zonal-values",
+        `${context}: matched entry does not align with barangays.ts (${entry.barangaySlug} / ${entry.barangayPsgcCode})`,
+      );
+    }
+  } else {
+    error(
+      "zonal-values",
+      `${context}: invalid barangayMatch "${String(entry.barangayMatch)}"`,
+    );
+  }
+}
+
+if (
+  birZonalDataset.entries.length !== 113 ||
+  matchedZonalCount !== 80 ||
+  unsplitPoblacionCount !== 33
+) {
+  error(
+    "zonal-values",
+    `expected 113 zonal entries (80 matched, 33 unsplit-poblacion), found ${birZonalDataset.entries.length} (${matchedZonalCount} matched, ${unsplitPoblacionCount} unsplit-poblacion)`,
+  );
+}
+
+let coveredMatchedEntries = 0;
+let coveredMatchedBarangays = 0;
+let coveredUnsplitBarangays = 0;
+for (const barangay of barangays) {
+  const info = getBarangayZonalInfo(barangay.slug);
+  if (!info) {
+    error(
+      "zonal-values",
+      `barangay "${barangay.slug}" has no getBarangayZonalInfo() mapping`,
+    );
+    continue;
+  }
+  if (barangay.slug === "barangay-i" || barangay.slug === "barangay-ii") {
+    coveredUnsplitBarangays += 1;
+    if (
+      info.matchStatus !== "unsplit-poblacion" ||
+      info.entries.length !== 33 ||
+      !isNonEmptyString(info.notice)
+    ) {
+      error(
+        "zonal-values",
+        `Poblacion barangay "${barangay.slug}" must return unsplit-poblacion with 33 shared entries and an explicit notice`,
+      );
+    }
+  } else {
+    coveredMatchedBarangays += 1;
+    coveredMatchedEntries += info.entries.length;
+    if (info.matchStatus !== "matched" || info.entries.length === 0) {
+      error(
+        "zonal-values",
+        `barangay "${barangay.slug}" must resolve as matched with >= 1 zonal entry`,
+      );
+    }
+  }
+}
+if (
+  coveredMatchedBarangays !== 14 ||
+  coveredUnsplitBarangays !== 2 ||
+  coveredMatchedEntries !== 80
+) {
+  error(
+    "zonal-values",
+    `expected 14 matched barangays (80 entries) + 2 unsplit Poblacion barangays, got ${coveredMatchedBarangays} (${coveredMatchedEntries} entries) + ${coveredUnsplitBarangays}`,
+  );
+}
+
 // ——— Content-wide checks ———
 
 checkPlaceholdersAndUrls();
@@ -1721,8 +2052,9 @@ console.log(`Statistics:           ${statistics.length}`);
 console.log(`Announcements:        ${announcements.length}`);
 console.log(`Legislative records:  ${legislativeDocuments.length}`);
 console.log(
-  `Projects:             ${projects.length} (${dpwhProjects.length} DPWH, ${appropriations.length} appropriations)`,
+  `Projects:             ${projects.length} (${dpwhProjects.length} DPWH, ${appropriations.length} appropriations, ${proposedProjects.length} proposals)`,
 );
+console.log(`BIR zonal entries:    ${birZonalDataset.entries.length}`);
 console.log(`Transparency records: ${transparencyRecords.length}`);
 console.log(`Procurement:          ${bids.size} bids, ${awards.size} awards`);
 console.log(`Civic locations:      ${civicLocations.length}`);

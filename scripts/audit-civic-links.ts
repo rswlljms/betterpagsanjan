@@ -28,6 +28,7 @@ import { services, serviceCategories } from "../data/services/index";
 import { sources } from "../data/sources";
 import { statistics } from "../data/statistics";
 import { transparencyRecords } from "../data/transparency/records";
+import { birZonalDataset } from "../data/zonal-values/pagsanjan";
 
 type LinkStatus = "ok" | "blocked" | "missing" | "error" | "unreachable";
 
@@ -58,6 +59,7 @@ const COLLECTIONS = [
   { name: "emergencyContacts", value: emergencyContacts },
   { name: "nationalHotline", value: nationalHotline },
   { name: "reportingCategories", value: reportingCategories },
+  { name: "birZonalDataset", value: birZonalDataset },
 ];
 
 const args = new Set(process.argv.slice(2));
