@@ -11,6 +11,38 @@ internal mechanics.
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-24
+
+### Added
+
+- **COA audit history, municipal cash flows, and combined barangay finances**
+  on `/transparency` and each `/transparency/coa-<year>` page: Commission on
+  Audit opinions and verbatim qualification findings (2008–2025, preserving
+  CY 2019's blank printed cell and CY 2010's missing Laguna submission),
+  municipal cash flow comparisons (2003–2025, including CY 2007 recovered from
+  the primary Volume III-B PDF), and separate combined barangay financial
+  profiles (2010–2025, omitting misaligned CY 2019 table rows instead of
+  misattributing figures).
+- **FY2027 NEP and House Bill 10858 proposed projects** on `/projects` and
+  `/api/v1/projects`: seven Pagsanjan-tagged DPWH and Department of
+  Agriculture Farm-to-Market Road proposals from BetterGov's national budget
+  comparison, displayed separately from DPWH implementation contracts and
+  enacted GAA appropriations with side-by-side NEP and House Bill amounts
+  (never summed), PDF page citations, unconfirmed-match warnings, and an
+  explicit notice that BetterGov's January 2026 DPWH archive covers
+  2016–2025 and does not yet contain FY2026 implementation contracts.
+- **BIR Zonal Values lookup** at `/barangays/zonal-values` and
+  `/api/v1/zonal-values`: searchable, accessible table of 113 Bureau of
+  Internal Revenue Department Order No. 018-2020 land valuations (₱/m²)
+  across all 16 Pagsanjan barangays — covering 14 PSGC-matched barangays
+  directly and displaying an explicit unsplit `POBLACION` schedule notice for
+  Barangay I (Poblacion) and Barangay II (Poblacion), cross-linked from the
+  barangay directory, barangay pages, and the real property tax guide.
+- **Offline BetterGov sync and review workflow** (`npm run sync:bettergov`)
+  allowing maintainers to fetch or load local BetterGov snapshots, diff them
+  against reviewed datasets in `data/`, and inspect markdown review reports
+  before applying updates.
+
 ## [0.5.1] - 2026-12-24
 
 ### Fixed
@@ -280,7 +312,8 @@ internal mechanics.
 - PWA foundation (web manifest, service worker, offline page)
 - SEO baseline (sitemap, robots, canonical URLs, Open Graph metadata)
 
-[Unreleased]: https://github.com/rswlljms/betterpagsanjan/compare/v0.5.1...HEAD
+[Unreleased]: https://github.com/rswlljms/betterpagsanjan/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/rswlljms/betterpagsanjan/compare/v0.5.1...v0.6.0
 [0.5.1]: https://github.com/rswlljms/betterpagsanjan/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/rswlljms/betterpagsanjan/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/rswlljms/betterpagsanjan/compare/v0.3.0...v0.4.0
