@@ -1,5 +1,6 @@
 import { LAST_CHECKED } from "@/data/sources";
 import { dpwhProjects } from "./dpwh";
+import { proposedProjects } from "./proposals";
 import type { PublicProject, ProjectStatus } from "@/types/civic";
 
 /**
@@ -193,7 +194,13 @@ export const appropriations: PublicProject[] = [
 /** Sum of the fourteen FY2026 GAA (DPWH) amounts above, in exact pesos. */
 export const PROJECTS_FY2026_TOTAL = 350333000;
 
-export const projects = [...appropriations, ...dpwhProjects];
+export { proposedProjects };
+
+export const projects = [
+  ...appropriations,
+  ...proposedProjects,
+  ...dpwhProjects,
+];
 
 export const projectStatusLabels: Record<ProjectStatus, string> = {
   proposed: "Proposed",

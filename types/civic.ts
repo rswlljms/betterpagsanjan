@@ -211,12 +211,49 @@ export interface DpwhContract {
   note?: string;
 }
 
+export type BudgetProposalDataset = "dpwh" | "fmr" | "hfep" | "nia";
+
+export type BudgetBridgeGroup =
+  | "unchanged"
+  | "house_only"
+  | "nep_only"
+  | "increased"
+  | "decreased"
+  | "scope_review";
+
+export interface BudgetProposal {
+  dataset: BudgetProposalDataset;
+  upstreamId: string;
+  program: string;
+  pap: string | null;
+  office: string | null;
+  bridgeGroup: BudgetBridgeGroup;
+  groupLabel: string;
+  trace: string;
+  statusLabel: string;
+  held: boolean;
+  nepPhp: number | null;
+  houseSecondReadingPhp: number | null;
+  houseThirdReadingPhp: number | null;
+  nepPage: number | null;
+  houseSecondReadingPage: number | null;
+  houseThirdReadingPage: number | null;
+  pdfUrls: {
+    nep: string | null;
+    houseSecond: string | null;
+    houseThird: string | null;
+  };
+  flags: string[];
+  note?: string;
+}
+
 export interface PublicProject {
   id: string;
   slug: string;
   /** DPWH infrastructure year or GAA fiscal year, independent of startDate. */
   year: string;
   dpwh?: DpwhContract;
+  proposal?: BudgetProposal;
   name: string;
   /**
    * Plain-language label for listings, derived from the official name
@@ -470,4 +507,41 @@ export interface ReportingCategory {
   whatToPrepare: string[];
   verification: Verification;
   lastChecked?: string;
+}
+
+export type BirLandClassCode = "RR" | "CR" | "I" | "A1" | "A50" | "GP";
+
+export type BirLandGroup =
+  | "residential"
+  | "commercial"
+  | "industrial"
+  | "agricultural"
+  | "general-purpose";
+
+export interface BirZonalEntry {
+  id: string;
+  barangaySlug: string | null;
+  barangayPsgcCode: string | null;
+  zoneLabel: string;
+  barangayMatch: "matched" | "unsplit-poblacion";
+  streetSubdivision: string;
+  vicinity: string;
+  classification: BirLandClassCode;
+  landGroup: BirLandGroup;
+  valuePhpPerSqm: number;
+  sourceRow: number;
+}
+
+export interface BirZonalDataset {
+  municipalityCode: string;
+  municipalityName: string;
+  rdo: string;
+  departmentOrder: string;
+  effectiveYear: string;
+  sourceWorkbook: string;
+  sourceSheet: string;
+  sourceAttachmentUrl: string;
+  lastChecked: string;
+  verification: Verification;
+  entries: BirZonalEntry[];
 }

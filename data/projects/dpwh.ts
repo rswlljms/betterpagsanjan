@@ -7,6 +7,15 @@ export const dpwhArchive = "January 2026";
 const archiveUrl =
   "https://huggingface.co/datasets/bettergovph/dpwh-transparency-data/tree/648ea96af4f7625d606fda0b78803917913a26b7";
 
+export const dpwhArchiveStatus = {
+  archiveDate: dpwhArchive,
+  archiveUrl,
+  coveredYears: "2016–2025",
+  fy2026ContractCount: 0,
+  fy2026Notice:
+    "FY2026 DPWH implementation contracts are not yet published in BetterGov.PH’s January 2026 DPWH Transparency archive (which covers infrastructure years 2016–2025).",
+} as const;
+
 const statuses: Record<string, ProjectStatus> = {
   "For Procurement": "for-procurement",
   "On-Going": "ongoing",

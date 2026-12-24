@@ -170,6 +170,16 @@ export const sources: SourceRecord[] = [
       "Official 2026 Citizen's Charter published on the Municipality of Pagsanjan's official portal as a single 367-page PDF. Used to transcribe service requirements, steps, fees, processing times, and office feedback/contact blocks. Citations name both the printed page and the PDF page.",
     accessedAt: "December 2026",
   },
+  {
+    id: "bir-zonal-values",
+    name: "BIR Schedule of Zonal Values of Real Properties",
+    organization: "Bureau of Internal Revenue",
+    url: "https://www.bir.gov.ph/zonal-values",
+    sourceType: "government",
+    description:
+      "Official Bureau of Internal Revenue zonal valuation schedules by Revenue District Office (RDO No. 55 – San Pablo City, East Laguna; Department Order No. 018-2020 for Pagsanjan). Used as the basis for national property transfer taxes. Verify the latest Department Order on BIR before filing.",
+    accessedAt: "December 2026",
+  },
 
   // ——— Secondary references (cross-checking) ———
   {
@@ -180,6 +190,26 @@ export const sources: SourceRecord[] = [
     sourceType: "reference",
     description:
       "January 2026 files of DPWH contracts and project components, collected by csiiiv and published by BetterGov.PH. We checked the Pagsanjan entries against DPWH documents, including copies hosted by InfraWatch. Status and progress reflect the archive.",
+    accessedAt: "December 2026",
+  },
+  {
+    id: "bettergov-hgab-2027",
+    name: "BetterGov.PH — FY2027 NEP vs. House Bill (HB 10858) Budget Comparison",
+    organization: "BetterGov.PH",
+    url: "https://budget.bettergov.ph/hgab/2027",
+    sourceType: "reference",
+    description:
+      "Independent civic-tech comparison of the FY2027 National Expenditure Program (NEP) against House Bill No. 10858 (second and third readings) across DPWH infrastructure, DA farm-to-market roads, DOH HFEP, and NIA irrigation. Provisional comparison only — no allegations, and NEP and House Bill amounts are two versions of one proposed budget (never added together).",
+    accessedAt: "December 2026",
+  },
+  {
+    id: "bettergov-bir-zonal",
+    name: "BetterGov.PH — BIR Zonal Values, Linked to PSGC",
+    organization: "BetterGov.PH",
+    url: "https://data.bettergov.ph/datasets/17",
+    sourceType: "reference",
+    description:
+      "Structured extraction of BIR zonal value workbooks linked to PSA PSGC Q2 2024 barangay codes (published December 2026 via HuggingFace bettergovph/bir-zonal-values and PlaceCheck). Pagsanjan records trace to RDO No. 55 DO 018-2020; BIR's town proper rows share a single POBLACION heading without splitting Barangay I and Barangay II.",
     accessedAt: "December 2026",
   },
   {
