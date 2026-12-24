@@ -3,6 +3,7 @@ import {
   appropriations,
   projects,
   projectStatusLabels,
+  proposedProjects,
 } from "@/data/projects/projects";
 import type { ProjectStatus, PublicProject } from "@/types/civic";
 
@@ -46,27 +47,30 @@ function normalize(text: string) {
 export function findProjects(params: URLSearchParams) {
   const q = (params.get("q") ?? "").slice(0, 150);
   const dataset =
-    ["appropriations", "implementations"].find(
+    ["appropriations", "implementations", "proposals"].find(
       (value) => value === params.get("dataset"),
     ) ?? "";
   const year = projectYears.find((value) => value === params.get("year")) ?? "";
-  const status =
-    dataset === "appropriations"
-      ? ""
-      : (projectStatuses.find(
-          (value) =>
-            value === params.get("status") &&
-            !(dataset === "implementations" && value === "planned"),
-        ) ?? "");
-  const type =
-    dataset === "appropriations"
-      ? undefined
-      : workTypes.find((value) => value.id === params.get("type"));
+  const simpleDataset = dataset === "appropriations" || dataset === "proposals";
+  const status = simpleDataset
+    ? ""
+    : (projectStatuses.find(
+        (value) =>
+          value === params.get("status") &&
+          !(
+            dataset === "implementations" &&
+            (value === "planned" || value === "proposed")
+          ),
+      ) ?? "");
+  const type = simpleDataset
+    ? undefined
+    : workTypes.find((value) => value.id === params.get("type"));
   const terms = normalize(q).split(/\s+/).filter(Boolean);
   function matches(project: PublicProject) {
     if (year && project.year !== year) return false;
     if (status && project.status !== status) return false;
     const contract = project.dpwh;
+    const proposal = project.proposal;
     if (type && (!contract || !type.categories.includes(contract.category)))
       return false;
     if (!terms.length) return true;
@@ -84,15 +88,32 @@ export function findProjects(params: URLSearchParams) {
         contract?.localComponentId,
         contract?.sourceOfFunds,
         contract?.reportedStatus,
-        contract ? "contract" : "appropriation GAA",
+        proposal?.upstreamId,
+        proposal?.program,
+        proposal?.pap,
+        proposal?.office,
+        proposal?.groupLabel,
+        proposal?.statusLabel,
+        proposal?.dataset === "fmr" ? "DA FMR" : proposal ? "DPWH" : undefined,
+        contract
+          ? "contract"
+          : proposal
+            ? "proposal NEP House Bill HB 10858"
+            : "appropriation GAA",
       ].join(" "),
     );
     return terms.every((term) => text.includes(term));
   }
   return {
     filters: { q, dataset, year, status, type: type?.id ?? "" },
-    contracts: dataset === "appropriations" ? [] : dpwhProjects.filter(matches),
+    contracts: simpleDataset ? [] : dpwhProjects.filter(matches),
     funding:
-      dataset === "implementations" ? [] : appropriations.filter(matches),
+      dataset === "implementations" || dataset === "proposals"
+        ? []
+        : appropriations.filter(matches),
+    proposals:
+      dataset === "implementations" || dataset === "appropriations"
+        ? []
+        : proposedProjects.filter(matches),
   };
 }

@@ -8,7 +8,7 @@ import { formatPesos } from "@/lib/format";
 import type { PublicProject } from "@/types/civic";
 
 export function ProjectCard({ project }: { project: PublicProject }) {
-  const { dpwh } = project;
+  const { dpwh, proposal } = project;
   return (
     <Link
       href={`/projects/${project.slug}`}
@@ -19,12 +19,25 @@ export function ProjectCard({ project }: { project: PublicProject }) {
         <span>
           {dpwh
             ? `${project.year} · ${dpwh.contractId}`
-            : `FY${project.year} · GAA`}
+            : proposal
+              ? `FY${project.year} · ${proposal.dataset === "fmr" ? "DA FMR" : "DPWH"}`
+              : `FY${project.year} · GAA`}
         </span>
-        <Badge variant={project.status === "completed" ? "neutral" : "primary"}>
-          {dpwh ? <span className="sr-only">Reported status </span> : null}
-          {projectStatusLabels[project.status]}
-        </Badge>
+        {proposal ? (
+          <Badge variant={proposal.held ? "warning" : "primary"}>
+            {proposal.held ? (
+              <Info className="size-3.5 shrink-0" aria-hidden />
+            ) : null}
+            {proposal.statusLabel}
+          </Badge>
+        ) : (
+          <Badge
+            variant={project.status === "completed" ? "neutral" : "primary"}
+          >
+            {dpwh ? <span className="sr-only">Reported status </span> : null}
+            {projectStatusLabels[project.status]}
+          </Badge>
+        )}
       </div>
       <h3 className="mt-3 text-base leading-snug text-ink group-hover:text-link group-hover:underline">
         {project.displayName ?? project.name}
@@ -50,6 +63,25 @@ export function ProjectCard({ project }: { project: PublicProject }) {
             <p>One of {dpwh.siteCount} sites across Laguna</p>
           ) : null}
         </div>
+      ) : proposal ? (
+        <div className="mt-2 space-y-1.5 text-sm leading-relaxed text-muted">
+          {project.location ? (
+            <p className="flex items-start gap-1">
+              <MapPin className="mt-1 size-3.5 shrink-0" aria-hidden />
+              <span>{project.location}</span>
+            </p>
+          ) : null}
+          <p className="text-xs leading-relaxed text-graphite [overflow-wrap:anywhere]">
+            {proposal.program} ·{" "}
+            {proposal.office ?? "Department of Agriculture (FMR annex)"}
+          </p>
+          {proposal.held ? (
+            <p className="flex items-center gap-1.5 text-xs font-medium text-amber-900">
+              <Info className="size-4 shrink-0" aria-hidden />
+              Possible match, unconfirmed
+            </p>
+          ) : null}
+        </div>
       ) : (
         <p className="mt-2 flex items-start gap-1 text-sm leading-relaxed text-muted">
           <MapPin className="mt-1 size-3.5 shrink-0" aria-hidden />
@@ -58,22 +90,43 @@ export function ProjectCard({ project }: { project: PublicProject }) {
       )}
       <div className="mt-auto pt-4">
         <div className="flex items-center justify-between gap-3 border-t border-line pt-3">
-          <div className="min-w-0">
-            <p className="text-xs text-muted">
-              {dpwh
-                ? dpwh.siteCount
-                  ? "Budget for all sites"
-                  : "DPWH project budget"
-                : "Authorized funding"}
-            </p>
-            <p className="mt-0.5 text-base font-semibold text-ink tabular-nums">
-              {dpwh
-                ? dpwh.budgetPhp === null
-                  ? "Unavailable"
-                  : formatPesos(dpwh.budgetPhp)
-                : project.budget?.split(" — ")[0]}
-            </p>
-          </div>
+          {proposal ? (
+            <div className="grid min-w-0 flex-1 grid-cols-2 gap-3">
+              <div className="min-w-0">
+                <p className="text-xs text-muted">FY2027 NEP</p>
+                <p className="mt-0.5 text-sm font-semibold text-ink tabular-nums sm:text-base">
+                  {proposal.nepPhp === null
+                    ? "Not listed"
+                    : formatPesos(proposal.nepPhp)}
+                </p>
+              </div>
+              <div className="min-w-0">
+                <p className="text-xs text-muted">House Bill (3R)</p>
+                <p className="mt-0.5 text-sm font-semibold text-ink tabular-nums sm:text-base">
+                  {proposal.houseThirdReadingPhp === null
+                    ? "Not listed"
+                    : formatPesos(proposal.houseThirdReadingPhp)}
+                </p>
+              </div>
+            </div>
+          ) : (
+            <div className="min-w-0">
+              <p className="text-xs text-muted">
+                {dpwh
+                  ? dpwh.siteCount
+                    ? "Budget for all sites"
+                    : "DPWH project budget"
+                  : "Authorized funding"}
+              </p>
+              <p className="mt-0.5 text-base font-semibold text-ink tabular-nums">
+                {dpwh
+                  ? dpwh.budgetPhp === null
+                    ? "Unavailable"
+                    : formatPesos(dpwh.budgetPhp)
+                  : project.budget?.split(" — ")[0]}
+              </p>
+            </div>
+          )}
           <ArrowRight className="size-4 shrink-0 text-link" aria-hidden />
         </div>
         <div className="mt-2 text-xs text-muted">
@@ -81,6 +134,11 @@ export function ProjectCard({ project }: { project: PublicProject }) {
             <span className="inline-flex items-center gap-1">
               <FileText className="size-3.5 shrink-0" aria-hidden />
               DPWH · Checked {project.lastChecked}
+            </span>
+          ) : proposal ? (
+            <span className="inline-flex items-center gap-1">
+              <FileText className="size-3.5 shrink-0" aria-hidden />
+              BetterGov.PH · Checked {project.lastChecked}
             </span>
           ) : (
             <VerificationBadge verification={project.verification} />

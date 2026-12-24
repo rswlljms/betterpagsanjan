@@ -1,18 +1,36 @@
 "use client";
 
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ChevronDown, Search, SearchX, X } from "lucide-react";
+import {
+  ChevronDown,
+  ExternalLink,
+  Info,
+  Search,
+  SearchX,
+  X,
+} from "lucide-react";
 import { EmptyState } from "@/components/civic/empty-state";
 import { ProjectCard } from "@/components/civic/project-card";
-import { Button } from "@/components/ui/button";
+import { Button, buttonStyles } from "@/components/ui/button";
 import { FilterSelect } from "@/components/ui/filter-select";
-import { dpwhArchive, dpwhProjects } from "@/data/projects/dpwh";
+import {
+  dpwhArchive,
+  dpwhArchiveStatus,
+  dpwhProjects,
+} from "@/data/projects/dpwh";
 import {
   appropriations,
   projects,
   projectStatusLabels,
 } from "@/data/projects/projects";
+import {
+  HGAB_METHODOLOGY_NOTICE,
+  HGAB_METHODOLOGY_URL,
+  proposedProjects,
+} from "@/data/projects/proposals";
+import { getSource } from "@/data/sources";
 import {
   findProjects,
   projectStatuses,
@@ -31,31 +49,60 @@ const datasets = [
   },
   {
     id: "appropriations",
-    label: "Appropriations",
+    label: "GAA appropriations",
     count: appropriations.length,
+  },
+  {
+    id: "proposals",
+    label: "FY2027 proposals",
+    count: proposedProjects.length,
   },
 ];
 const batchSize = 9;
 
+type ProjectGroupKind = "contracts" | "funding" | "proposals";
+
+const groupMeta: Record<
+  ProjectGroupKind,
+  { title: string; moreLabel: string }
+> = {
+  contracts: {
+    title: "DPWH contracts",
+    moreLabel: "contracts",
+  },
+  funding: {
+    title: "National appropriations (GAA)",
+    moreLabel: "appropriations",
+  },
+  proposals: {
+    title: "Proposed projects — FY2027 NEP & House Bill 10858",
+    moreLabel: "proposals",
+  },
+};
+
 function ProjectGroup({
   items,
-  contracts = false,
+  kind,
   shown,
   onShowMore,
+  onViewFy2026Gaa,
 }: {
   items: PublicProject[];
-  contracts?: boolean;
+  kind: ProjectGroupKind;
   shown: number;
   onShowMore: (count: number) => void;
+  onViewFy2026Gaa?: () => void;
 }) {
   const list = useRef<HTMLUListElement>(null);
   if (!items.length) return null;
-  const title = contracts ? "DPWH contracts" : "National appropriations";
+  const { title, moreLabel } = groupMeta[kind];
   const limit =
     Number.isSafeInteger(shown) && shown >= batchSize && shown <= items.length
       ? shown
       : batchSize;
   const remaining = items.length - limit;
+  const dpwhPortalUrl = getSource("dpwh-transparency")?.url;
+
   return (
     <section aria-label={title} className="border-t border-line pt-5">
       <h2 className="text-xl tracking-tight text-ink sm:text-2xl">
@@ -64,11 +111,66 @@ function ProjectGroup({
           ({items.length})
         </span>
       </h2>
-      <p className="mt-1.5 max-w-[76ch] text-sm leading-relaxed text-muted">
-        {contracts
-          ? `Status and progress come from the ${dpwhArchive} archive. Open a contract for its source document and a link to DPWH for updates.`
-          : "These records show authorized national funding. Construction status and payments require separate evidence."}
-      </p>
+      {kind === "contracts" ? (
+        <>
+          <p className="mt-1.5 max-w-[76ch] text-sm leading-relaxed text-muted">
+            Status and progress come from the {dpwhArchive} archive (
+            {dpwhArchiveStatus.coveredYears}). Open a contract for its source
+            document and a link to DPWH for updates.
+          </p>
+          <div className="mt-3 max-w-[76ch] rounded-lg border border-line bg-surface px-4 py-3 text-sm leading-relaxed text-graphite">
+            <p className="flex items-start gap-2">
+              <Info className="mt-0.5 size-4 shrink-0 text-link" aria-hidden />
+              <span>{dpwhArchiveStatus.fy2026Notice}</span>
+            </p>
+            <div className="mt-1 flex flex-wrap gap-x-5 gap-y-1 pl-6">
+              {onViewFy2026Gaa ? (
+                <Link
+                  href="/projects?dataset=appropriations&year=2026"
+                  prefetch={false}
+                  onClick={(event) => {
+                    event.preventDefault();
+                    onViewFy2026Gaa();
+                  }}
+                  className="inline-flex min-h-11 items-center font-semibold text-link hover:underline"
+                >
+                  View FY2026 GAA appropriations
+                </Link>
+              ) : null}
+              {dpwhPortalUrl ? (
+                <a
+                  href={dpwhPortalUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-link hover:underline"
+                >
+                  DPWH Transparency Portal
+                  <ExternalLink className="size-3.5 shrink-0" aria-hidden />
+                </a>
+              ) : null}
+            </div>
+          </div>
+        </>
+      ) : kind === "funding" ? (
+        <p className="mt-1.5 max-w-[76ch] text-sm leading-relaxed text-muted">
+          These records show authorized national funding under the General
+          Appropriations Act. Construction status and payments require separate
+          evidence.
+        </p>
+      ) : (
+        <div className="mt-1.5 max-w-[76ch] text-sm leading-relaxed text-muted">
+          <p>{HGAB_METHODOLOGY_NOTICE}</p>
+          <a
+            href={HGAB_METHODOLOGY_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-1 inline-flex min-h-11 items-center gap-1.5 font-semibold text-link hover:underline"
+          >
+            BetterGov.PH methodology &amp; No allegations disclaimer
+            <ExternalLink className="size-3.5 shrink-0" aria-hidden />
+          </a>
+        </div>
+      )}
       <ul
         ref={list}
         className="mt-5 grid list-none gap-4 sm:grid-cols-2 lg:grid-cols-3"
@@ -90,8 +192,7 @@ function ProjectGroup({
               );
             }}
           >
-            Show {Math.min(batchSize, remaining)} more{" "}
-            {contracts ? "contracts" : "appropriations"}
+            Show {Math.min(batchSize, remaining)} more {moreLabel}
             <ChevronDown className="size-4" aria-hidden />
           </Button>
         </div>
@@ -107,13 +208,21 @@ export function ProjectFinder() {
   useEffect(() => setSearch(params.toString()), [params]);
 
   const query = useMemo(() => new URLSearchParams(search), [search]);
-  const { filters, contracts, funding } = useMemo(
+  const { filters, contracts, funding, proposals } = useMemo(
     () => findProjects(query),
     [query],
   );
   const { q, dataset, year, status, type } = filters;
-  const total = contracts.length + funding.length;
+  const total = contracts.length + funding.length + proposals.length;
   const filtering = Boolean(dataset || year || status || type);
+  const simpleDataset = dataset === "appropriations" || dataset === "proposals";
+  const isFy2026DpwhEmpty =
+    total === 0 &&
+    dataset === "implementations" &&
+    year === "2026" &&
+    !q &&
+    !status &&
+    !type;
 
   function replace(url: URL) {
     url.hash = "";
@@ -121,7 +230,7 @@ export function ProjectFinder() {
     window.history.replaceState(null, "", url);
   }
 
-  function showMore(group: "contracts" | "funding", count: number) {
+  function showMore(group: ProjectGroupKind, count: number) {
     const url = new URL(window.location.href);
     url.searchParams.set(group, String(count));
     replace(url);
@@ -131,6 +240,7 @@ export function ProjectFinder() {
     const url = new URL(window.location.href);
     url.searchParams.delete("contracts");
     url.searchParams.delete("funding");
+    url.searchParams.delete("proposals");
     for (const [field, value] of Object.entries({ ...filters, ...next })) {
       if (value) url.searchParams.set(field, value);
       else url.searchParams.delete(field);
@@ -148,12 +258,22 @@ export function ProjectFinder() {
     input.current?.focus();
   }
 
+  function viewFy2026Gaa() {
+    update({
+      dataset: "appropriations",
+      year: "2026",
+      status: "",
+      type: "",
+      q: "",
+    });
+  }
+
   return (
     <div>
       <div
         role="group"
         aria-label="Project records"
-        className="flex items-stretch gap-x-3 border-b border-line sm:gap-x-7"
+        className="flex flex-wrap items-stretch gap-x-4 border-b border-line sm:gap-x-7"
       >
         {datasets.map(({ id, label, count }) => (
           <button
@@ -162,14 +282,16 @@ export function ProjectFinder() {
             aria-pressed={id === dataset}
             onClick={() => {
               if (dataset === id) return;
+              const nextSimple = id === "appropriations" || id === "proposals";
               update({
                 dataset: id,
                 status:
-                  id === "appropriations" ||
-                  (id === "implementations" && status === "planned")
+                  nextSimple ||
+                  (id === "implementations" &&
+                    (status === "planned" || status === "proposed"))
                     ? ""
                     : status,
-                type: id === "appropriations" ? "" : type,
+                type: nextSimple ? "" : type,
               });
             }}
             className={cn(
@@ -196,7 +318,7 @@ export function ProjectFinder() {
         aria-label="Project directory"
         className={cn(
           "mt-5 grid grid-cols-[minmax(0,0.85fr)_minmax(0,1fr)] gap-2 sm:gap-3",
-          dataset === "appropriations"
+          simpleDataset
             ? "sm:grid-cols-[1fr_11rem]"
             : "sm:grid-cols-3 lg:grid-cols-[minmax(0,1fr)_9rem_12rem_16rem]",
         )}
@@ -204,7 +326,7 @@ export function ProjectFinder() {
         <label
           className={cn(
             "relative col-span-full flex items-center",
-            dataset === "appropriations" ? "sm:col-span-1" : "lg:col-span-1",
+            simpleDataset ? "sm:col-span-1" : "lg:col-span-1",
           )}
         >
           <Search
@@ -223,9 +345,11 @@ export function ProjectFinder() {
             value={q}
             onChange={(event) => update({ q: event.target.value })}
             placeholder={
-              dataset === "appropriations"
-                ? "Project or location…"
-                : "Project, contractor or ID…"
+              dataset === "proposals"
+                ? "Proposal, barangay or program…"
+                : dataset === "appropriations"
+                  ? "Project or location…"
+                  : "Project, contractor or ID…"
             }
             className="min-h-12 w-full rounded-lg border border-slate-500 px-11 text-base text-ink placeholder:text-muted hover:border-link"
           />
@@ -243,7 +367,7 @@ export function ProjectFinder() {
         <div
           className={cn(
             "grid min-w-0",
-            dataset === "appropriations" && "col-span-full sm:col-span-1",
+            simpleDataset && "col-span-full sm:col-span-1",
           )}
         >
           <FilterSelect
@@ -260,7 +384,7 @@ export function ProjectFinder() {
             ))}
           </FilterSelect>
         </div>
-        {dataset !== "appropriations" ? (
+        {!simpleDataset ? (
           <>
             <FilterSelect
               name="status"
@@ -271,7 +395,9 @@ export function ProjectFinder() {
             >
               <option value="">All statuses</option>
               {projectStatuses
-                .filter((s) => !dataset || s !== "planned")
+                .filter(
+                  (s) => !dataset || (s !== "planned" && s !== "proposed"),
+                )
                 .map((item) => (
                   <option key={item} value={item}>
                     {projectStatusLabels[item]}
@@ -315,16 +441,48 @@ export function ProjectFinder() {
         <div className="space-y-9">
           <ProjectGroup
             items={contracts}
-            contracts
+            kind="contracts"
             shown={Number(query.get("contracts"))}
             onShowMore={(count) => showMore("contracts", count)}
+            onViewFy2026Gaa={viewFy2026Gaa}
           />
           <ProjectGroup
             items={funding}
+            kind="funding"
             shown={Number(query.get("funding"))}
             onShowMore={(count) => showMore("funding", count)}
           />
+          <ProjectGroup
+            items={proposals}
+            kind="proposals"
+            shown={Number(query.get("proposals"))}
+            onShowMore={(count) => showMore("proposals", count)}
+          />
         </div>
+      ) : isFy2026DpwhEmpty ? (
+        <EmptyState
+          icon={Info}
+          title="No FY2026 DPWH implementation contracts in archive"
+          description={`${dpwhArchiveStatus.fy2026Notice} Enacted FY2026 GAA appropriations are tracked separately under GAA appropriations.`}
+          action={
+            <div className="flex flex-wrap justify-center gap-3">
+              <Link
+                href="/projects?dataset=appropriations&year=2026"
+                prefetch={false}
+                onClick={(event) => {
+                  event.preventDefault();
+                  viewFy2026Gaa();
+                }}
+                className={buttonStyles({ variant: "primary" })}
+              >
+                View FY2026 GAA appropriations
+              </Link>
+              <Button variant="secondary" onClick={clearFilters}>
+                Clear filters
+              </Button>
+            </div>
+          }
+        />
       ) : (
         <EmptyState
           icon={SearchX}

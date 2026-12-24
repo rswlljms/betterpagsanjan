@@ -6,8 +6,9 @@ import { CivicNotice } from "@/components/civic/civic-notice";
 import { ProjectFinder } from "@/components/civic/project-finder";
 import { Container } from "@/components/ui/container";
 import { CardGridSkeleton } from "@/components/ui/page-skeleton";
-import { dpwhArchive } from "@/data/projects/dpwh";
+import { dpwhArchive, dpwhArchiveStatus } from "@/data/projects/dpwh";
 import { PROJECTS_FY2026_TOTAL } from "@/data/projects/projects";
+import { HGAB_METHODOLOGY_NOTICE } from "@/data/projects/proposals";
 import { getSource } from "@/data/sources";
 import { formatPesos } from "@/lib/format";
 import { canonical } from "@/lib/metadata";
@@ -16,7 +17,7 @@ export const metadata: Metadata = {
   ...canonical("/projects"),
   title: "Public projects",
   description:
-    "Find DPWH contracts and national appropriations in Pagsanjan, Laguna. Search by contract ID, contractor, year, project type or location and check source documents.",
+    "Find DPWH contracts (2016–2025), enacted GAA appropriations, and FY2027 NEP / House Bill 10858 proposed projects in Pagsanjan, Laguna. Search by contract ID, contractor, year, or location.",
 };
 
 export default function ProjectsPage() {
@@ -29,8 +30,9 @@ export default function ProjectsPage() {
               Public projects
             </h1>
             <p className="mt-2 max-w-[64ch] text-sm leading-relaxed sm:text-base">
-              Search Pagsanjan public works by location, contractor or contract
-              ID. Browse national funding records separately.
+              Search DPWH contracts (2016–2025), enacted national GAA
+              appropriations, and FY2027 NEP / House Bill 10858 proposed
+              projects separately.
             </p>
           </div>
           <div className="text-sm lg:shrink-0 lg:text-right">
@@ -43,7 +45,9 @@ export default function ProjectsPage() {
               DPWH Transparency Portal{" "}
               <ExternalLink className="size-4" aria-hidden />
             </a>
-            <p className="text-muted">DPWH archive · {dpwhArchive}</p>
+            <p className="text-muted">
+              DPWH archive · {dpwhArchive} ({dpwhArchiveStatus.coveredYears})
+            </p>
           </div>
         </Container>
       </header>
@@ -66,24 +70,35 @@ export default function ProjectsPage() {
               href: "https://budget.bettergov.ph/gaa/2026",
               external: true,
             },
+            {
+              label: "FY2027 NEP vs. House Bill 10858",
+              href: "https://budget.bettergov.ph/hgab/2027",
+              external: true,
+            },
             { label: "Municipal finances", href: "/transparency" },
           ]}
         >
           <p>
+            <strong>DPWH contracts ({dpwhArchiveStatus.coveredYears}):</strong>{" "}
             The Department of Public Works and Highways (DPWH) archive lists
             contracts by infrastructure year. A project may start in a later
             year. We included work that names Pagsanjan, Laguna in the contract
-            or a specific project component. A river or road name alone is
-            insufficient.
+            or a specific project component. {dpwhArchiveStatus.fy2026Notice}
           </p>
           <p>
-            National appropriations show funding authorized by the General
-            Appropriations Act (GAA). The 14 FY2026 entries total{" "}
-            <strong>{formatPesos(PROJECTS_FY2026_TOTAL)}</strong>. The directory
-            also lists one FY2020 farm-to-market road. Some road entries name a
-            route without identifying the municipality of each section. An
-            appropriation and a contract can cover the same work. Adding them
+            <strong>National appropriations (GAA):</strong> Enacted funding
+            authorized by the General Appropriations Act. The 14 FY2026 entries
+            total <strong>{formatPesos(PROJECTS_FY2026_TOTAL)}</strong>, plus
+            one FY2020 farm-to-market road. Some road entries name a route
+            without identifying the municipality of each section. An
+            appropriation and a contract can cover the same work — adding them
             would risk counting funds twice.
+          </p>
+          <p>
+            <strong>
+              Proposed projects (FY2027 NEP &amp; House Bill 10858):
+            </strong>{" "}
+            {HGAB_METHODOLOGY_NOTICE}
           </p>
           <p>
             BetterPagsanjan is independent. Check DPWH for current status. For

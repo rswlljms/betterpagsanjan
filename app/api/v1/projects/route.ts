@@ -1,15 +1,24 @@
 import { independence } from "@/data/site";
-import { dpwhArchive, dpwhProjects } from "@/data/projects/dpwh";
-import { appropriations, projects } from "@/data/projects/projects";
+import {
+  dpwhArchive,
+  dpwhArchiveStatus,
+  dpwhProjects,
+} from "@/data/projects/dpwh";
+import {
+  appropriations,
+  projects,
+  proposedProjects,
+} from "@/data/projects/projects";
 import { formatMonthYear } from "@/lib/format";
 
 export const dynamic = "force-static";
 
 /**
  * Read-only public project records with verification metadata.
- * Appropriations (funding authorized) and implementation records
- * (contracts as published) are kept separate — they are different
- * record kinds, never mixed.
+ * Appropriations (funding authorized), implementation records
+ * (DPWH contracts as published), and FY2027 NEP / House Bill 10858
+ * proposals are kept separate — they are different record kinds,
+ * never mixed or summed.
  */
 export function GET() {
   const reviewed = projects
@@ -22,9 +31,11 @@ export function GET() {
       disclaimer: independence.short,
       lastChecked: reviewed && formatMonthYear(reviewed),
       dpwhArchive,
+      dpwhFy2026Notice: dpwhArchiveStatus.fy2026Notice,
       count: projects.length,
       appropriations,
       implementations: dpwhProjects,
+      proposals: proposedProjects,
     },
     {
       headers: {

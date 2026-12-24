@@ -15,9 +15,13 @@ import {
   projects,
 } from "@/data/projects/projects";
 import { dpwhArchive, progressNote } from "@/data/projects/dpwh";
+import {
+  HGAB_METHODOLOGY_NOTICE,
+  HGAB_METHODOLOGY_URL,
+} from "@/data/projects/proposals";
 import { formatLongDate, formatPesos } from "@/lib/format";
 import { canonical } from "@/lib/metadata";
-import type { DpwhContract } from "@/types/civic";
+import type { BudgetProposal, DpwhContract } from "@/types/civic";
 
 interface ProjectPageProps {
   params: Promise<{ slug: string }>;
@@ -39,7 +43,9 @@ export async function generateMetadata({
     ...canonical(`/projects/${project.slug}`),
     title: project.dpwh
       ? `${project.dpwh.contractId} · ${project.displayName ?? project.name}`
-      : project.name,
+      : project.proposal
+        ? `FY${project.year} · ${project.displayName ?? project.name}`
+        : project.name,
     description: project.description,
   };
 }
@@ -87,12 +93,71 @@ function ContractAmounts({ contract }: { contract: DpwhContract }) {
   );
 }
 
+function ProposalAmounts({ proposal }: { proposal: BudgetProposal }) {
+  return (
+    <section className="mt-8" aria-labelledby="proposal-amounts-heading">
+      <h2 id="proposal-amounts-heading" className="text-xl tracking-tight">
+        Proposed budget comparison
+      </h2>
+      <dl className="mt-3 divide-y divide-line border-y border-line text-sm">
+        <Detail label="FY2027 NEP">
+          {proposal.nepPhp === null
+            ? "Unavailable / not listed in NEP"
+            : formatPesos(proposal.nepPhp)}
+        </Detail>
+        <Detail label="House Bill 10858 (2R)">
+          {proposal.houseSecondReadingPhp === null
+            ? "Unavailable / not listed in House Bill"
+            : formatPesos(proposal.houseSecondReadingPhp)}
+        </Detail>
+        <Detail label="House Bill 10858 (3R)">
+          {proposal.houseThirdReadingPhp === null
+            ? "Unavailable / not listed in House Bill"
+            : formatPesos(proposal.houseThirdReadingPhp)}
+        </Detail>
+      </dl>
+      <p className="mt-3 text-sm leading-relaxed text-muted">
+        {HGAB_METHODOLOGY_NOTICE}
+      </p>
+    </section>
+  );
+}
+
 export default async function ProjectPage({ params }: ProjectPageProps) {
   const { slug } = await params;
   const project = getProjectBySlug(slug);
   if (!project) notFound();
-  const { dpwh, verification } = project;
+  const { dpwh, proposal, verification } = project;
   const statusNote = dpwh && progressNote(dpwh);
+  const proposalHasScopeWarning =
+    Boolean(proposal) &&
+    !proposal?.held &&
+    Boolean(
+      proposal?.flags.includes("nep_evidence_review") ||
+      /spans|route-level/i.test(proposal?.note ?? ""),
+    );
+  const proposalPdfLinks = proposal
+    ? ([
+        proposal.pdfUrls.nep
+          ? {
+              label: `NEP FY2027 PDF${proposal.nepPage ? ` (p. ${proposal.nepPage})` : ""}`,
+              href: proposal.pdfUrls.nep,
+            }
+          : null,
+        proposal.pdfUrls.houseSecond
+          ? {
+              label: `House Bill 10858 2R PDF${proposal.houseSecondReadingPage ? ` (p. ${proposal.houseSecondReadingPage})` : ""}`,
+              href: proposal.pdfUrls.houseSecond,
+            }
+          : null,
+        proposal.pdfUrls.houseThird
+          ? {
+              label: `House Bill 10858 3R PDF${proposal.houseThirdReadingPage ? ` (p. ${proposal.houseThirdReadingPage})` : ""}`,
+              href: proposal.pdfUrls.houseThird,
+            }
+          : null,
+      ].filter(Boolean) as { label: string; href: string }[])
+    : [];
 
   return (
     <div className="bg-white">
@@ -112,11 +177,25 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
           </h1>
           <div className="mt-3 flex flex-wrap items-center gap-2 text-sm text-muted">
             <Badge variant="primary">
-              {dpwh ? `DPWH · ${dpwh.contractId}` : "National appropriation"}
+              {dpwh
+                ? `DPWH · ${dpwh.contractId}`
+                : proposal
+                  ? "FY2027 proposal"
+                  : "National appropriation"}
             </Badge>
             <Badge variant="outline">
-              {dpwh ? "Infrastructure year" : "Fiscal year"} {project.year}
+              {dpwh
+                ? `Infrastructure year ${project.year}`
+                : proposal
+                  ? "NEP vs House Bill 10858"
+                  : `Fiscal year ${project.year}`}
             </Badge>
+            {proposal?.held ? (
+              <Badge variant="warning">
+                <Info className="size-3.5 shrink-0" aria-hidden />
+                Possible match, unconfirmed
+              </Badge>
+            ) : null}
             {dpwh ? (
               <span>Archive checked {project.lastChecked}</span>
             ) : (
@@ -129,7 +208,11 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
       <Container className="grid gap-8 py-7 sm:py-10 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start lg:gap-12">
         <div className="min-w-0 max-w-[70ch]">
           <h2 className="text-xl tracking-tight">
-            {dpwh ? "Contract details" : "Funding details"}
+            {dpwh
+              ? "Contract details"
+              : proposal
+                ? "Proposal details"
+                : "Funding details"}
           </h2>
           {dpwh ? (
             <p className="mt-2 text-sm leading-relaxed text-muted">
@@ -153,12 +236,34 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
               {`This contract covers ${dpwh.siteCount} sites across Laguna. The figures apply to the entire contract. The Pagsanjan amount is unavailable.`}
             </p>
           ) : null}
+          {proposal?.held ? (
+            <p className="mt-4 flex items-start gap-2 rounded-lg bg-amber-50 p-4 text-sm leading-relaxed text-amber-950">
+              <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
+              <span>
+                <strong>
+                  Possible match, unconfirmed (held: true in BetterGov.PH).
+                </strong>{" "}
+                {proposal.note ??
+                  "This House Bill 10858 item has no confirmed match in the FY2027 NEP."}
+              </span>
+            </p>
+          ) : null}
+          {proposalHasScopeWarning && proposal?.note ? (
+            <p className="mt-4 flex items-start gap-2 rounded-lg bg-amber-50 p-4 text-sm leading-relaxed text-amber-950">
+              <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
+              <span>{proposal.note}</span>
+            </p>
+          ) : null}
 
           <dl className="mt-4 divide-y divide-line border-y border-line text-sm">
             {project.location ? (
               <Detail label="Location">{project.location}</Detail>
             ) : null}
-            {project.implementingOffice ? (
+            {proposal ? (
+              <Detail label="Implementing office">
+                {proposal.office ?? "Not recorded in FMR annex"}
+              </Detail>
+            ) : project.implementingOffice ? (
               <Detail label="Implementing office">
                 {project.implementingOffice}
               </Detail>
@@ -178,6 +283,26 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
                 <Detail label="Reported status">{dpwh.reportedStatus}</Detail>
                 <Detail label="Reported progress">
                   {dpwh.progressPercent}%
+                </Detail>
+              </>
+            ) : proposal ? (
+              <>
+                <Detail label="Dataset">
+                  {proposal.dataset === "fmr"
+                    ? "Department of Agriculture — Farm-to-Market Roads annex"
+                    : "DPWH national infrastructure"}
+                </Detail>
+                <Detail label="Upstream record ID">
+                  {proposal.upstreamId}
+                </Detail>
+                <Detail label="Program">{proposal.program}</Detail>
+                <Detail label="Sub-program / PAP">
+                  {proposal.pap ?? "Not listed"}
+                </Detail>
+                <Detail label="Comparison status">
+                  {proposal.groupLabel === proposal.statusLabel
+                    ? proposal.statusLabel
+                    : `${proposal.groupLabel} (${proposal.statusLabel})`}
                 </Detail>
               </>
             ) : (
@@ -200,11 +325,19 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
             ) : null}
           </dl>
 
-          {dpwh ? <ContractAmounts contract={dpwh} /> : null}
+          {dpwh ? (
+            <ContractAmounts contract={dpwh} />
+          ) : proposal ? (
+            <ProposalAmounts proposal={proposal} />
+          ) : null}
           {project.displayName ? (
             <div className="mt-8">
               <h2 className="text-base">
-                {dpwh ? "Description in the DPWH archive" : "Name in the GAA"}
+                {dpwh
+                  ? "Description in the DPWH archive"
+                  : proposal
+                    ? "Line item title in the budget documents"
+                    : "Name in the GAA"}
               </h2>
               <p className="mt-2 text-sm leading-relaxed text-graphite [overflow-wrap:anywhere]">
                 {project.name}
@@ -236,6 +369,27 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
                   : "Hosted by DPWH"}
               </p>
             </div>
+          ) : proposal && proposalPdfLinks.length > 0 ? (
+            <div className="mt-4 space-y-2">
+              {proposalPdfLinks.map((pdf, index) => (
+                <a
+                  key={pdf.href}
+                  href={pdf.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={buttonStyles({
+                    variant: index === 0 ? "primary" : "secondary",
+                    className: "w-full justify-between px-4 text-left",
+                  })}
+                >
+                  <span className="inline-flex items-center gap-2">
+                    <FileText className="size-4 shrink-0" aria-hidden />
+                    <span>{pdf.label}</span>
+                  </span>
+                  <ExternalLink className="size-4 shrink-0" aria-hidden />
+                </a>
+              ))}
+            </div>
           ) : null}
           {project.sourceUrl ? (
             <a
@@ -246,7 +400,9 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
             >
               {dpwh
                 ? "Check the DPWH portal"
-                : "Open the BetterGov.PH budget browser"}
+                : proposal
+                  ? "Open BetterGov.PH project comparison"
+                  : "Open the BetterGov.PH budget browser"}
               <ExternalLink className="size-4" aria-hidden />
             </a>
           ) : null}
@@ -262,6 +418,17 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
                 : verification.note
             }
           />
+          {proposal ? (
+            <a
+              href={HGAB_METHODOLOGY_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-2 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-link hover:underline"
+            >
+              BetterGov.PH methodology &amp; No allegations disclaimer
+              <ExternalLink className="size-4 shrink-0" aria-hidden />
+            </a>
+          ) : null}
           <Link
             href="/projects"
             className="mt-5 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-link hover:underline"
