@@ -213,6 +213,10 @@ export function FullCivicMap({ locations }: FullCivicMapProps) {
             });
 
             layer.on("mouseover", () => {
+              if (
+                !window.matchMedia("(hover: hover) and (pointer: fine)").matches
+              )
+                return;
               const path = layer as L.Path;
               path.setStyle(BOUNDARY_HOVER_STYLE);
               path.bringToFront();
@@ -220,6 +224,10 @@ export function FullCivicMap({ locations }: FullCivicMapProps) {
             });
 
             layer.on("mouseout", () => {
+              if (
+                !window.matchMedia("(hover: hover) and (pointer: fine)").matches
+              )
+                return;
               const path = layer as L.Path;
               if (selectedLayerRef.current !== path) {
                 path.setStyle(BOUNDARY_STYLE);

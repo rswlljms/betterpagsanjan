@@ -221,6 +221,7 @@ export function TransparencyFinder({
             ref={searchRef}
             name="q"
             type="search"
+            enterKeyHint="search"
             autoComplete="off"
             aria-label="Search transparency records"
             placeholder="Search transparency records…"
@@ -248,7 +249,7 @@ export function TransparencyFinder({
           aria-label="Category"
           value={category}
           onChange={(event) => update({ category: event.target.value })}
-          className="h-full w-full max-[380px]:pr-7 max-[380px]:text-sm"
+          className="h-full w-full max-[380px]:pr-7"
         >
           <option value="">All areas</option>
           {areas.map((area) => {
@@ -270,7 +271,7 @@ export function TransparencyFinder({
             aria-label="Year"
             value={year}
             onChange={(event) => update({ year: event.target.value })}
-            className="h-full w-full max-[360px]:pr-7 max-[360px]:text-sm"
+            className="h-full w-full max-[360px]:pr-7"
           >
             <option value="">All years</option>
             {years.map((y) => (

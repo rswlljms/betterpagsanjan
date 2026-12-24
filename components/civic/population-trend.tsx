@@ -105,7 +105,7 @@ export function PopulationTrend({
         })}
       </div>
 
-      <div className="mt-5 overflow-x-auto rounded-xl border border-line bg-white">
+      <div className="mt-5 overflow-x-auto overscroll-x-contain rounded-xl border border-line bg-white">
         <table className="w-full text-sm">
           <caption className="sr-only">
             Census population of Pagsanjan with intercensal change from{" "}

@@ -216,6 +216,7 @@ export function ProjectFinder() {
             aria-label="Search projects"
             name="q"
             type="search"
+            enterKeyHint="search"
             maxLength={150}
             autoComplete="off"
             ref={input}
@@ -249,7 +250,7 @@ export function ProjectFinder() {
             year
             name="year"
             aria-label="Record year"
-            className="h-full w-full max-sm:text-sm max-[360px]:pr-7"
+            className="h-full w-full max-[360px]:pr-7"
             value={year}
             onChange={(event) => update({ year: event.target.value })}
           >
@@ -264,7 +265,7 @@ export function ProjectFinder() {
             <FilterSelect
               name="status"
               aria-label="Status"
-              className="h-full w-full max-sm:text-sm max-[360px]:pr-7"
+              className="h-full w-full max-[360px]:pr-7"
               value={status}
               onChange={(event) => update({ status: event.target.value })}
             >
@@ -281,7 +282,7 @@ export function ProjectFinder() {
               <FilterSelect
                 name="type"
                 aria-label="DPWH work type"
-                className="h-full w-full max-sm:text-sm"
+                className="h-full w-full"
                 value={type}
                 onChange={(event) => update({ type: event.target.value })}
               >

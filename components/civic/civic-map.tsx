@@ -244,8 +244,9 @@ export function CivicMap({
   };
 
   const handleStagePointerDown = (event: PointerEvent<HTMLDivElement>) => {
-    if (!showFilters || zoom <= 1) return;
+    if (!showFilters || zoom <= 1 || dragRef.current) return;
     if ((event.target as HTMLElement).closest("button")) return;
+    event.currentTarget.setPointerCapture(event.pointerId);
     dragRef.current = {
       pointerId: event.pointerId,
       startX: event.clientX,
@@ -277,6 +278,9 @@ export function CivicMap({
   const handleStagePointerUp = (event: PointerEvent<HTMLDivElement>) => {
     const drag = dragRef.current;
     if (!drag || drag.pointerId !== event.pointerId) return;
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    }
     dragRef.current = null;
     if (drag.moved) {
       // Clear dragging flag after the click event fires so panning doesn't
@@ -410,7 +414,9 @@ export function CivicMap({
             showFilters
               ? "h-[420px] sm:h-[480px] lg:h-[520px]"
               : "min-h-[350px] sm:min-h-[372px]",
-            showFilters && zoom > 1 && "cursor-grab active:cursor-grabbing",
+            showFilters &&
+              zoom > 1 &&
+              "touch-none cursor-grab active:cursor-grabbing",
           )}
         >
           {/* BetterPagsanjan brand lockup (top-left) */}

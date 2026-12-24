@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { ChevronRight, Map, Search, SearchX, X } from "lucide-react";
 import { BarangayMap } from "@/components/civic/barangay-map";
 import { EmptyState } from "@/components/civic/empty-state";
@@ -46,8 +46,14 @@ export function BarangayDirectory({
 
   function highlight(slug: string) {
     return {
-      onPointerEnter: () => setActive(slug),
-      onPointerLeave: () => setActive(null),
+      onPointerEnter: (event: PointerEvent) => {
+        if (event.pointerType === "touch") return;
+        setActive(slug);
+      },
+      onPointerLeave: (event: PointerEvent) => {
+        if (event.pointerType === "touch") return;
+        setActive(null);
+      },
       onFocus: () => setActive(slug),
       onBlur: () => setActive(null),
     };
@@ -70,6 +76,7 @@ export function BarangayDirectory({
               ref={input}
               name="q"
               type="search"
+              enterKeyHint="search"
               autoComplete="off"
               aria-label="Search by barangay name or PSGC code"
               placeholder="Name or PSGC code…"

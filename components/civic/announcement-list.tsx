@@ -185,6 +185,7 @@ export function AnnouncementList({ items }: { items: Post[] }) {
             ref={search}
             name="q"
             type="search"
+            enterKeyHint="search"
             autoComplete="off"
             aria-label="Search announcements"
             placeholder="Search announcements…"
@@ -198,7 +199,7 @@ export function AnnouncementList({ items }: { items: Post[] }) {
           aria-label="Topic"
           value={topic}
           onChange={(e) => updateFilters({ topic: e.target.value })}
-          className="h-full w-full max-[360px]:pr-7 max-[360px]:text-sm"
+          className="h-full w-full max-[360px]:pr-7"
         >
           <option value="">All topics</option>
           {topics.map((value) => (
@@ -211,7 +212,7 @@ export function AnnouncementList({ items }: { items: Post[] }) {
           aria-label="Publication month"
           value={month}
           onChange={(e) => updateFilters({ month: e.target.value })}
-          className="h-full w-full max-[360px]:pr-7 max-[360px]:text-sm"
+          className="h-full w-full max-[360px]:pr-7"
         >
           <option value="">All months</option>
           {months.map((value) => (

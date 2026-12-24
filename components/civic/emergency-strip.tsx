@@ -8,7 +8,7 @@ import {
 
 export function EmergencyStrip() {
   return (
-    <div className="border-b border-red-100 bg-red-50 text-red-900 print:hidden">
+    <div className="border-b border-red-100 bg-red-50 pt-[env(safe-area-inset-top)] text-red-900 print:hidden">
       <Container>
         <nav
           aria-label="Emergency hotlines"

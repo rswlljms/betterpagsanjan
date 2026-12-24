@@ -221,6 +221,7 @@ export function GovernmentDirectory({ guides }: { guides: DirectoryGuide[] }) {
             ref={input}
             name="q"
             type="search"
+            enterKeyHint="search"
             autoComplete="off"
             aria-label="Search offices, services or officials"
             placeholder="Office, service or name…"

@@ -30,7 +30,7 @@ export function AnnouncementCard({
   return (
     <Link
       href={`/announcements#${announcement.id}`}
-      className="group flex h-full flex-col rounded-xl border border-line bg-white p-5 transition-colors hover:border-link"
+      className="group flex h-full flex-col rounded-xl border border-line bg-white p-5 transition-[border-color,background-color,scale] duration-150 ease-[var(--ease-out)] hover:border-link active:border-link active:bg-surface active:opacity-100 motion-safe:active:scale-[0.99]"
     >
       <div className="pb-5">
         <div className="flex flex-wrap items-center gap-2">

@@ -245,7 +245,7 @@ export function SiteHeader() {
                 aria-expanded={open}
                 aria-controls="mobile-nav"
                 aria-label={open ? "Close menu" : "Open menu"}
-                className="inline-flex size-11 items-center justify-center rounded-lg border border-line bg-white text-bp-graphite transition-colors hover:text-bp-ink lg:hidden"
+                className="inline-flex size-11 items-center justify-center rounded-lg border border-line bg-white text-bp-graphite transition-[color,background-color,scale] duration-150 ease-[var(--ease-out)] hover:text-bp-ink active:bg-surface active:opacity-100 motion-safe:active:scale-[0.96] lg:hidden"
               >
                 {open ? (
                   <X className="size-5" aria-hidden />
@@ -262,7 +262,7 @@ export function SiteHeader() {
             id="mobile-nav"
             className="border-t border-line bg-white lg:hidden"
           >
-            <Container className="max-h-[calc(100dvh-8rem)] overflow-y-auto overscroll-contain py-3">
+            <Container className="max-h-[calc(100dvh-8rem)] overflow-y-auto overscroll-contain pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
               <nav aria-label="Mobile navigation">
                 <ul className="space-y-1">
                   {mobileNav.map((item) => {
@@ -277,7 +277,7 @@ export function SiteHeader() {
                               pathname === item.href ? "page" : undefined
                             }
                             className={cn(
-                              "block rounded-lg px-3 py-3 text-sm font-medium text-bp-graphite hover:bg-surface",
+                              "block rounded-lg px-3 py-3 text-sm font-medium text-bp-graphite hover:bg-surface active:bg-surface active:opacity-100",
                               active && "font-semibold text-link",
                             )}
                           >
@@ -302,7 +302,7 @@ export function SiteHeader() {
                             setExpanded(isExpanded ? null : item.title)
                           }
                           className={cn(
-                            "flex min-h-12 w-full items-center justify-between rounded-lg px-3 text-left text-sm font-medium hover:bg-surface",
+                            "flex min-h-12 w-full items-center justify-between rounded-lg px-3 text-left text-sm font-medium hover:bg-surface active:bg-surface active:opacity-100",
                             (active || isExpanded) && "font-semibold text-link",
                           )}
                         >

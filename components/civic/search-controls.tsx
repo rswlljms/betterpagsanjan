@@ -72,6 +72,7 @@ export function SearchControls({
           id={services ? "service-search" : "site-search"}
           aria-label={label}
           type="search"
+          enterKeyHint="search"
           name="q"
           value={query}
           onChange={(event) => update(event.target.value, filter)}

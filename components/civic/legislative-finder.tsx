@@ -129,6 +129,7 @@ export function LegislativeFinder({
               id={`${documentType}-search`}
               name="q"
               type="search"
+              enterKeyHint="search"
               autoComplete="off"
               value={query}
               onChange={(event) => update({ q: event.target.value })}

@@ -122,6 +122,7 @@ export default function HomePage() {
                 <input
                   id="home-search"
                   type="search"
+                  enterKeyHint="search"
                   autoComplete="off"
                   name="q"
                   placeholder="Services, offices…"

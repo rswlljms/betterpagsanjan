@@ -54,7 +54,7 @@ function ChatPanel() {
           tabIndex={-1}
           role="dialog"
           aria-label="Ask BetterPagsanjan chat"
-          className="fixed inset-x-3 bottom-[calc(5rem+env(safe-area-inset-bottom,0px))] z-50 flex max-h-[70vh] flex-col overflow-hidden overscroll-contain rounded-2xl border border-line bg-surface shadow-bp-sm sm:inset-x-auto sm:bottom-24 sm:right-6 sm:w-[400px] sm:max-h-[min(600px,70vh)]"
+          className="fixed inset-x-3 bottom-[calc(5rem+env(safe-area-inset-bottom,0px))] z-50 flex max-h-[70dvh] flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-bp-sm sm:inset-x-auto sm:bottom-24 sm:right-6 sm:w-[400px] sm:max-h-[min(600px,70dvh)]"
         >
           <header className="flex items-center justify-between gap-3 border-b border-line bg-white px-4 py-3">
             <div>
@@ -72,7 +72,7 @@ function ChatPanel() {
               <X className="size-5" aria-hidden />
             </button>
           </header>
-          <div className="flex-1 overflow-y-auto bg-surface px-3 py-4">
+          <div className="flex-1 overflow-y-auto overscroll-contain bg-surface px-3 py-4">
             <AskAssistant idPrefix="ask-widget" />
           </div>
         </section>
@@ -89,7 +89,7 @@ function ChatPanel() {
             ? "Close Ask BetterPagsanjan chat"
             : "Open Ask BetterPagsanjan chat"
         }
-        className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom,0px))] right-4 z-50 flex size-14 items-center justify-center rounded-full bg-bp-ink text-white shadow-bp-sm transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 sm:bottom-6 sm:right-6"
+        className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom,0px))] right-[max(1rem,env(safe-area-inset-right))] z-50 flex size-14 items-center justify-center rounded-full bg-bp-ink text-white shadow-bp-sm transition-[opacity,scale] duration-150 ease-[var(--ease-out)] hover:opacity-90 active:opacity-100 motion-safe:active:scale-[0.95] focus-visible:outline-2 focus-visible:outline-offset-2 sm:bottom-6 sm:right-6"
       >
         {open ? (
           <X className="size-6" aria-hidden />

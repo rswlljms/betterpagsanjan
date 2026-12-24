@@ -143,6 +143,7 @@ export function ProcurementExplorer() {
           <input
             ref={input}
             type="search"
+            enterKeyHint="search"
             name="q"
             maxLength={150}
             aria-label="Search titles, references or suppliers"
@@ -169,7 +170,7 @@ export function ProcurementExplorer() {
         <FilterSelect
           year
           name="year"
-          className="h-full w-full max-sm:text-sm"
+          className="h-full w-full"
           aria-label="Publication year"
           value={year}
           onChange={(event) => update({ year: event.target.value })}
@@ -184,7 +185,7 @@ export function ProcurementExplorer() {
         </FilterSelect>
         <FilterSelect
           name="status"
-          className="h-full w-full max-sm:text-sm max-[360px]:pr-7"
+          className="h-full w-full max-[360px]:pr-7"
           aria-label="Notice status"
           value={status}
           onChange={(event) => update({ status: event.target.value })}
@@ -197,7 +198,7 @@ export function ProcurementExplorer() {
         <div className="col-span-2 grid min-w-0 sm:col-span-1">
           <FilterSelect
             name="type"
-            className="h-full w-full max-sm:text-sm"
+            className="h-full w-full"
             aria-label="Classification"
             value={type}
             onChange={(event) => update({ type: event.target.value })}
@@ -240,7 +241,6 @@ export function ProcurementExplorer() {
         <FilterSelect
           name="sort"
           aria-label="Sort results"
-          className="text-sm"
           value={sort}
           onChange={(event) => update({ sort: event.target.value })}
         >

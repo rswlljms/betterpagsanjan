@@ -33,7 +33,7 @@ export function buttonStyles({
   className,
 }: ButtonStyleOptions = {}) {
   return cn(
-    "inline-flex items-center justify-center gap-2 rounded-lg font-semibold transition-colors disabled:pointer-events-none disabled:opacity-60",
+    "inline-flex items-center justify-center gap-2 rounded-lg font-semibold transition-[color,background-color,border-color,scale] duration-150 ease-[var(--ease-out)] active:opacity-100 motion-safe:active:scale-[0.97] disabled:pointer-events-none disabled:opacity-60",
     variantStyles[variant],
     sizeStyles[size],
     className,

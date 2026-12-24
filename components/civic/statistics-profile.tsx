@@ -409,7 +409,7 @@ export function StatisticsProfile({
             ref={tabListRef}
             role={showAll ? "group" : "tablist"}
             aria-label="Statistics sections"
-            className="relative -mx-4 flex flex-nowrap items-center gap-x-5 overflow-x-auto border-b border-line px-4 sm:-mx-6 sm:px-6 lg:mx-0 lg:gap-x-7 lg:border-b-0 lg:px-0"
+            className="relative -mx-4 flex flex-nowrap items-center gap-x-5 overflow-x-auto overscroll-x-contain border-b border-line px-4 sm:-mx-6 sm:px-6 lg:mx-0 lg:gap-x-7 lg:border-b-0 lg:px-0"
           >
             {TABS.map((tab, index) => {
               const selected = !showAll && activeTab === tab.id;
@@ -809,6 +809,7 @@ export function StatisticsProfile({
                 id="barangay-stat-search"
                 name="q"
                 type="search"
+                enterKeyHint="search"
                 autoComplete="off"
                 value={barangayQuery}
                 onChange={(event) =>
@@ -863,7 +864,7 @@ export function StatisticsProfile({
                   })
                 }
                 className={cn(
-                  "civic-select min-h-11 w-full min-w-0 max-w-full appearance-none rounded-lg border border-slate-500 bg-white px-9 text-base font-medium text-ink transition-colors hover:border-link focus-visible:outline-link sm:text-sm",
+                  "civic-select min-h-11 w-full min-w-0 max-w-full appearance-none rounded-lg border border-slate-500 bg-white pr-8 pl-9 text-base font-medium text-ink transition-colors hover:border-link focus-visible:outline-link sm:[@media(pointer:fine)]:text-sm",
                   sortBy !== "pop-desc" &&
                     "border-link bg-primary-50 text-link",
                 )}
@@ -958,7 +959,7 @@ export function StatisticsProfile({
           ) : (
             <>
               {/* Desktop & tablet structured table */}
-              <div className="mt-4 hidden overflow-x-auto rounded-xl border border-line bg-white md:block print:block">
+              <div className="mt-4 hidden overflow-x-auto overscroll-x-contain rounded-xl border border-line bg-white md:block print:block">
                 <table className="w-full text-sm">
                   <caption className="sr-only">
                     2024 census population, urban or rural classification, share

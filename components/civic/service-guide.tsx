@@ -168,7 +168,7 @@ export function ServiceGuide() {
                   setNeedId(item.id);
                   setRefinementId(null);
                 }}
-                className="group flex w-full items-center justify-between gap-4 rounded-xl border border-line bg-white p-4 text-left transition-[border-color,box-shadow] hover:border-bp-stone hover:shadow-bp-sm-4"
+                className="group flex w-full items-center justify-between gap-4 rounded-xl border border-line bg-white p-4 text-left transition-[border-color,box-shadow,background-color,scale] duration-150 ease-[var(--ease-out)] hover:border-bp-stone hover:shadow-bp-sm-4 active:bg-surface active:opacity-100 motion-safe:active:scale-[0.99]"
               >
                 <span>
                   <span className="block font-semibold text-ink">
@@ -196,7 +196,7 @@ export function ServiceGuide() {
                 <button
                   type="button"
                   onClick={() => setRefinementId(item.id)}
-                  className="group flex w-full items-center justify-between gap-4 rounded-xl border border-line bg-white p-4 text-left transition-[border-color,box-shadow] hover:border-bp-stone hover:shadow-bp-sm-4"
+                  className="group flex w-full items-center justify-between gap-4 rounded-xl border border-line bg-white p-4 text-left transition-[border-color,box-shadow,background-color,scale] duration-150 ease-[var(--ease-out)] hover:border-bp-stone hover:shadow-bp-sm-4 active:bg-surface active:opacity-100 motion-safe:active:scale-[0.99]"
                 >
                   <span>
                     <span className="block font-semibold text-ink">

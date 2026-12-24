@@ -13,7 +13,7 @@ export function ProjectCard({ project }: { project: PublicProject }) {
     <Link
       href={`/projects/${project.slug}`}
       prefetch={false}
-      className="group flex h-full flex-col rounded-lg border border-line bg-white p-4 transition-colors hover:border-primary-300 hover:bg-primary-50/40 sm:p-5"
+      className="group flex h-full flex-col rounded-lg border border-line bg-white p-4 transition-[border-color,background-color,scale] duration-150 ease-[var(--ease-out)] hover:border-primary-300 hover:bg-primary-50/40 active:border-primary-300 active:bg-primary-50/60 active:opacity-100 motion-safe:active:scale-[0.99] sm:p-5"
     >
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-muted tabular-nums">
         <span>

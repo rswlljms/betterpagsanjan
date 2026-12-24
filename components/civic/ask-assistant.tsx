@@ -457,6 +457,7 @@ export function AskAssistant({ idPrefix = "ask" }: { idPrefix?: string }) {
           id={`${idPrefix}-input`}
           name="message"
           type="text"
+          enterKeyHint="send"
           value={draft}
           onChange={(event) => setDraft(event.target.value)}
           placeholder="Ask a question…"

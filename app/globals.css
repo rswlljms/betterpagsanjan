@@ -1,5 +1,14 @@
 @import "tailwindcss";
 
+/* Gate hover/group-hover behind fine pointers so taps never leave hover stuck. */
+@custom-variant hover {
+  &:hover {
+    @media (hover: hover) and (pointer: fine) {
+      @slot;
+    }
+  }
+}
+
 /*
  * BetterPagsanjan design tokens (inlined — formerly
  * betterpagsanjan-package/variables.css — so the production build has no
@@ -176,7 +185,9 @@ html {
   scroll-behavior: smooth;
   scroll-padding-block-start: 5.5rem;
   touch-action: manipulation;
-  -webkit-tap-highlight-color: rgb(0 50 160 / 12%);
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  overscroll-behavior-x: none;
   color-scheme: light;
   accent-color: var(--color-link);
   caret-color: var(--color-link);
@@ -235,6 +246,50 @@ html {
   summary,
   select {
     cursor: pointer;
+  }
+
+  /* touch-action is not inherited; set on interactive controls to drop iOS tap delay. */
+  a,
+  button,
+  [role="button"],
+  [role="tab"],
+  summary,
+  input,
+  select,
+  textarea,
+  label {
+    touch-action: manipulation;
+  }
+
+  /* Keep long-press from selecting control labels; leave body text and links selectable. */
+  button,
+  [role="button"],
+  [role="tab"],
+  summary {
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  /* Instant press feedback on finger-down now that tap-highlight is transparent. */
+  button:not(:disabled):active,
+  [role="button"]:active,
+  [role="tab"]:active {
+    opacity: 0.82;
+  }
+
+  a[href]:active,
+  summary:active {
+    opacity: 0.78;
+  }
+
+  /* Keep form controls >= 16px on coarse pointers so iOS/iPadOS Safari never auto-zooms. */
+  @media (pointer: coarse) {
+    input:not([type="checkbox"]):not([type="radio"]),
+    textarea,
+    select {
+      font-size: 16px;
+    }
   }
 
   /* Headings use the display face (Figtree), max 600. */
@@ -307,10 +362,15 @@ html {
     stroke 150ms ease;
 }
 
-.bp-brgy-link:hover .bp-brgy-path,
 .bp-brgy-link:focus-visible .bp-brgy-path,
 .bp-brgy-link[data-active="true"] .bp-brgy-path {
   fill: var(--bp-color-action-blue);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .bp-brgy-link:hover .bp-brgy-path {
+    fill: var(--bp-color-action-blue);
+  }
 }
 
 .bp-brgy-link:focus-visible .bp-brgy-path {

@@ -63,6 +63,11 @@ export const metadata: Metadata = {
   },
   description: site.description,
   applicationName: site.name,
+  appleWebApp: {
+    capable: true,
+    title: site.name,
+    statusBarStyle: "default",
+  },
   icons: {
     icon: [
       { url: faviconSet.shortcutIcon, type: "image/x-icon" },
@@ -86,6 +91,11 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  interactiveWidget: "resizes-content",
+  colorScheme: "light",
   themeColor: "#ffffff",
 };
 
