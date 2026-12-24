@@ -24,6 +24,12 @@ export const mainNav: NavItem[] = [
         href: `/services?category=${category.id}`,
         description: category.description,
       })),
+      {
+        title: "BIR zonal values",
+        href: "/barangays/zonal-values",
+        description:
+          "BIR DO 018-2020 land valuation schedules per square meter by barangay.",
+      },
     ],
   },
   {
@@ -128,6 +134,7 @@ export const footerNavGroups: { heading: string; items: NavItem[] }[] = [
       { title: "Service Guide", href: "/services/guide" },
       { title: "Government Directory", href: "/government" },
       { title: "Barangays", href: "/barangays" },
+      { title: "BIR Zonal Values", href: "/barangays/zonal-values" },
       { title: "Emergency", href: "/emergency" },
     ],
   },

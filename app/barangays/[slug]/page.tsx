@@ -8,6 +8,7 @@ import {
   FileText,
   Landmark,
   MapPin,
+  MapPinHouse,
   PhoneCall,
 } from "lucide-react";
 import { BarangayMap } from "@/components/civic/barangay-map";
@@ -18,7 +19,8 @@ import { VerificationBadge } from "@/components/civic/verification-badge";
 import { ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { barangays, getBarangayBySlug } from "@/data/barangays/barangays";
-import { formatBarangayName } from "@/lib/format";
+import { getBarangayZonalInfo } from "@/data/zonal-values/pagsanjan";
+import { formatBarangayName, formatPesos } from "@/lib/format";
 import { canonical } from "@/lib/metadata";
 
 interface BarangayPageProps {
@@ -72,6 +74,21 @@ export default async function BarangayPage({ params }: BarangayPageProps) {
   if (!barangay) notFound();
 
   const { name, population2024, urbanRural, psgcCode, verification } = barangay;
+  const zonalInfo = getBarangayZonalInfo(barangay.slug);
+  const zonalSummary = zonalInfo
+    ? zonalInfo.matchStatus === "unsplit-poblacion"
+      ? `${zonalInfo.entries.length} shared POBLACION entries in BIR DO 018-2020 (Barangay I & II are not split individually; ${formatPesos(zonalInfo.minPhpPerSqm ?? 0)}–${formatPesos(zonalInfo.maxPhpPerSqm ?? 0)}/m²).`
+      : `${zonalInfo.entries.length} entries in BIR DO 018-2020 (${formatPesos(zonalInfo.minPhpPerSqm ?? 0)}–${formatPesos(zonalInfo.maxPhpPerSqm ?? 0)}/m²).`
+    : "Look up BIR DO 018-2020 zonal values per square meter.";
+  const localLinks = [
+    ...services,
+    {
+      href: `/barangays/zonal-values?barangay=${barangay.slug}`,
+      icon: MapPinHouse,
+      title: "BIR Zonal Values",
+      description: zonalSummary,
+    },
+  ];
 
   return (
     <div className="bg-white">
@@ -164,7 +181,7 @@ export default async function BarangayPage({ params }: BarangayPageProps) {
                 the hall’s address, phone number or list of officials.
               </p>
               <ul className="mt-4 divide-y divide-line border-y border-line">
-                {services.map(({ href, icon: Icon, title, description }) => (
+                {localLinks.map(({ href, icon: Icon, title, description }) => (
                   <li key={href}>
                     <Link
                       href={href}

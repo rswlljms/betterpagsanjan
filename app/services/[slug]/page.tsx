@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { PrintChecklist } from "@/components/civic/print-checklist";
 import { Breadcrumbs } from "@/components/civic/breadcrumbs";
+import { CivicNotice } from "@/components/civic/civic-notice";
 import { ServiceCard } from "@/components/civic/service-card";
 import { SourceAttribution } from "@/components/civic/source-attribution";
 import { VerificationBadge } from "@/components/civic/verification-badge";
@@ -225,6 +226,28 @@ export default async function ServicePage({ params }: ServicePageProps) {
                     ))}
                   </ul>
                 </section>
+              ) : null}
+
+              {service.slug === "real-property-tax" ? (
+                <CivicNotice
+                  title="Municipal RPT assessed value vs. BIR zonal values"
+                  titleAs="h3"
+                  links={[
+                    {
+                      label: "Look up BIR Zonal Values by barangay",
+                      href: "/barangays/zonal-values",
+                    },
+                  ]}
+                >
+                  <p>
+                    Municipal real property tax (amilyar) is computed from the
+                    Municipal Assessor’s assessed value, not BIR zonal values.
+                    BIR zonal values (DO 018-2020) are used separately by the
+                    Bureau of Internal Revenue for national property transfer
+                    taxes such as Capital Gains Tax, Estate Tax, and Donor’s
+                    Tax.
+                  </p>
+                </CivicNotice>
               ) : null}
 
               {service.processingTime ? (

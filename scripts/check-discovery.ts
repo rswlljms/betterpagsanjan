@@ -5,6 +5,7 @@ import {
   resolveLlmModel,
 } from "../lib/ask";
 import { barangays, findBarangays } from "../data/barangays/barangays";
+import { getBarangayZonalInfo } from "../data/zonal-values/pagsanjan";
 import { getConsultationStatus } from "../data/consultations";
 import { services } from "../data/services";
 import {
@@ -26,6 +27,7 @@ import { formatLongDate, formatMonthYear, formatPesos } from "../lib/format";
 import { findDirectoryEntries } from "../lib/government-directory";
 import { findNotices } from "../lib/procurement";
 import { findProjects } from "../lib/project-finder";
+import { findZonalEntries } from "../lib/zonal-values";
 import { observedAt } from "../components/civic/weather-card";
 import { POST } from "../app/api/ask/route";
 
@@ -239,11 +241,27 @@ const projectResults = (query: string) =>
 const directory = projectResults("");
 assert.equal(directory.contracts.length, 81);
 assert.equal(directory.funding.length, 15);
+assert.equal(directory.proposals.length, 7);
 assert.equal(
   projectResults("dataset=appropriations&year=2026").funding.length,
   14,
 );
 assert.equal(projectResults("dataset=implementations").funding.length, 0);
+assert.equal(projectResults("dataset=proposals").proposals.length, 7);
+assert.equal(projectResults("dataset=proposals").contracts.length, 0);
+assert.equal(projectResults("dataset=proposals").funding.length, 0);
+assert.equal(
+  projectResults("dataset=implementations&year=2026").contracts.length,
+  0,
+);
+assert.equal(
+  projectResults("dataset=proposals&q=Layugan").proposals[0]?.proposal?.held,
+  true,
+);
+assert.equal(
+  searchRecords(searchIndex, "Layugan Multi-Purpose 2027")[0]?.badge,
+  "FY2027 proposal",
+);
 assert.equal(projectResults("type=flood-control").contracts.length, 23);
 assert.equal(projectResults("type=water").contracts.length, 2);
 assert.equal(
@@ -277,6 +295,61 @@ assert.equal(
 assert.equal(
   searchRecords(searchIndex, "24DH0031")[0]?.href,
   "/projects/flood-24dh0031-river-control-pinagsanjan",
+);
+
+// BIR Zonal Values coverage across all 16 barangays and Poblacion unsplit rule.
+let matchedZonalBarangays = 0;
+let matchedZonalEntries = 0;
+let unsplitPoblacionBarangays = 0;
+for (const barangay of barangays) {
+  const info = getBarangayZonalInfo(barangay.slug);
+  assert.ok(info, barangay.slug);
+  if (barangay.slug === "barangay-i" || barangay.slug === "barangay-ii") {
+    unsplitPoblacionBarangays += 1;
+    assert.equal(info.matchStatus, "unsplit-poblacion");
+    assert.equal(info.entries.length, 33);
+  } else {
+    matchedZonalBarangays += 1;
+    matchedZonalEntries += info.entries.length;
+    assert.equal(info.matchStatus, "matched");
+    assert.ok(info.entries.length > 0, barangay.slug);
+  }
+}
+assert.equal(matchedZonalBarangays, 14);
+assert.equal(matchedZonalEntries, 80);
+assert.equal(unsplitPoblacionBarangays, 2);
+
+assert.equal(findZonalEntries(new URLSearchParams()).entries.length, 113);
+assert.equal(
+  findZonalEntries(new URLSearchParams("barangay=anibong&class=CR")).entries
+    .length,
+  0,
+);
+assert.equal(
+  findZonalEntries(new URLSearchParams("barangay=dingin&class=RR")).entries
+    .length,
+  0,
+);
+assert.equal(
+  findZonalEntries(new URLSearchParams("barangay=layugan&class=RR")).entries
+    .length,
+  0,
+);
+const poblacionZonal = findZonalEntries(
+  new URLSearchParams("barangay=barangay-i"),
+);
+assert.equal(poblacionZonal.barangayInfo?.matchStatus, "unsplit-poblacion");
+assert.equal(poblacionZonal.entries.length, 33);
+assert.equal(
+  findZonalEntries(new URLSearchParams("barangay=barangay-ii")).entries.length,
+  33,
+);
+assert.ok(
+  findZonalEntries(new URLSearchParams("q=mabini")).entries.length >= 1,
+);
+assert.equal(
+  searchRecords(searchIndex, "BIR zonal value")[0]?.href,
+  "/barangays/zonal-values",
 );
 assert.deepEqual(searchServices(services, ""), services);
 for (const record of searchIndex) {

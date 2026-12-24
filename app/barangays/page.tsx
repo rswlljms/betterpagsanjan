@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ArrowRight, FileText } from "lucide-react";
+import { ArrowRight, FileText, MapPinHouse } from "lucide-react";
 import { BarangayDirectory } from "@/components/civic/barangay-directory";
 import { BarangaySources } from "@/components/civic/barangay-sources";
 import { getPagsanjanMapGeometry } from "@/components/civic/civic-map-loader";
@@ -40,16 +40,28 @@ export default function BarangaysPage() {
               Pagsanjan’s {barangays.length} barangays.
             </p>
           </div>
-          <ButtonLink
-            href="/services/barangay-clearance"
-            variant="secondary"
-            size="sm"
-            className="w-fit border-link text-link hover:bg-primary-50"
-          >
-            <FileText aria-hidden className="size-4" />
-            Barangay clearance guide
-            <ArrowRight aria-hidden className="size-4" />
-          </ButtonLink>
+          <div className="flex flex-wrap gap-2">
+            <ButtonLink
+              href="/barangays/zonal-values"
+              variant="secondary"
+              size="sm"
+              className="w-fit border-link text-link hover:bg-primary-50"
+            >
+              <MapPinHouse aria-hidden className="size-4" />
+              BIR Zonal Values
+              <ArrowRight aria-hidden className="size-4" />
+            </ButtonLink>
+            <ButtonLink
+              href="/services/barangay-clearance"
+              variant="secondary"
+              size="sm"
+              className="w-fit border-link text-link hover:bg-primary-50"
+            >
+              <FileText aria-hidden className="size-4" />
+              Barangay clearance guide
+              <ArrowRight aria-hidden className="size-4" />
+            </ButtonLink>
+          </div>
         </Container>
       </header>
       <Container className="pt-6 pb-12">

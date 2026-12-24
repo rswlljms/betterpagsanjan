@@ -93,6 +93,26 @@ const pageRecords: SearchRecord[] = [
     keywords: ["barangay", "directory", "villages", "districts"],
   },
   {
+    id: "page-zonal-values",
+    title: "BIR Zonal Values",
+    type: "page",
+    description:
+      "Look up BIR Department Order No. 018-2020 land zonal values per square meter across Pagsanjan's 16 barangays.",
+    href: "/barangays/zonal-values",
+    keywords: [
+      "BIR",
+      "zonal value",
+      "zonal values",
+      "land value",
+      "DO 018-2020",
+      "RDO 55",
+      "property tax",
+      "capital gains",
+      "barangay",
+      "Poblacion",
+    ],
+  },
+  {
     id: "page-announcements",
     title: "Announcements",
     type: "page",
@@ -163,7 +183,7 @@ const pageRecords: SearchRecord[] = [
     title: "Projects",
     type: "page",
     description:
-      "Browse DPWH contracts, reported progress, contractors and national appropriations in Pagsanjan.",
+      "Browse DPWH contracts, national GAA appropriations, and FY2027 NEP vs. House Bill proposed projects in Pagsanjan.",
     href: "/projects",
     keywords: [
       "infrastructure",
@@ -171,6 +191,11 @@ const pageRecords: SearchRecord[] = [
       "ongoing",
       "completed",
       "flood control",
+      "FY2027",
+      "NEP",
+      "House Bill",
+      "HB 10858",
+      "proposals",
     ],
   },
   {
@@ -397,35 +422,68 @@ export const searchIndex: SearchRecord[] = [
     ].filter(Boolean),
     badge: doc.documentType === "ordinance" ? "Ordinance" : "Resolution",
   })),
-  ...projects.map((project): SearchRecord => ({
-    id: `project-${project.id}`,
-    title: project.dpwh
-      ? `${project.dpwh.contractId} · ${project.displayName ?? project.name}`
-      : (project.displayName ?? project.name),
-    type: "project",
-    description: project.description,
-    href: `/projects/${project.slug}`,
-    meta: project.dpwh?.contractor
-      ? `${project.year} · ${project.dpwh.contractor}`
-      : project.implementingOffice
-        ? `${project.year} · ${project.implementingOffice}`
-        : project.year,
-    verification: {
-      status: project.verification.status,
-      verifiedAt: project.verification.verifiedAt,
-    },
-    keywords: [
-      project.name,
-      project.year,
-      project.dpwh?.category ?? "",
-      project.dpwh?.contractor ?? "",
-      project.dpwh?.localComponentId ?? "",
-      project.status,
-      project.location ?? "",
-      project.implementingOffice ?? "",
-    ].filter(Boolean),
-    badge: project.dpwh ? "DPWH contract" : "Appropriation",
-  })),
+  ...projects.map((project): SearchRecord => {
+    if (project.proposal) {
+      return {
+        id: `project-${project.id}`,
+        title: project.displayName ?? project.name,
+        type: "project",
+        description: project.description,
+        href: `/projects/${project.slug}`,
+        meta: `FY2027 · ${project.proposal.office ?? "DA FMR annex"}`,
+        verification: {
+          status: project.verification.status,
+          verifiedAt: project.verification.verifiedAt,
+        },
+        keywords: [
+          project.name,
+          project.year,
+          "proposal",
+          "NEP",
+          "House Bill",
+          "HB 10858",
+          project.proposal.program,
+          project.proposal.pap ?? "",
+          project.proposal.groupLabel,
+          project.proposal.statusLabel,
+          project.status,
+          project.location ?? "",
+          project.implementingOffice ?? "",
+        ].filter(Boolean),
+        badge: "FY2027 proposal",
+      };
+    }
+
+    return {
+      id: `project-${project.id}`,
+      title: project.dpwh
+        ? `${project.dpwh.contractId} · ${project.displayName ?? project.name}`
+        : (project.displayName ?? project.name),
+      type: "project",
+      description: project.description,
+      href: `/projects/${project.slug}`,
+      meta: project.dpwh?.contractor
+        ? `${project.year} · ${project.dpwh.contractor}`
+        : project.implementingOffice
+          ? `${project.year} · ${project.implementingOffice}`
+          : project.year,
+      verification: {
+        status: project.verification.status,
+        verifiedAt: project.verification.verifiedAt,
+      },
+      keywords: [
+        project.name,
+        project.year,
+        project.dpwh?.category ?? "",
+        project.dpwh?.contractor ?? "",
+        project.dpwh?.localComponentId ?? "",
+        project.status,
+        project.location ?? "",
+        project.implementingOffice ?? "",
+      ].filter(Boolean),
+      badge: project.dpwh ? "DPWH contract" : "Appropriation",
+    };
+  }),
   ...transparencyRecords.map((record): SearchRecord => ({
     id: `transparency-${record.id}`,
     title: record.title,

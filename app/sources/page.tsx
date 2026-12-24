@@ -118,7 +118,12 @@ export default function SourcesPage() {
               },
               {
                 href: "/api/v1/projects",
-                label: "Appropriations and implementation records",
+                label:
+                  "DPWH contracts, GAA appropriations, and FY2027 proposals",
+              },
+              {
+                href: "/api/v1/zonal-values",
+                label: "BIR zonal values by barangay",
               },
               { href: "/api/v1/statistics", label: "Statistics" },
               { href: "/api/v1/sources", label: "Source registry" },

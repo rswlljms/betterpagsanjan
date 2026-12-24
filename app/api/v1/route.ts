@@ -24,6 +24,7 @@ export function GET() {
         { id: "transparency", href: "/api/v1/transparency" },
         { id: "procurement", href: "/api/v1/procurement" },
         { id: "projects", href: "/api/v1/projects" },
+        { id: "zonal-values", href: "/api/v1/zonal-values" },
         { id: "statistics", href: "/api/v1/statistics" },
         { id: "sources", href: "/api/v1/sources" },
       ],
