@@ -17,7 +17,11 @@ import {
   searchRecords,
   searchRecordsRanked,
 } from "../lib/search";
-import { foldAccents, searchServices } from "../lib/search-match";
+import {
+  foldAccents,
+  highlightSegments,
+  searchServices,
+} from "../lib/search-match";
 import { formatLongDate, formatMonthYear, formatPesos } from "../lib/format";
 import { findDirectoryEntries } from "../lib/government-directory";
 import { findNotices } from "../lib/procurement";
@@ -124,6 +128,28 @@ assert.equal(
   "/barangays/binan",
 );
 assert.equal(foldAccents("Biñan"), "binan");
+assert.deepEqual(highlightSegments("Barangay Biñan", "Binan"), [
+  { text: "Barangay ", match: false },
+  { text: "Biñan", match: true },
+]);
+assert.deepEqual(
+  highlightSegments(
+    "Business Permit (New Application)",
+    "How do I get a business permit?",
+  ),
+  [
+    { text: "Business", match: true },
+    { text: " ", match: false },
+    { text: "Permit", match: true },
+    { text: " (New Application)", match: false },
+  ],
+);
+const tricycleOrdinance = searchRecords(searchIndex, "05-2026")[0];
+assert.equal(
+  tricycleOrdinance?.title,
+  "Temporary emergency fare matrix for motorized tricycles",
+);
+assert.equal(tricycleOrdinance?.meta, "Municipal Ordinance No. 05-2026");
 
 // Blank or whitespace LLM_MODEL values must fall back to the default model.
 assert.equal(resolveLlmModel(undefined), DEFAULT_LLM_MODEL);

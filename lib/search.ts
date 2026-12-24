@@ -12,7 +12,12 @@ import { formatBarangayName, formatLongDate } from "@/lib/format";
 
 import type { Verification } from "@/types/civic";
 import { searchRecordsRanked } from "./search-match";
-export { searchRecords, searchRecordsRanked } from "./search-match";
+export {
+  highlightSegments,
+  searchRecords,
+  searchRecordsRanked,
+  type HighlightSegment,
+} from "./search-match";
 
 export type SearchResultType =
   | "service"
@@ -33,7 +38,16 @@ export interface SearchRecord {
   href: string;
   keywords: string[];
   badge?: string;
+  /** Quiet factual context line shown under the snippet (e.g. office, ordinance no.). */
+  meta?: string;
   verification?: Pick<Verification, "status" | "verifiedAt">;
+}
+
+function formatDocumentNumber(value: string): string {
+  if (value !== value.toUpperCase()) return value;
+  return value
+    .toLowerCase()
+    .replace(/\b([a-z])/g, (letter) => letter.toUpperCase());
 }
 
 const pageRecords: SearchRecord[] = [
@@ -317,6 +331,7 @@ export const searchIndex: SearchRecord[] = [
         service.office?.name ?? "",
       ].filter(Boolean),
       badge: category?.name,
+      meta: service.office?.name,
       verification: {
         status: service.verification.status,
         verifiedAt: service.verification.verifiedAt,
@@ -329,6 +344,7 @@ export const searchIndex: SearchRecord[] = [
     type: "office",
     description: office.description,
     href: `/government#office-${office.id}`,
+    meta: office.address,
     verification: {
       status: office.verification.status,
       verifiedAt: office.verification.verifiedAt,
@@ -342,26 +358,33 @@ export const searchIndex: SearchRecord[] = [
     type: "barangay",
     description: barangay.description ?? "Barangay of Pagsanjan, Laguna.",
     href: `/barangays/${barangay.slug}`,
+    meta: barangay.psgcCode ? `PSGC ${barangay.psgcCode}` : undefined,
     verification: {
       status: barangay.verification.status,
       verifiedAt: barangay.verification.verifiedAt,
     },
-    keywords: ["barangay", "pagsanjan"],
+    keywords: ["barangay", "pagsanjan", barangay.psgcCode ?? ""].filter(
+      Boolean,
+    ),
   })),
   ...legislativeDocuments.map((doc): SearchRecord => ({
     id: `legislative-${doc.id}`,
-    title: doc.number ? `${doc.number} — ${doc.title}` : doc.title,
+    title:
+      doc.shortTitle ??
+      (doc.number ? `${doc.number} — ${doc.title}` : doc.title),
     type: "legislative",
     description: doc.summary,
     href:
       doc.documentType === "ordinance"
         ? `/ordinances/${doc.slug}`
         : `/resolutions/${doc.slug}`,
+    meta: doc.number ? formatDocumentNumber(doc.number) : undefined,
     verification: {
       status: doc.verification.status,
       verifiedAt: doc.verification.verifiedAt,
     },
     keywords: [
+      doc.title,
       doc.documentType,
       doc.number ?? "",
       doc.year ?? "",
@@ -377,6 +400,11 @@ export const searchIndex: SearchRecord[] = [
     type: "project",
     description: project.description,
     href: `/projects/${project.slug}`,
+    meta: project.dpwh?.contractor
+      ? `${project.year} · ${project.dpwh.contractor}`
+      : project.implementingOffice
+        ? `${project.year} · ${project.implementingOffice}`
+        : project.year,
     verification: {
       status: project.verification.status,
       verifiedAt: project.verification.verifiedAt,
@@ -399,6 +427,7 @@ export const searchIndex: SearchRecord[] = [
     type: "transparency",
     description: record.description,
     href: `/transparency/${record.slug}`,
+    meta: record.year,
     verification: {
       status: record.verification.status,
       verifiedAt: record.verification.verifiedAt,

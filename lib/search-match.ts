@@ -90,6 +90,85 @@ export function foldAccents(value: string): string {
   return value.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 }
 
+export interface HighlightSegment {
+  text: string;
+  match: boolean;
+}
+
+/**
+ * Splits `text` into plain and matched runs for the meaningful terms in
+ * `query`, matching accent-insensitively (e.g. "binan" highlights "Biñan")
+ * without touching HTML strings.
+ */
+export function highlightSegments(
+  text: string,
+  query: string,
+): HighlightSegment[] {
+  const rawTerms = tokens(query);
+  const meaningful = rawTerms.filter((term) => !stopwords.has(term));
+  const terms = (meaningful.length ? meaningful : rawTerms)
+    .filter((term) => term.length > 1)
+    .sort((a, b) => b.length - a.length);
+  if (!terms.length || !text) return [{ text, match: false }];
+
+  // Build an accent-folded string alongside a map back to original UTF-16 indices.
+  const chars = Array.from(text);
+  let folded = "";
+  const charStarts: number[] = [];
+  const charEnds: number[] = [];
+  let offset = 0;
+  for (const ch of chars) {
+    const piece = foldAccents(ch);
+    for (let i = 0; i < piece.length; i++) {
+      charStarts.push(offset);
+      charEnds.push(offset + ch.length);
+    }
+    folded += piece;
+    offset += ch.length;
+  }
+
+  const ranges: [number, number][] = [];
+  for (const term of terms) {
+    let from = 0;
+    while (from < folded.length) {
+      const idx = folded.indexOf(term, from);
+      if (idx === -1) break;
+      const start = charStarts[idx];
+      const end = charEnds[idx + term.length - 1];
+      if (start !== undefined && end !== undefined) {
+        ranges.push([start, end]);
+      }
+      from = idx + term.length;
+    }
+  }
+  if (!ranges.length) return [{ text, match: false }];
+
+  ranges.sort((a, b) => a[0] - b[0] || b[1] - a[1]);
+  const merged: [number, number][] = [];
+  for (const [start, end] of ranges) {
+    const prev = merged[merged.length - 1];
+    if (prev && start <= prev[1]) {
+      prev[1] = Math.max(prev[1], end);
+    } else {
+      merged.push([start, end]);
+    }
+  }
+
+  const segments: HighlightSegment[] = [];
+  let cursor = 0;
+  for (const [start, end] of merged) {
+    if (start > cursor) {
+      segments.push({ text: text.slice(cursor, start), match: false });
+    }
+    segments.push({ text: text.slice(start, end), match: true });
+    cursor = end;
+  }
+  if (cursor < text.length) {
+    segments.push({ text: text.slice(cursor), match: false });
+  }
+  return segments;
+}
+
 function tokens(query: string) {
   // Keep internal separators so ordinance numbers and project IDs stay precise.
   return [
