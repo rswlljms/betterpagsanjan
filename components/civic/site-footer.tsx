@@ -145,7 +145,7 @@ export function SiteFooter() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="bp-footer-surface relative mt-14 border-t-2 border-gold text-primary-100 sm:mt-20">
+    <footer className="bp-footer-surface relative border-t-2 border-gold pb-[env(safe-area-inset-bottom)] text-primary-100">
       {/* Band 1: Asymmetric civic identity (left) + verified contact ledger (right) */}
       <Container className="pt-12 pb-10 sm:pt-16 sm:pb-12">
         <div className="grid gap-10 lg:grid-cols-[1.05fr_1fr] lg:items-start lg:gap-14">
