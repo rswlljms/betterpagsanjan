@@ -13,6 +13,7 @@
     "check:rate-limit": "tsx scripts/check-rate-limit.ts",
     "check:links": "tsx scripts/audit-civic-links.ts",
     "check:announcements": "node scripts/check-announcements.mjs",
+    "sync:bettergov": "tsx scripts/sync-bettergov.ts",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "prepare": "husky",

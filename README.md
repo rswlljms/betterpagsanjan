@@ -264,6 +264,37 @@ carries the source's `completionDate`, which may be scheduled or actual.
 Preserve discrepancies between progress and status. Run `npm run check:data`
 and `npm run check:discovery` after review.
 
+## Offline BetterGov sync & review
+
+`npm run sync:bettergov` (`scripts/sync-bettergov.ts`) is a manual, offline-capable
+review helper for BetterGov open-data snapshots covering Pagsanjan (`0403419000`).
+It never runs during Next.js builds, runtime rendering, or CI.
+
+```bash
+npm run sync:bettergov -- --help
+npm run sync:bettergov -- --dataset all
+npm run sync:bettergov -- --input ./local-bettergov-export --out-dir .sync-staging
+npm run sync:bettergov -- --dataset zonal-values --apply
+```
+
+- **Dry-run by default:** Stages normalized JSON (`hgab-2027.staged.json`,
+  `zonal-values.staged.json`, `dpwh-status.staged.json`) and a Markdown diff
+  report (`sync-report.md`) in `--out-dir` (default `.sync-staging/`, ignored by
+  git and Prettier).
+- **Offline mode (`--input <dir>`):** Reads local `hgab-2027.json`,
+  `zonal-0403419000.json`, and/or `dpwh-0403419000.json` exports without
+  network requests.
+- **Strict validation:** Preserves `held: true` and `flags` on FY2027 NEP vs.
+  House Bill 10858 proposals, percent-encodes `sourceAttachmentUrl`, keeps BIR
+  DO 018-2020 `POBLACION` rows marked `unsplit-poblacion` (never splitting
+  Barangay I vs. Barangay II), logs `fy2026Count: 0` when DPWH has no FY2026
+  implementation contracts, and never invents amounts or overwrites
+  `data/projects/dpwh-records.json` with empty or fabricated rows.
+- **`--apply`:** Writes Prettier-formatted JSON to
+  `data/projects/proposals-records.json` and/or `data/zonal-values/records.json`
+  only after human review; follow with `npm run check:data` and
+  `npm run check:discovery`.
+
 ## Data integrity checks
 
 `npm run check:data` validates the structured data without any network access.
