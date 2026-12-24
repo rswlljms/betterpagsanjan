@@ -99,6 +99,12 @@ for (const [query, year] of [
   ["municipal deficit 2019", "2019"],
   ["assets 2003", "2003"],
   ["kita at gastos 2024", "2024"],
+  ["COA audit opinion 2025", "2025"],
+  ["qualified audit findings 2022", "2022"],
+  ["unmodified opinion 2023", "2023"],
+  ["cash flow 2025", "2025"],
+  ["cash flow 2007", "2007"],
+  ["barangay finances 2025", "2025"],
 ]) {
   assert.equal(
     searchRecords(searchIndex, query)[0]?.href,

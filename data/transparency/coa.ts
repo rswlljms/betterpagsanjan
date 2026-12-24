@@ -2,14 +2,29 @@ import { getSource } from "@/data/sources";
 import { formatLongDate, formatPesos } from "@/lib/format";
 import type { MunicipalFinance, TransparencyRecord } from "@/types/civic";
 
+const COA_PDF_BASE = "https://audits-assets.bettergov.ph/pdfs/lgu";
+
+/** Build a direct BetterGov-hosted COA PDF URL pinned to a PDF page number. */
+export function coaPdfUrl(
+  year: number | string,
+  volume: string,
+  pdfPage: number,
+): string {
+  return `${COA_PDF_BASE}/${year}_Volume_${volume}.pdf#page=${pdfPage}`;
+}
+
 /**
  * Pagsanjan, Laguna (PSGC 0403419000, BetterGov lgu_id 458). Locate the
- * municipal rows with dataset 45, then transcribe the cited COA PDFs.
- * Keep original precision, signed adjustments and reported totals. In
- * 2002–07 COA separates deferred credits and financial expenses, while the
- * extract folds them into liabilities and expenses. The 2003 asset value
- * comes from the balance sheet. Some later PDFs retain centavos omitted
- * from the extract. See README for how to review a new year.
+ * municipal rows with dataset 45, then transcribe the cited COA PDFs
+ * directly — including Volume I/III financial profiles and cash flows,
+ * Volume II/III audit opinions and summarized findings, and Barangay
+ * Financial Profile tables. Keep original precision, signed adjustments,
+ * reported totals, and verbatim COA finding text. In 2002–07 COA separates
+ * deferred credits and financial expenses, while the extract folds them
+ * into liabilities and expenses. The 2003 asset total and 2007 cash flow
+ * schedule come directly from the COA PDFs. CY 2019 omits barangay totals
+ * because COA's printed Laguna table shifts financial columns across
+ * municipality rows. See README for how to review a new year.
  */
 function report(year: number, verifiedAt: string, profile: MunicipalFinance) {
   const {
@@ -19,6 +34,9 @@ function report(year: number, verifiedAt: string, profile: MunicipalFinance) {
     separateStatements,
     incomeLabel,
     netResultPhp,
+    cashFlow,
+    auditOpinion,
+    barangayAggregate,
   } = profile;
   const slug = `coa-${year}`;
   const result =
@@ -27,29 +45,74 @@ function report(year: number, verifiedAt: string, profile: MunicipalFinance) {
         ? "a deficit"
         : "a surplus"
       : "net income";
+  const opinionClause =
+    auditOpinion?.opinion === "Unmodified"
+      ? "issued an unmodified audit opinion and "
+      : auditOpinion?.opinion === "Qualified"
+        ? "issued a qualified audit opinion and "
+        : "";
   const pages = separateStatements
     ? `Income and expenses on printed pages ${printedPage}–${printedPage + 1} (PDF ${pdfPage}–${pdfPage + 1}). Balance sheet on printed pages ${separateStatements.balanceSheetPrintedPage}–${separateStatements.balanceSheetPrintedPage + 1} (PDF ${separateStatements.balanceSheetPdfPage}–${separateStatements.balanceSheetPdfPage + 1}).`
     : `Municipal financial profile on printed page ${printedPage} (PDF page ${pdfPage}).`;
+  const cashFlowNote = cashFlow?.separateSchedule
+    ? `Cash flow statement on printed page ${cashFlow.separateSchedule.printedPage} (PDF page ${cashFlow.separateSchedule.pdfPage}).`
+    : null;
+  const auditNote = auditOpinion
+    ? `Audit opinion in Volume ${auditOpinion.volume}, printed ${
+        auditOpinion.endPrintedPage && auditOpinion.endPdfPage
+          ? `pages ${auditOpinion.printedPage}–${auditOpinion.endPrintedPage} (PDF ${auditOpinion.pdfPage}–${auditOpinion.endPdfPage})`
+          : `page ${auditOpinion.printedPage} (PDF page ${auditOpinion.pdfPage})`
+      }.`
+    : null;
+  const barangayNote = barangayAggregate
+    ? `Barangay financial profile in Volume ${barangayAggregate.volume}, printed page ${barangayAggregate.printedPage} (PDF page ${barangayAggregate.pdfPage}).`
+    : null;
+
+  const keywords = [
+    "financial statements",
+    "income",
+    "expenses",
+    "assets",
+    "liabilities",
+    "equity",
+    "kita",
+    "gastos",
+    "pananalapi",
+    ...(cashFlow
+      ? ["cash flow", "cash balance", "ending cash", "daloy ng pera"]
+      : []),
+    ...(auditOpinion
+      ? [
+          "audit opinion",
+          "coa audit",
+          "audit findings",
+          auditOpinion.opinion.toLowerCase(),
+          ...(auditOpinion.opinion === "Unmodified" ? ["unqualified"] : []),
+          ...(auditOpinion.findings.length > 0
+            ? ["findings", "observations"]
+            : []),
+        ]
+      : []),
+    ...(barangayAggregate?.status === "reported"
+      ? [
+          "barangay finances",
+          "barangay aggregate",
+          "barangays",
+          "pananalapi ng barangay",
+        ]
+      : []),
+  ];
+
   return {
     id: slug,
     slug,
     title: `Pagsanjan municipal finances, ${year} — COA annual report`,
     category: "financial",
     year: String(year),
-    description: `For ${year}, the Commission on Audit reported municipal ${incomeLabel.toLowerCase()} of ${formatPesos(profile.incomePhp)} and ${result} of ${formatPesos(Math.abs(netResultPhp))}.`,
+    description: `For ${year}, the Commission on Audit ${opinionClause}reported municipal ${incomeLabel.toLowerCase()} of ${formatPesos(profile.incomePhp)} and ${result} of ${formatPesos(Math.abs(netResultPhp))}.`,
     municipalFinance: profile,
-    keywords: [
-      "financial statements",
-      "income",
-      "expenses",
-      "assets",
-      "liabilities",
-      "equity",
-      "kita",
-      "gastos",
-      "pananalapi",
-    ],
-    documentUrl: `https://audits-assets.bettergov.ph/pdfs/lgu/${year}_Volume_${volume}.pdf#page=${pdfPage}`,
+    keywords,
+    documentUrl: coaPdfUrl(year, volume, pdfPage),
     verification: {
       status: "verified",
       sourceId: "coa-lgu-financial-reports",
@@ -57,11 +120,18 @@ function report(year: number, verifiedAt: string, profile: MunicipalFinance) {
       verifiedAt,
       note: [
         `COA Annual Financial Report, CY ${year}, Volume ${volume}. ${pages}`,
-        "Checked against the Pagsanjan, Laguna row in the report hosted by BetterGov.PH.",
+        cashFlowNote,
+        auditNote,
+        barangayNote,
+        "Checked directly against the Pagsanjan, Laguna rows in the COA reports hosted by BetterGov.PH.",
         separateStatements &&
           "BetterGov’s data table combines financial expenses with operating expenses and deferred credits with liabilities. We show the separate amounts printed by COA.",
         year === 2003 &&
-          "COA’s balance sheet supplies the asset total missing from the data table.",
+          "COA’s balance sheet supplies the asset total missing from BetterGov’s data table.",
+        year === 2007 &&
+          "COA’s cash flow schedule supplies the 2007 cash flow missing from BetterGov’s data table.",
+        barangayAggregate?.status === "misaligned" &&
+          "2019 barangay totals are omitted because COA’s printed Laguna table shifts financial columns across municipality rows.",
         profile.sourceUnit === "pesos" &&
           "We retain the centavos omitted from BetterGov’s data table.",
       ]
@@ -73,7 +143,7 @@ function report(year: number, verifiedAt: string, profile: MunicipalFinance) {
 }
 
 export const coaReports = [
-  report(2025, "2026-12-17", {
+  report(2025, "2026-12-24", {
     volume: "I",
     pdfPage: 227,
     printedPage: 203,
@@ -89,8 +159,37 @@ export const coaReports = [
     assetsPhp: 385_555_000,
     liabilitiesPhp: 100_063_000,
     equityPhp: 285_492_000,
+    cashFlow: {
+      beginningPhp: 92_978_000,
+      netChangePhp: 64_782_000,
+      endingPhp: 157_759_000,
+    },
+    auditOpinion: {
+      opinion: "Unmodified",
+      reportedLabel: "Unmodified",
+      volume: "II",
+      pdfPage: 146,
+      printedPage: 142,
+      findings: [],
+    },
+    barangayAggregate: {
+      volume: "I",
+      pdfPage: 277,
+      printedPage: 252,
+      totalBarangays: 16,
+      status: "reported",
+      reportingBarangays: 15,
+      sourceUnit: "thousand pesos",
+      incomeLabel: "Income",
+      incomePhp: 91_387_000,
+      expensesPhp: 81_290_000,
+      netResultPhp: 10_097_000,
+      assetsPhp: 106_489_000,
+      liabilitiesPhp: 5_949_000,
+      equityPhp: 100_540_000,
+    },
   }),
-  report(2024, "2026-12-17", {
+  report(2024, "2026-12-24", {
     volume: "I",
     pdfPage: 200,
     printedPage: 179,
@@ -105,8 +204,37 @@ export const coaReports = [
     assetsPhp: 311_141_000,
     liabilitiesPhp: 95_109_000,
     equityPhp: 216_032_000,
+    cashFlow: {
+      beginningPhp: 87_806_000,
+      netChangePhp: 5_172_000,
+      endingPhp: 92_978_000,
+    },
+    auditOpinion: {
+      opinion: "Unmodified",
+      reportedLabel: "Unmodified",
+      volume: "II",
+      pdfPage: 194,
+      printedPage: 190,
+      findings: [],
+    },
+    barangayAggregate: {
+      volume: "I",
+      pdfPage: 252,
+      printedPage: 230,
+      totalBarangays: 16,
+      status: "reported",
+      reportingBarangays: 16,
+      sourceUnit: "thousand pesos",
+      incomeLabel: "Income",
+      incomePhp: 81_324_000,
+      expensesPhp: 70_302_000,
+      netResultPhp: 11_021_000,
+      assetsPhp: 102_378_000,
+      liabilitiesPhp: 5_980_000,
+      equityPhp: 96_399_000,
+    },
   }),
-  report(2023, "2026-12-17", {
+  report(2023, "2026-12-24", {
     volume: "I",
     pdfPage: 194,
     printedPage: 172,
@@ -121,8 +249,37 @@ export const coaReports = [
     assetsPhp: 304_562_000,
     liabilitiesPhp: 97_655_000,
     equityPhp: 206_907_000,
+    cashFlow: {
+      beginningPhp: 87_119_000,
+      netChangePhp: 687_000,
+      endingPhp: 87_806_000,
+    },
+    auditOpinion: {
+      opinion: "Unmodified",
+      reportedLabel: "Unmodified",
+      volume: "II",
+      pdfPage: 146,
+      printedPage: 142,
+      findings: [],
+    },
+    barangayAggregate: {
+      volume: "I",
+      pdfPage: 246,
+      printedPage: 223,
+      totalBarangays: 16,
+      status: "reported",
+      reportingBarangays: 16,
+      sourceUnit: "thousand pesos",
+      incomeLabel: "Income",
+      incomePhp: 76_162_000,
+      expensesPhp: 66_472_000,
+      netResultPhp: 9_690_000,
+      assetsPhp: 93_095_000,
+      liabilitiesPhp: 8_359_000,
+      equityPhp: 84_736_000,
+    },
   }),
-  report(2022, "2026-12-17", {
+  report(2022, "2026-12-24", {
     volume: "I",
     pdfPage: 143,
     printedPage: 126,
@@ -137,8 +294,48 @@ export const coaReports = [
     assetsPhp: 290_697_000,
     liabilitiesPhp: 87_965_000,
     equityPhp: 202_732_000,
+    cashFlow: {
+      beginningPhp: 83_004_000,
+      netChangePhp: 4_115_000,
+      endingPhp: 87_119_000,
+    },
+    auditOpinion: {
+      opinion: "Qualified",
+      reportedLabel: "Qualified/Modified",
+      volume: "II",
+      pdfPage: 157,
+      printedPage: 153,
+      endPdfPage: 158,
+      endPrintedPage: 154,
+      findings: [
+        {
+          pdfPage: 157,
+          text: "Accuracy of the balances of Real Property Tax (RPT)/ Special Education Tax (SET) Receivable accounts and their corresponding Deferred RPT/SET Income accounts reported at a balance of ₱12,810,078.37, respectively as of year-end were doubtful due to: a) Amount set-up as RPT/SET Receivable at the beginning of the year was based on Summary of Assessments per Barangay furnished by the Municipal Treasurer’s Office to the Municipal Accounting Office. b) RPT/SET Receivables were not supported with Subsidiary Ledgers. c) Year-end balances of the RPT Receivables presented in the Statement of Financial Position did not reconcile with the Certified List of all Real Property Tax Delinquencies reported by the Municipal Treasurer’s Office with a noted discrepancy amounting ₱1,273,361.03.",
+        },
+        {
+          pdfPage: 158,
+          text: "Failure to avail the one-time cleansing of the Property, Plant and Equipment account.",
+        },
+      ],
+    },
+    barangayAggregate: {
+      volume: "I",
+      pdfPage: 204,
+      printedPage: 186,
+      totalBarangays: 16,
+      status: "reported",
+      reportingBarangays: 16,
+      sourceUnit: "thousand pesos",
+      incomeLabel: "Income",
+      incomePhp: 82_747_000,
+      expensesPhp: 68_104_000,
+      netResultPhp: 14_643_000,
+      assetsPhp: 84_790_000,
+      liabilitiesPhp: 7_323_000,
+      equityPhp: 77_467_000,
+    },
   }),
-  report(2021, "2026-12-17", {
+  report(2021, "2026-12-24", {
     volume: "I",
     pdfPage: 137,
     printedPage: 116,
@@ -153,8 +350,56 @@ export const coaReports = [
     assetsPhp: 305_819_000,
     liabilitiesPhp: 99_932_000,
     equityPhp: 205_887_000,
+    cashFlow: {
+      beginningPhp: 67_499_000,
+      netChangePhp: 15_505_000,
+      endingPhp: 83_004_000,
+    },
+    auditOpinion: {
+      opinion: "Qualified",
+      reportedLabel: "Qualified / Modified",
+      volume: "II",
+      pdfPage: 172,
+      printedPage: 168,
+      endPdfPage: 173,
+      endPrintedPage: 169,
+      findings: [
+        {
+          pdfPage: 172,
+          text: "Accuracy and reliability of the PPE accounts amounting to ₱187,318,136.30 as of December 31, 2021 is doubtful due to the variance of (₱2,859,279.69) between inventory report and accounting records;",
+        },
+        {
+          pdfPage: 172,
+          text: "Reliability, accuracy and completeness of the reported CIP in the financial statements totaling ₱38,251,585.23 for Calendar Year (CY) 2021 is doubtful due to the variance of ₱35,132,892.83 between accounting and engineering reports, thus, affecting the fair presentation of the financial position of the Municipality;",
+        },
+        {
+          pdfPage: 172,
+          text: "Due from and Due to LGUs - Laguna Province showed receivable and payable balances of ₱113,437.27 and ₱1,360,910.71, respectively, while their reciprocal accounts recorded in the books of the Provincial Government of Laguna have balances of ₱1,003,317.38 and ₱1,240,737.36, resulting in discrepancies amounting to ₱889,880.11 and (₱120,173.35), thereby casting doubt as to accuracy and correctness of the balance of receivables reported in the financial statements; and,",
+        },
+        {
+          pdfPage: 173,
+          text: "Receivables - Others totaling ₱76,247.22 has remained outstanding and dormant for more than 25 years, thus, casting doubt on the reliability of reported balance of receivables which affect the fair presentation of financial statements and no Allowance for Impairment was set up for the Receivables - Others for recognition of any impairment loss that may be incurred thereof, thereby overstating the asset account in the financial statements.",
+        },
+      ],
+    },
+    barangayAggregate: {
+      volume: "I",
+      pdfPage: 184,
+      printedPage: 162,
+      totalBarangays: 16,
+      status: "reported",
+      reportingBarangays: 16,
+      sourceUnit: "thousand pesos",
+      incomeLabel: "Income",
+      incomePhp: 59_148_000,
+      expensesPhp: 50_384_000,
+      netResultPhp: 8_764_000,
+      assetsPhp: 67_740_000,
+      liabilitiesPhp: 4_930_000,
+      equityPhp: 62_809_000,
+    },
   }),
-  report(2020, "2026-12-17", {
+  report(2020, "2026-12-24", {
     volume: "I",
     pdfPage: 150,
     printedPage: 128,
@@ -169,8 +414,68 @@ export const coaReports = [
     assetsPhp: 258_061_000,
     liabilitiesPhp: 79_969_000,
     equityPhp: 178_092_000,
+    cashFlow: {
+      beginningPhp: 73_249_000,
+      netChangePhp: -5_750_000,
+      endingPhp: 67_499_000,
+    },
+    auditOpinion: {
+      opinion: "Qualified",
+      reportedLabel: "Qualified",
+      volume: "II",
+      pdfPage: 198,
+      printedPage: 194,
+      endPdfPage: 199,
+      endPrintedPage: 195,
+      findings: [
+        {
+          pdfPage: 198,
+          text: "The accuracy and reliability of Property, Plant and Equipment (PPE) accounts of ₱268.781 million as December 31, 2020 is doubtful due to: a) variance of ₱67.305 million between the inventory report and accounting records and not updated Property Equipment Card (PECs) and Property, Plant and Equipment Ledger Card (PPELCs) by the General Services Office and the Accounting Section; b) inclusion of small tangible items totaling ₱481,550.52; and c) misclassified PPE costing ₱1.507 million, thus, affecting the fair presentation of the account’s balance presented in the Statement of Financial Position;",
+        },
+        {
+          pdfPage: 198,
+          text: "The Municipality’s reported balance of Due to LGUs under the General Fund amounting to ₱5.236 million as of December 31, 2020 was overstated by ₱3.857 million, due to the inclusion of other obligations and income erroneously classified under the account, thus, adversely affected the fair presentation of the account in the Financial Statements;",
+        },
+        {
+          pdfPage: 198,
+          text: "Receivables from officers and employees amounting to ₱1.626 million were not set up while collections of ₱476,121.00 were not recognized as revenue from sale of Municipal lot to selected personnel of the Municipality and awarded lots were still included in the Land account, thus, understating the Receivables account and Income account in the Financial Statements;",
+        },
+        {
+          pdfPage: 198,
+          text: "The year-end balance of the Cash in Bank – Local Currency Current Account presented in the Statement of Financial Position at ₱67.498 million was doubtful due to a negative difference of ₱2.088 million between the Subsidiary Ledger and the Cashbook, thus, affecting the fair presentation of the account in the financial statements;",
+        },
+        {
+          pdfPage: 198,
+          text: "The accounts Due from and Due to LGUs – Laguna Province showed receivable and payable balances of ₱113,437.27 and ₱1.363 million, respectively, while their reciprocal accounts recorded in the books of the Provincial Government of Laguna have balances of ₱1.035 million and ₱782,865.04, resulting in discrepancies amounting to ₱921,880.11 and ₱(580,528.14), thereby, casting doubt as to accuracy and correctness of the balance of receivables reported in the Financial Statements;",
+        },
+        {
+          pdfPage: 199,
+          text: "The reciprocal accounts Due from Other Funds and Due to Other Funds showed a difference of ₱725,786.39, thus, affecting the reliability of the accounts reported in the Financial Statements; and",
+        },
+        {
+          pdfPage: 199,
+          text: "The balance of Trust Liabilities – Disaster Risk Reduction and Management Fund (DRRMF) in the Trust Fund books totaling ₱148,410.32 was not reconciled with the Notes to Financial Statements totaling ₱2.098 million, with a difference of ₱1.950 million due to the unrecorded current year unutilized balance and the continuing appropriations, thus, resulting in the understatement of the Trust Liabilities account in the Financial Statements.",
+        },
+      ],
+    },
+    barangayAggregate: {
+      volume: "I",
+      pdfPage: 196,
+      printedPage: 173,
+      totalBarangays: 16,
+      status: "reported",
+      reportingBarangays: 16,
+      sourceUnit: "thousand pesos",
+      incomeLabel: "Income",
+      incomePhp: 61_236_000,
+      expensesPhp: 56_167_000,
+      netResultPhp: 5_069_000,
+      assetsPhp: 62_109_000,
+      liabilitiesPhp: 3_017_000,
+      equityPhp: 59_092_000,
+    },
   }),
-  report(2019, "2026-12-17", {
+  report(2019, "2026-12-24", {
     volume: "I",
     pdfPage: 134,
     printedPage: 113,
@@ -183,8 +488,30 @@ export const coaReports = [
     assetsPhp: 239_374_000,
     liabilitiesPhp: 98_132_000,
     equityPhp: 141_242_000,
+    cashFlow: {
+      beginningPhp: 96_797_000,
+      netChangePhp: -23_548_000,
+      endingPhp: 73_249_000,
+    },
+    auditOpinion: {
+      opinion: "Not printed",
+      reportedLabel: null,
+      volume: "II",
+      pdfPage: 147,
+      printedPage: 143,
+      findings: [],
+      note: "COA’s printed Volume II table leaves both the Audit Opinion and Reasons cells blank for Pagsanjan in CY 2019 (row 16). BetterPagsanjan does not infer an opinion when the published table is blank.",
+    },
+    barangayAggregate: {
+      volume: "I",
+      pdfPage: 184,
+      printedPage: 162,
+      totalBarangays: 16,
+      status: "misaligned",
+      note: "COA’s printed CY 2019 Barangay Financial Profile for Laguna shifts the financial columns upward by two rows relative to the municipality names, placing an 8-barangay row beside Pagsanjan. Figures are omitted here rather than misattributed.",
+    },
   }),
-  report(2018, "2026-12-17", {
+  report(2018, "2026-12-24", {
     volume: "I",
     pdfPage: 150,
     printedPage: 128,
@@ -197,8 +524,43 @@ export const coaReports = [
     assetsPhp: 260_123_000,
     liabilitiesPhp: 120_368_000,
     equityPhp: 139_756_000,
+    cashFlow: {
+      beginningPhp: 89_726_000,
+      netChangePhp: 7_072_000,
+      endingPhp: 96_797_000,
+    },
+    auditOpinion: {
+      opinion: "Qualified",
+      reportedLabel: "Qualified",
+      volume: "II",
+      pdfPage: 140,
+      printedPage: 136,
+      findings: [
+        {
+          pdfPage: 140,
+          text: "Discrepancy in reporting the Property, Plant and Equipment (PPE) between the Report on the Physical Count of Property, Plant and Equipment (RPCPPE) and accounting records by P88.636 million, thus, casting doubt on the proper valuation and existence of the PPE account recorded at P.404 million as of December 31, 2018.",
+          note: "COA’s published Volume II PDF prints “P.404 million” verbatim; BetterPagsanjan preserves the published text without altering the figure.",
+        },
+      ],
+    },
+    barangayAggregate: {
+      volume: "I",
+      pdfPage: 202,
+      printedPage: 179,
+      totalBarangays: 16,
+      status: "reported",
+      reportingBarangays: 16,
+      sourceUnit: "thousand pesos",
+      incomeLabel: "Income",
+      incomePhp: 52_624_000,
+      expensesPhp: 46_382_000,
+      netResultPhp: 6_242_000,
+      assetsPhp: 26_471_000,
+      liabilitiesPhp: 2_181_000,
+      equityPhp: 24_290_000,
+    },
   }),
-  report(2017, "2026-12-17", {
+  report(2017, "2026-12-24", {
     volume: "I",
     pdfPage: 149,
     printedPage: 126,
@@ -211,8 +573,42 @@ export const coaReports = [
     assetsPhp: 228_418_000,
     liabilitiesPhp: 90_914_000,
     equityPhp: 137_504_000,
+    cashFlow: {
+      beginningPhp: 55_736_000,
+      netChangePhp: 33_990_000,
+      endingPhp: 89_726_000,
+    },
+    auditOpinion: {
+      opinion: "Qualified",
+      reportedLabel: "Qualified/Modified",
+      volume: "II",
+      pdfPage: 167,
+      printedPage: 163,
+      findings: [
+        {
+          pdfPage: 167,
+          text: "There was discrepancy in reporting the Property, Plant and Equipment (PPE) between the Report on the Physical Count of Property, Plant and Equipment (RPCPPE) and accounting records by P103,239,528.86, contrary to Section 114 of the New Government Accounting System (NGAS), Volume I, thus, affecting the reliability of the PPE recorded at P125,038,962.59 as of December 31, 2017.",
+        },
+      ],
+    },
+    barangayAggregate: {
+      volume: "I",
+      pdfPage: 206,
+      printedPage: 182,
+      totalBarangays: 16,
+      status: "reported",
+      reportingBarangays: 16,
+      sourceUnit: "thousand pesos",
+      incomeLabel: "Income",
+      incomePhp: 50_240_000,
+      expensesPhp: 41_848_000,
+      netResultPhp: 8_392_000,
+      assetsPhp: 26_124_000,
+      liabilitiesPhp: 1_317_000,
+      equityPhp: 24_807_000,
+    },
   }),
-  report(2016, "2026-12-17", {
+  report(2016, "2026-12-24", {
     volume: "I",
     pdfPage: 147,
     printedPage: 131,
@@ -225,8 +621,48 @@ export const coaReports = [
     assetsPhp: 174_328_000,
     liabilitiesPhp: 43_270_000,
     equityPhp: 131_058_000,
+    cashFlow: {
+      beginningPhp: 41_260_000,
+      netChangePhp: 14_476_000,
+      endingPhp: 55_736_000,
+    },
+    auditOpinion: {
+      opinion: "Qualified",
+      reportedLabel: "Qualified",
+      volume: "II",
+      pdfPage: 399,
+      printedPage: 394,
+      endPdfPage: 400,
+      endPrintedPage: 395,
+      findings: [
+        {
+          pdfPage: 399,
+          text: "There was discrepancy in reporting Cash in Bank – Local Currency, Current Account between cashbooks and general ledgers by P493,183.13, thus affecting the reliability of the Cash in Bank recorded at P55,733,308.06 as of December 31, 2016; and",
+        },
+        {
+          pdfPage: 400,
+          text: "There was discrepancy in reporting the Property, Plant and Equipment (PPE) between the Report on the Physical Count of Property, Plant and Equipment (RPCPPE) and accounting records by P64,212,658.90, thus, affecting the reliability of the PPE recorded at P100,880,572.99 as of December 31, 2016.",
+        },
+      ],
+    },
+    barangayAggregate: {
+      volume: "I",
+      pdfPage: 204,
+      printedPage: 187,
+      totalBarangays: 16,
+      status: "reported",
+      reportingBarangays: 16,
+      sourceUnit: "thousand pesos",
+      incomeLabel: "Income",
+      incomePhp: 45_389_000,
+      expensesPhp: 37_119_000,
+      netResultPhp: 8_270_000,
+      assetsPhp: 22_182_000,
+      liabilitiesPhp: 351_000,
+      equityPhp: 21_831_000,
+    },
   }),
-  report(2015, "2026-12-17", {
+  report(2015, "2026-12-24", {
     volume: "I",
     pdfPage: 176,
     printedPage: 163,
@@ -239,8 +675,42 @@ export const coaReports = [
     assetsPhp: 123_326_000,
     liabilitiesPhp: 36_105_000,
     equityPhp: 87_221_000,
+    cashFlow: {
+      beginningPhp: 39_649_000,
+      netChangePhp: 1_611_000,
+      endingPhp: 41_260_000,
+    },
+    auditOpinion: {
+      opinion: "Qualified",
+      reportedLabel: "Qualified",
+      volume: "II",
+      pdfPage: 484,
+      printedPage: 479,
+      findings: [
+        {
+          pdfPage: 484,
+          text: "The continuous failure of the Municipal General Services Officer and Municipal Accountant in determining the causes of irreconcilable difference of P23,072,515.30 between the physical inventory and property records and the unverified beginning balances amounting to P4,219,030.43, casts doubt on the existence and reliability of PPE account balance of P63,526,834.92.",
+        },
+      ],
+    },
+    barangayAggregate: {
+      volume: "I",
+      pdfPage: 234,
+      printedPage: 220,
+      totalBarangays: 16,
+      status: "reported",
+      reportingBarangays: 16,
+      sourceUnit: "thousand pesos",
+      incomeLabel: "Revenue",
+      incomePhp: 42_454_000,
+      expensesPhp: 36_060_000,
+      netResultPhp: 6_394_000,
+      assetsPhp: 19_126_000,
+      liabilitiesPhp: 308_000,
+      equityPhp: 18_818_000,
+    },
   }),
-  report(2014, "2026-12-17", {
+  report(2014, "2026-12-24", {
     volume: "I",
     pdfPage: 117,
     printedPage: 100,
@@ -253,8 +723,35 @@ export const coaReports = [
     assetsPhp: 108_319_000,
     liabilitiesPhp: 23_030_000,
     equityPhp: 85_289_000,
+    cashFlow: {
+      beginningPhp: 33_126_000,
+      netChangePhp: 6_523_000,
+      endingPhp: 39_649_000,
+    },
+    auditOpinion: {
+      opinion: "Qualified",
+      reportedLabel: "Qualified",
+      volume: "II",
+      pdfPage: 404,
+      printedPage: 399,
+      findings: [
+        {
+          pdfPage: 404,
+          text: "The reliability and/or accuracy of the year-end balances of the Property, Plant and Equipment accounts in the amount of P55.979 million due to the difference of P18.243 million compared to the total amount of P74.222 million per physical inventory reports and the inclusion of unserviceable properties worth P2.784 million.",
+        },
+      ],
+    },
+    barangayAggregate: {
+      volume: "I",
+      pdfPage: 166,
+      printedPage: 148,
+      totalBarangays: 16,
+      status: "not-submitted",
+      reportingBarangays: 0,
+      note: "COA’s CY 2014 Barangay Financial Profile lists no Pagsanjan barangays with submitted financial statements.",
+    },
   }),
-  report(2013, "2026-12-17", {
+  report(2013, "2026-12-24", {
     volume: "III",
     pdfPage: 104,
     printedPage: 105,
@@ -267,8 +764,35 @@ export const coaReports = [
     assetsPhp: 100_895_000,
     liabilitiesPhp: 25_870_000,
     equityPhp: 75_025_000,
+    cashFlow: {
+      beginningPhp: 34_540_000,
+      netChangePhp: -1_414_000,
+      endingPhp: 33_126_000,
+    },
+    auditOpinion: {
+      opinion: "Qualified",
+      reportedLabel: "Qualified",
+      volume: "III",
+      pdfPage: 682,
+      printedPage: 688,
+      findings: [
+        {
+          pdfPage: 682,
+          text: "Unreconciled balances of PPE between the records of Accounting Office and Inventory Report, discrepancy amounting to ₱15,455,785.96",
+        },
+      ],
+    },
+    barangayAggregate: {
+      volume: "III",
+      pdfPage: 859,
+      printedPage: 868,
+      totalBarangays: 16,
+      status: "not-submitted",
+      reportingBarangays: 0,
+      note: "COA’s CY 2013 Barangay Financial Profile lists no Pagsanjan barangays with submitted financial statements.",
+    },
   }),
-  report(2012, "2026-12-17", {
+  report(2012, "2026-12-24", {
     volume: "III",
     pdfPage: 90,
     printedPage: 83,
@@ -281,8 +805,42 @@ export const coaReports = [
     assetsPhp: 88_896_440.59,
     liabilitiesPhp: 24_902_574.43,
     equityPhp: 63_993_866.16,
+    cashFlow: {
+      beginningPhp: 27_506_635.38,
+      netChangePhp: 7_033_635.8,
+      endingPhp: 34_540_271.18,
+    },
+    auditOpinion: {
+      opinion: "Qualified",
+      reportedLabel: "Qualified",
+      volume: "III",
+      pdfPage: 535,
+      printedPage: 533,
+      findings: [
+        {
+          pdfPage: 535,
+          text: "Due to non-reconciliation of the PPE account balance and the balance per inventory report.",
+        },
+      ],
+    },
+    barangayAggregate: {
+      volume: "III",
+      pdfPage: 665,
+      printedPage: 665,
+      totalBarangays: 16,
+      status: "reported",
+      reportingBarangays: 16,
+      sourceUnit: "pesos",
+      incomeLabel: "Income",
+      incomePhp: 29_921_977.3,
+      expensesPhp: 25_740_873.06,
+      netResultPhp: 4_181_104.24,
+      assetsPhp: 15_321_508.46,
+      liabilitiesPhp: 1_096_619.5,
+      equityPhp: 14_224_888.96,
+    },
   }),
-  report(2011, "2026-12-17", {
+  report(2011, "2026-12-24", {
     volume: "III-A",
     pdfPage: 269,
     printedPage: 265,
@@ -295,8 +853,46 @@ export const coaReports = [
     assetsPhp: 80_287_000,
     liabilitiesPhp: 21_993_000,
     equityPhp: 58_294_000,
+    cashFlow: {
+      beginningPhp: 16_905_000,
+      netChangePhp: 10_602_000,
+      endingPhp: 27_507_000,
+    },
+    auditOpinion: {
+      opinion: "Qualified",
+      reportedLabel: "Qualified",
+      volume: "III-A",
+      pdfPage: 383,
+      printedPage: 382,
+      findings: [
+        {
+          pdfPage: 383,
+          text: "Uncertainty of the balance of PPE;",
+        },
+        {
+          pdfPage: 383,
+          text: "Overstatement of IT equipment and software",
+        },
+      ],
+    },
+    barangayAggregate: {
+      volume: "III-A",
+      pdfPage: 308,
+      printedPage: 306,
+      totalBarangays: 16,
+      status: "reported",
+      reportingBarangays: 16,
+      sourceUnit: "thousand pesos",
+      incomeLabel: "Income",
+      incomePhp: 29_854_000,
+      expensesPhp: 24_950_000,
+      netResultPhp: 4_904_000,
+      assetsPhp: 14_738_000,
+      liabilitiesPhp: 1_256_000,
+      equityPhp: 13_482_000,
+    },
   }),
-  report(2010, "2026-12-17", {
+  report(2010, "2026-12-24", {
     volume: "III",
     pdfPage: 91,
     printedPage: 87,
@@ -309,8 +905,31 @@ export const coaReports = [
     assetsPhp: 67_222_137.21,
     liabilitiesPhp: 18_987_661.77,
     equityPhp: 48_234_475.44,
+    cashFlow: {
+      beginningPhp: 14_704_683.39,
+      netChangePhp: 2_200_281.13,
+      endingPhp: 16_904_964.52,
+    },
+    auditOpinion: {
+      opinion: "No data submitted",
+      reportedLabel: "No data submitted",
+      volume: "III",
+      pdfPage: 464,
+      printedPage: 463,
+      findings: [],
+      note: "COA’s CY 2010 Summary of Audit Opinions prints “No data submitted” across all 27 municipalities of Laguna.",
+    },
+    barangayAggregate: {
+      volume: "III",
+      pdfPage: 537,
+      printedPage: 537,
+      totalBarangays: 16,
+      status: "not-submitted",
+      reportingBarangays: 0,
+      note: "COA’s CY 2010 Barangay Financial Profile lists no Pagsanjan barangays with submitted financial statements.",
+    },
   }),
-  report(2009, "2026-12-17", {
+  report(2009, "2026-12-24", {
     volume: "III",
     pdfPage: 81,
     printedPage: 80,
@@ -323,8 +942,26 @@ export const coaReports = [
     assetsPhp: 76_753_494.14,
     liabilitiesPhp: 29_485_571.26,
     equityPhp: 47_267_922.88,
+    cashFlow: {
+      beginningPhp: 8_506_565.5,
+      netChangePhp: 6_198_117.89,
+      endingPhp: 14_704_683.39,
+    },
+    auditOpinion: {
+      opinion: "Qualified",
+      reportedLabel: "Qualified",
+      volume: "III",
+      pdfPage: 401,
+      printedPage: 404,
+      findings: [
+        {
+          pdfPage: 401,
+          text: "Failure of the Municipality to conduct complete physical inventory and to support the account with property records and subsidiary ledgers on Land and Land Improvement amounting to P18.11M.",
+        },
+      ],
+    },
   }),
-  report(2008, "2026-12-17", {
+  report(2008, "2026-12-24", {
     volume: "III",
     pdfPage: 91,
     printedPage: 93,
@@ -337,8 +974,26 @@ export const coaReports = [
     assetsPhp: 70_406_625.03,
     liabilitiesPhp: 25_425_473.14,
     equityPhp: 44_981_151.89,
+    cashFlow: {
+      beginningPhp: 5_749_641.16,
+      netChangePhp: 2_756_924.34,
+      endingPhp: 8_506_565.5,
+    },
+    auditOpinion: {
+      opinion: "Qualified",
+      reportedLabel: "Qualified",
+      volume: "III",
+      pdfPage: 309,
+      printedPage: 316,
+      findings: [
+        {
+          pdfPage: 309,
+          text: "Land and Land Improvements valued at P16.78M could not be ascertained due to the failure of the municipality to conduct complete physical inventory and to support the aforesaid accounts with property/subsidiary ledgers.",
+        },
+      ],
+    },
   }),
-  report(2007, "2026-12-17", {
+  report(2007, "2026-12-24", {
     volume: "III-B",
     pdfPage: 290,
     printedPage: 281,
@@ -361,8 +1016,20 @@ export const coaReports = [
       balanceSheetPdfPage: 132,
       balanceSheetPrintedPage: 125,
     },
+    cashFlow: {
+      beginningPhp: 6_856_800,
+      netChangePhp: -1_107_160,
+      endingPhp: 5_749_640,
+      separateSchedule: {
+        pdfPage: 216,
+        printedPage: 208,
+        operatingNetPhp: 2_828_310,
+        investingNetPhp: -3_935_470,
+        financingNetPhp: 0,
+      },
+    },
   }),
-  report(2006, "2026-12-17", {
+  report(2006, "2026-12-24", {
     volume: "III-B",
     pdfPage: 272,
     printedPage: 263,
@@ -385,8 +1052,20 @@ export const coaReports = [
       balanceSheetPdfPage: 125,
       balanceSheetPrintedPage: 118,
     },
+    cashFlow: {
+      beginningPhp: 5_713_660,
+      netChangePhp: 1_143_140,
+      endingPhp: 6_856_800,
+      separateSchedule: {
+        pdfPage: 204,
+        printedPage: 196,
+        operatingNetPhp: 5_529_920,
+        investingNetPhp: -1_053_450,
+        financingNetPhp: -3_333_330,
+      },
+    },
   }),
-  report(2005, "2026-12-17", {
+  report(2005, "2026-12-24", {
     volume: "III-B",
     pdfPage: 292,
     printedPage: 283,
@@ -408,8 +1087,20 @@ export const coaReports = [
       balanceSheetPdfPage: 134,
       balanceSheetPrintedPage: 127,
     },
+    cashFlow: {
+      beginningPhp: 8_416_200,
+      netChangePhp: -2_702_600,
+      endingPhp: 5_713_700,
+      separateSchedule: {
+        pdfPage: 216,
+        printedPage: 208,
+        operatingNetPhp: 5_409_700,
+        investingNetPhp: -4_761_700,
+        financingNetPhp: -3_350_700,
+      },
+    },
   }),
-  report(2004, "2026-12-17", {
+  report(2004, "2026-12-24", {
     volume: "III-B",
     pdfPage: 276,
     printedPage: 267,
@@ -431,8 +1122,20 @@ export const coaReports = [
       balanceSheetPdfPage: 135,
       balanceSheetPrintedPage: 128,
     },
+    cashFlow: {
+      beginningPhp: 8_375_900,
+      netChangePhp: 40_300,
+      endingPhp: 8_416_200,
+      separateSchedule: {
+        pdfPage: 206,
+        printedPage: 198,
+        operatingNetPhp: 18_667_800,
+        investingNetPhp: -18_627_500,
+        financingNetPhp: 0,
+      },
+    },
   }),
-  report(2003, "2026-12-17", {
+  report(2003, "2026-12-24", {
     volume: "III-B",
     pdfPage: 284,
     printedPage: 276,
@@ -454,8 +1157,20 @@ export const coaReports = [
       balanceSheetPdfPage: 131,
       balanceSheetPrintedPage: 125,
     },
+    cashFlow: {
+      beginningPhp: 6_679_800,
+      netChangePhp: 1_696_100,
+      endingPhp: 8_375_900,
+      separateSchedule: {
+        pdfPage: 213,
+        printedPage: 206,
+        operatingNetPhp: 10_739_400,
+        investingNetPhp: -9_043_300,
+        financingNetPhp: 0,
+      },
+    },
   }),
-  report(2002, "2026-12-17", {
+  report(2002, "2026-12-24", {
     volume: "III-B",
     pdfPage: 216,
     printedPage: 206,

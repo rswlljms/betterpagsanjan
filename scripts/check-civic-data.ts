@@ -1068,6 +1068,7 @@ for (const [index, record] of annualRecords.entries()) {
   if (pages.some((page) => !Number.isInteger(page) || page < 1)) {
     error("transparency", `${context}: missing page citation`);
   }
+  const yearNum = Number(record.year);
   const result =
     profile.incomePhp -
     profile.expensesPhp -
@@ -1082,7 +1083,7 @@ for (const [index, record] of annualRecords.entries()) {
     profile.sourceUnit === "pesos"
       ? 0
       : separateStatements
-        ? Number(record.year) <= 2005
+        ? yearNum <= 2005
           ? 100
           : 10
         : 1000;
@@ -1101,6 +1102,264 @@ for (const [index, record] of annualRecords.entries()) {
       );
     }
   }
+
+  // Cash flow (2003–2025; 2002 omits per-municipality cash flows).
+  if (yearNum >= 2003 && !profile.cashFlow) {
+    error("transparency", `${context}: missing cashFlow figures`);
+  }
+  if (profile.cashFlow) {
+    const cf = profile.cashFlow;
+    const cfEnd = cf.beginningPhp + cf.netChangePhp;
+    if (
+      !Number.isFinite(cf.beginningPhp) ||
+      !Number.isFinite(cf.netChangePhp) ||
+      !Number.isFinite(cf.endingPhp) ||
+      Math.abs(Math.round((cfEnd - cf.endingPhp) * 100)) > tolerancePhp * 100
+    ) {
+      error(
+        "transparency",
+        `${context}: cash flow does not reconcile at COA's published precision`,
+      );
+    }
+    if (cf.separateSchedule) {
+      const sched = cf.separateSchedule;
+      if (
+        !Number.isInteger(sched.pdfPage) ||
+        sched.pdfPage < 1 ||
+        !Number.isInteger(sched.printedPage) ||
+        sched.printedPage < 1
+      ) {
+        error("transparency", `${context}: invalid cashFlow schedule pages`);
+      }
+      const activitiesSum =
+        sched.operatingNetPhp + sched.investingNetPhp + sched.financingNetPhp;
+      if (
+        !Number.isFinite(activitiesSum) ||
+        Math.abs(Math.round((activitiesSum - cf.netChangePhp) * 100)) >
+          tolerancePhp * 100
+      ) {
+        error(
+          "transparency",
+          `${context}: cash flow activities do not reconcile with net change`,
+        );
+      }
+    }
+    const prevRecord = annualRecords[index + 1];
+    const prevCf = prevRecord?.municipalFinance?.cashFlow;
+    if (prevCf) {
+      const prevYearNum = Number(prevRecord.year);
+      const prevTolerance =
+        prevRecord.municipalFinance!.sourceUnit === "pesos"
+          ? 0
+          : prevRecord.municipalFinance!.separateStatements
+            ? prevYearNum <= 2005
+              ? 100
+              : 10
+            : 1000;
+      const rolloverTolerance = Math.max(tolerancePhp, prevTolerance);
+      if (
+        Math.abs(Math.round((cf.beginningPhp - prevCf.endingPhp) * 100)) >
+        rolloverTolerance * 100
+      ) {
+        error(
+          "transparency",
+          `${context}: beginning cash (${cf.beginningPhp}) does not tie to ${prevRecord.year} ending cash (${prevCf.endingPhp})`,
+        );
+      }
+    }
+  }
+
+  // Audit opinion & findings (2008–2025).
+  if (yearNum >= 2008 && !profile.auditOpinion) {
+    error("transparency", `${context}: missing auditOpinion`);
+  }
+  if (profile.auditOpinion) {
+    const ao = profile.auditOpinion;
+    const validOpinions = [
+      "Unmodified",
+      "Qualified",
+      "Not printed",
+      "No data submitted",
+    ];
+    if (!validOpinions.includes(ao.opinion)) {
+      error(
+        "transparency",
+        `${context}: invalid audit opinion "${ao.opinion}"`,
+      );
+    }
+    requireString(ao.volume, "transparency", context, "auditOpinion.volume");
+    if (
+      !Number.isInteger(ao.pdfPage) ||
+      ao.pdfPage < 1 ||
+      !Number.isInteger(ao.printedPage) ||
+      ao.printedPage < 1
+    ) {
+      error("transparency", `${context}: invalid auditOpinion page citations`);
+    }
+    if (
+      (ao.endPdfPage !== undefined && ao.endPdfPage < ao.pdfPage) ||
+      (ao.endPrintedPage !== undefined && ao.endPrintedPage < ao.printedPage)
+    ) {
+      error("transparency", `${context}: invalid auditOpinion end page`);
+    }
+    if (ao.opinion === "Qualified") {
+      requireString(
+        ao.reportedLabel,
+        "transparency",
+        context,
+        "auditOpinion.reportedLabel",
+      );
+      if (ao.findings.length === 0) {
+        error(
+          "transparency",
+          `${context}: Qualified opinion must include at least one COA finding`,
+        );
+      }
+    } else if (ao.opinion === "Unmodified") {
+      requireString(
+        ao.reportedLabel,
+        "transparency",
+        context,
+        "auditOpinion.reportedLabel",
+      );
+      if (ao.findings.length > 0) {
+        error(
+          "transparency",
+          `${context}: Unmodified opinion should not list qualification findings`,
+        );
+      }
+    } else {
+      if (ao.findings.length > 0) {
+        error(
+          "transparency",
+          `${context}: "${ao.opinion}" opinion must not list findings`,
+        );
+      }
+      requireString(ao.note, "transparency", context, "auditOpinion.note");
+      if (ao.opinion === "Not printed" && ao.reportedLabel !== null) {
+        error(
+          "transparency",
+          `${context}: "Not printed" opinion must have null reportedLabel`,
+        );
+      }
+    }
+    for (const [findingIndex, finding] of ao.findings.entries()) {
+      requireString(
+        finding.text,
+        "transparency",
+        `${context} finding[${findingIndex}]`,
+        "text",
+      );
+      const maxPage = ao.endPdfPage ?? ao.pdfPage;
+      if (
+        !Number.isInteger(finding.pdfPage) ||
+        finding.pdfPage < ao.pdfPage ||
+        finding.pdfPage > maxPage
+      ) {
+        error(
+          "transparency",
+          `${context}: finding[${findingIndex}].pdfPage (${finding.pdfPage}) outside ${ao.pdfPage}–${maxPage}`,
+        );
+      }
+    }
+  }
+
+  // Barangay financial aggregates (2010–2025).
+  if (yearNum >= 2010 && !profile.barangayAggregate) {
+    error("transparency", `${context}: missing barangayAggregate`);
+  }
+  if (profile.barangayAggregate) {
+    const brgy = profile.barangayAggregate;
+    requireString(
+      brgy.volume,
+      "transparency",
+      context,
+      "barangayAggregate.volume",
+    );
+    if (
+      !Number.isInteger(brgy.pdfPage) ||
+      brgy.pdfPage < 1 ||
+      !Number.isInteger(brgy.printedPage) ||
+      brgy.printedPage < 1
+    ) {
+      error(
+        "transparency",
+        `${context}: invalid barangayAggregate page citations`,
+      );
+    }
+    if (brgy.totalBarangays !== 16) {
+      error(
+        "transparency",
+        `${context}: barangayAggregate.totalBarangays must be 16`,
+      );
+    }
+    if (brgy.status === "reported") {
+      if (
+        !Number.isInteger(brgy.reportingBarangays) ||
+        brgy.reportingBarangays! < 1 ||
+        brgy.reportingBarangays! > brgy.totalBarangays
+      ) {
+        error(
+          "transparency",
+          `${context}: invalid barangayAggregate.reportingBarangays`,
+        );
+      }
+      const brgyTol = brgy.sourceUnit === "pesos" ? 0 : 1000;
+      const numericFields = [
+        brgy.incomePhp,
+        brgy.expensesPhp,
+        brgy.netResultPhp,
+        brgy.assetsPhp,
+        brgy.liabilitiesPhp,
+        brgy.equityPhp,
+      ];
+      if (
+        numericFields.some((v) => typeof v !== "number" || !Number.isFinite(v))
+      ) {
+        error(
+          "transparency",
+          `${context}: reported barangayAggregate is missing peso figures`,
+        );
+      } else {
+        const brgyNet = brgy.incomePhp! - brgy.expensesPhp!;
+        const brgyAssets = brgy.liabilitiesPhp! + brgy.equityPhp!;
+        for (const [sum, reported] of [
+          [brgyNet, brgy.netResultPhp!],
+          [brgyAssets, brgy.assetsPhp!],
+        ]) {
+          if (Math.abs(Math.round((sum - reported) * 100)) > brgyTol * 100) {
+            error(
+              "transparency",
+              `${context}: barangayAggregate figures do not reconcile at COA's published precision`,
+            );
+          }
+        }
+      }
+    } else {
+      requireString(
+        brgy.note,
+        "transparency",
+        context,
+        "barangayAggregate.note",
+      );
+      if (
+        brgy.incomePhp !== undefined ||
+        brgy.assetsPhp !== undefined ||
+        brgy.expensesPhp !== undefined
+      ) {
+        error(
+          "transparency",
+          `${context}: non-reported barangayAggregate must not carry peso figures`,
+        );
+      }
+      if (brgy.status === "not-submitted" && brgy.reportingBarangays !== 0) {
+        error(
+          "transparency",
+          `${context}: not-submitted barangayAggregate must have reportingBarangays === 0`,
+        );
+      }
+    }
+  }
 }
 const cy2025 = annualRecords.find(
   (record) => record.year === "2025",
@@ -1108,11 +1367,27 @@ const cy2025 = annualRecords.find(
 if (
   cy2025?.netResultPhp !== 70_383_000 ||
   cy2025.assetsPhp !== 385_555_000 ||
-  cy2025.pdfPage !== 227
+  cy2025.pdfPage !== 227 ||
+  cy2025.cashFlow?.endingPhp !== 157_759_000 ||
+  cy2025.auditOpinion?.opinion !== "Unmodified" ||
+  cy2025.barangayAggregate?.reportingBarangays !== 15 ||
+  cy2025.barangayAggregate?.incomePhp !== 91_387_000
 ) {
   error(
     "transparency",
-    "CY 2025 must match COA Volume I, printed page 203 (PDF 227), in pesos",
+    "CY 2025 must match COA Volume I/II figures (municipal, cash flow, audit opinion, and 15/16 barangay aggregate)",
+  );
+}
+const cy2019 = annualRecords.find(
+  (record) => record.year === "2019",
+)?.municipalFinance;
+if (
+  cy2019?.auditOpinion?.opinion !== "Not printed" ||
+  cy2019.barangayAggregate?.status !== "misaligned"
+) {
+  error(
+    "transparency",
+    "CY 2019 must preserve COA's blank audit opinion and misaligned barangay table status",
   );
 }
 

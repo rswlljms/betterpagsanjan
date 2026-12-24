@@ -246,6 +246,79 @@ export type TransparencyCategory =
   | "documents"
   | "open-data";
 
+/** Municipal statement of cash flows from the COA report, in pesos. */
+export interface MunicipalCashFlow {
+  beginningPhp: number;
+  netChangePhp: number;
+  endingPhp: number;
+  /**
+   * 2003–07 COA reports publish cash flows in a separate Aggregate Statement
+   * of Cash Flows table with operating, investing, and financing net flows.
+   */
+  separateSchedule?: {
+    pdfPage: number;
+    printedPage: number;
+    operatingNetPhp: number;
+    investingNetPhp: number;
+    financingNetPhp: number;
+  };
+}
+
+export type CoaAuditOpinionStatus =
+  "Unmodified" | "Qualified" | "Not printed" | "No data submitted";
+
+/** One audit observation quoted verbatim from COA's Summary of Audit Opinions. */
+export interface CoaAuditFinding {
+  text: string;
+  pdfPage: number;
+  /** Factual note for printing quirks preserved verbatim (e.g. COA typo). */
+  note?: string;
+}
+
+/** Municipal audit opinion and summarized findings from COA Volume II / III. */
+export interface CoaAuditOpinion {
+  opinion: CoaAuditOpinionStatus;
+  /** Exact opinion wording printed by COA (e.g. "Qualified/Modified"), or null when blank. */
+  reportedLabel: string | null;
+  volume: string;
+  pdfPage: number;
+  printedPage: number;
+  /** Last PDF/printed page when Pagsanjan's entry continues onto the next page. */
+  endPdfPage?: number;
+  endPrintedPage?: number;
+  findings: CoaAuditFinding[];
+  /** Explains blank cells, non-submission, or table formatting quirks. */
+  note?: string;
+}
+
+/**
+ * Combined finances of reporting Pagsanjan barangays from COA's Barangay
+ * Financial Profile table. Separate from municipal government accounts.
+ */
+export interface BarangayFinanceAggregate {
+  volume: string;
+  pdfPage: number;
+  printedPage: number;
+  totalBarangays: number;
+  /**
+   * "reported" = combined totals printed by COA;
+   * "not-submitted" = COA lists no barangays with submitted financial statements;
+   * "misaligned" = COA's printed table shifted columns across municipality rows,
+   * so figures are omitted rather than misattributed.
+   */
+  status: "reported" | "not-submitted" | "misaligned";
+  reportingBarangays?: number;
+  sourceUnit?: "pesos" | "thousand pesos";
+  incomeLabel?: "Income" | "Revenue";
+  incomePhp?: number;
+  expensesPhp?: number;
+  netResultPhp?: number;
+  assetsPhp?: number;
+  liabilitiesPhp?: number;
+  equityPhp?: number;
+  note?: string;
+}
+
 /** COA municipal totals in pesos. Preserve the reported result and source precision. */
 export interface MunicipalFinance {
   volume: string;
@@ -268,6 +341,12 @@ export interface MunicipalFinance {
     balanceSheetPdfPage: number;
     balanceSheetPrintedPage: number;
   };
+  /** Municipal cash flow totals (2003–2025; 2002 omits per-municipality cash flows). */
+  cashFlow?: MunicipalCashFlow;
+  /** Municipal audit opinion and summarized findings (2008–2025). */
+  auditOpinion?: CoaAuditOpinion;
+  /** Combined barangay financial aggregate (2010–2025), separate from municipal accounts. */
+  barangayAggregate?: BarangayFinanceAggregate;
 }
 
 export interface TransparencyRecord {

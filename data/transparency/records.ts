@@ -181,7 +181,7 @@ export const transparencyCoverageNotes: Record<TransparencyCategory, string> = {
   budget:
     "Covers 2026 supplemental budget ordinances. A full annual municipal budget has not yet been verified online.",
   financial:
-    "COA annual reports cover municipal finances from 2002 to 2025. The municipal archive also has two financial disclosures uploaded in 2022.",
+    "COA annual reports cover municipal finances from 2002 to 2025, cash flows from 2003 to 2025, audit opinions and summarized findings from 2008 to 2025, and combined barangay finances for reporting years between 2011 and 2025 (excluding 2019 due to a COA table misalignment). The municipal archive also has two financial disclosures uploaded in 2022.",
   documents:
     "Links to the 2026 Citizen's Charter published on the official municipal portal.",
   procurement:

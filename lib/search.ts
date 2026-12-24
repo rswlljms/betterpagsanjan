@@ -106,7 +106,7 @@ const pageRecords: SearchRecord[] = [
     title: "Transparency",
     type: "page",
     description:
-      "Budget, procurement, projects, and public document information for Pagsanjan.",
+      "Municipal finances, cash flows, COA audit opinions and findings, combined barangay finances, procurement, and local budget ordinances for Pagsanjan.",
     href: "/transparency",
     keywords: [
       "budget",
@@ -114,6 +114,11 @@ const pageRecords: SearchRecord[] = [
       "financial",
       "documents",
       "audit",
+      "coa",
+      "audit opinion",
+      "audit findings",
+      "cash flow",
+      "barangay finances",
       "open data",
     ],
   },

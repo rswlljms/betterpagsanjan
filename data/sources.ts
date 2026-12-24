@@ -89,7 +89,7 @@ export const sources: SourceRecord[] = [
     url: "https://www.coa.gov.ph/reports/annual-financial-reports/afr-local-government-units/",
     sourceType: "government",
     description:
-      "Annual accounts for Pagsanjan, Laguna, from the municipal tables. Each year links to the relevant pages in a copy of the COA report hosted by BetterGov.PH.",
+      "Annual financial profiles, cash flows, audit opinions and summarized findings, and combined barangay financial profiles for Pagsanjan, Laguna. Each year links directly to the cited pages in COA report copies hosted by BetterGov.PH.",
     accessedAt: "December 2026",
   },
   {
@@ -199,7 +199,7 @@ export const sources: SourceRecord[] = [
     url: "https://data.bettergov.ph/datasets/45",
     sourceType: "reference",
     description:
-      "Independent compilation of COA reports and data tables. BetterPagsanjan uses it to locate the municipality and checks amounts against the published PDF tables.",
+      "Independent compilation and PDF archive of COA annual financial reports (2002–2025). BetterPagsanjan uses it to locate Pagsanjan records and verifies all financial figures, cash flows, audit opinions, findings, and barangay aggregates directly against the published COA PDFs.",
     accessedAt: "December 2026",
   },
   {
