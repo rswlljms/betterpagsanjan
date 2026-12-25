@@ -5,6 +5,10 @@ import {
   resolveLlmModel,
 } from "../lib/ask";
 import { barangays, findBarangays } from "../data/barangays/barangays";
+import {
+  civicLocations,
+  findCivicLocations,
+} from "../data/locations/locations";
 import { getBarangayZonalInfo } from "../data/zonal-values/pagsanjan";
 import { getConsultationStatus } from "../data/consultations";
 import { services } from "../data/services";
@@ -352,6 +356,24 @@ assert.equal(
   "/barangays/zonal-values",
 );
 assert.deepEqual(searchServices(services, ""), services);
+assert.equal(
+  findCivicLocations(civicLocations, "", "", "").results.length,
+  civicLocations.length,
+);
+assert.equal(
+  findCivicLocations(civicLocations, "Binan", "", "").results[0]?.id,
+  "binan-covered-court",
+);
+assert.equal(
+  findCivicLocations(civicLocations, "Municipal Hall", "emergency", "")
+    .hiddenByFilter,
+  true,
+);
+assert.equal(
+  findCivicLocations(civicLocations, "", "government", "verified").results
+    .length,
+  2,
+);
 for (const record of searchIndex) {
   if (record.type === "office")
     assert.equal(record.href, `/government#${record.id}`);

@@ -225,10 +225,59 @@ export function getLocationBySlug(slug: string): CivicLocation | undefined {
   return civicLocations.find((location) => location.slug === slug);
 }
 
-export function getMappableLocations(): CivicLocation[] {
-  return civicLocations.filter(
-    (location) =>
-      typeof location.latitude === "number" &&
-      typeof location.longitude === "number",
+export type MappableCivicLocation = CivicLocation & {
+  latitude: number;
+  longitude: number;
+};
+
+export function isMappableLocation(
+  location: CivicLocation,
+): location is MappableCivicLocation {
+  return (
+    typeof location.latitude === "number" &&
+    typeof location.longitude === "number"
   );
+}
+
+export function getMappableLocations(): MappableCivicLocation[] {
+  return civicLocations.filter(isMappableLocation);
+}
+
+function fold(value: string): string {
+  return value.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+}
+
+export function findCivicLocations(
+  locations: CivicLocation[],
+  query: string,
+  category: string,
+  status: string,
+) {
+  const words = fold(query).trim().split(/\s+/).filter(Boolean);
+  const byQuery = words.length
+    ? locations.filter((location) => {
+        const haystack = fold(
+          [
+            location.name,
+            location.slug,
+            location.address ?? "",
+            location.description ?? "",
+            locationCategoryLabels[location.category],
+            location.category,
+          ].join(" "),
+        );
+        return words.every((word) => haystack.includes(word));
+      })
+    : locations;
+
+  const results = byQuery.filter((location) => {
+    if (category && location.category !== category) return false;
+    if (status && location.verification.status !== status) return false;
+    return true;
+  });
+
+  return {
+    results,
+    hiddenByFilter: results.length === 0 && byQuery.length > 0,
+  };
 }

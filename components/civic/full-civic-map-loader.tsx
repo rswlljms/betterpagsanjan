@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import type { CivicLocation } from "@/types/civic";
+import type { FullCivicMapProps } from "@/components/civic/full-civic-map";
 
 const FullCivicMap = dynamic(
   () =>
@@ -11,16 +11,22 @@ const FullCivicMap = dynamic(
     loading: () => (
       <div
         aria-hidden
-        className="h-[480px] w-full animate-pulse rounded-xl border border-line bg-surface lg:h-[520px]"
-      />
+        className="overflow-hidden rounded-xl border border-line bg-white"
+      >
+        <div className="grid lg:grid-cols-[minmax(0,1fr)_22rem] xl:grid-cols-[minmax(0,1fr)_24rem]">
+          <div className="h-[400px] animate-pulse bg-surface sm:h-[460px] lg:h-[520px]" />
+          <div className="space-y-3 border-t border-line p-5 sm:p-6 lg:border-l lg:border-t-0">
+            <div className="h-6 w-36 animate-pulse rounded-full bg-surface" />
+            <div className="h-7 w-4/5 animate-pulse rounded bg-surface" />
+            <div className="h-4 w-full animate-pulse rounded bg-surface" />
+            <div className="h-4 w-5/6 animate-pulse rounded bg-surface" />
+          </div>
+        </div>
+      </div>
     ),
   },
 );
 
-export function FullCivicMapLoader({
-  locations,
-}: {
-  locations: CivicLocation[];
-}) {
-  return <FullCivicMap locations={locations} />;
+export function FullCivicMapLoader(props: FullCivicMapProps) {
+  return <FullCivicMap {...props} />;
 }
