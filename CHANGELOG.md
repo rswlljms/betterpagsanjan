@@ -11,15 +11,25 @@ internal mechanics.
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-25
+
 ### Added
 
 - **Privacy notice (`/privacy`) and terms of use (`/about#terms`)** — plain-language
   privacy notice covering no accounts/cookies/trackers, Ask BetterPagsanjan
   prompts (Google Gemini) and 60-second in-memory rate-limit IPs, direct
   browser calls to Open-Meteo and OpenStreetMap, offline service-worker
-  caching, and Vercel hosting logs, linked from the site footer and the
-  assistant input warning; compact terms of use and license disclaimers on
-  `/about`.
+  caching, Vercel hosting logs, and RA 10173 contact via GitHub issues,
+  linked from the site footer and the assistant input warning; compact terms
+  of use and license disclaimers on `/about`.
+
+### Changed
+
+- **Interior civic ledger alignment** on `/map`, `/services`, `/about`, and
+  `/privacy`: white page shells, two-part surface headers, URL-synced native
+  filters with match highlights on `/services` and `/map`, SSR location and
+  service ledgers, unified bordered info grids, and closing `CivicNotice`
+  bands.
 
 ## [0.6.0] - 2026-12-24
 
@@ -322,7 +332,8 @@ internal mechanics.
 - PWA foundation (web manifest, service worker, offline page)
 - SEO baseline (sitemap, robots, canonical URLs, Open Graph metadata)
 
-[Unreleased]: https://github.com/rswlljms/betterpagsanjan/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/rswlljms/betterpagsanjan/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/rswlljms/betterpagsanjan/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/rswlljms/betterpagsanjan/compare/v0.5.1...v0.6.0
 [0.5.1]: https://github.com/rswlljms/betterpagsanjan/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/rswlljms/betterpagsanjan/compare/v0.4.0...v0.5.0
