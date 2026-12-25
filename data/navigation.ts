@@ -165,6 +165,7 @@ export const footerNavGroups: { heading: string; items: NavItem[] }[] = [
       { title: "Site Search", href: "/search" },
       { title: "Report an Issue", href: "/report" },
       { title: "About BetterPagsanjan", href: "/about" },
+      { title: "Privacy", href: "/privacy" },
       { title: "Verified Sources", href: "/sources" },
     ],
   },

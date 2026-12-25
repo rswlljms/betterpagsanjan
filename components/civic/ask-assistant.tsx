@@ -480,9 +480,17 @@ export function AskAssistant({ idPrefix = "ask" }: { idPrefix?: string }) {
       </form>
       <p className="mt-2 flex items-start gap-1.5 text-xs leading-relaxed text-muted">
         <TriangleAlert className="mt-0.5 size-3.5 shrink-0" aria-hidden />
-        AI summaries can contain mistakes. Check linked sources. If AI is
-        unavailable, you’ll still see matching pages. In a life-threatening
-        emergency, call 911 first.
+        <span>
+          Do not enter personal info — questions may go to Google Gemini for AI
+          summaries. Check linked sources; if AI is unavailable, you’ll still
+          see matching pages. In a life-threatening emergency, call 911 first.{" "}
+          <Link
+            href="/privacy"
+            className="font-medium text-link underline underline-offset-2 hover:text-primary-800"
+          >
+            Privacy notice
+          </Link>
+        </span>
       </p>
     </div>
   );

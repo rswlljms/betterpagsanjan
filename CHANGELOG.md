@@ -11,6 +11,16 @@ internal mechanics.
 
 ## [Unreleased]
 
+### Added
+
+- **Privacy notice (`/privacy`) and terms of use (`/about#terms`)** — plain-language
+  privacy notice covering no accounts/cookies/trackers, Ask BetterPagsanjan
+  prompts (Google Gemini) and 60-second in-memory rate-limit IPs, direct
+  browser calls to Open-Meteo and OpenStreetMap, offline service-worker
+  caching, and Vercel hosting logs, linked from the site footer and the
+  assistant input warning; compact terms of use and license disclaimers on
+  `/about`.
+
 ## [0.6.0] - 2026-12-24
 
 ### Added

@@ -26,6 +26,7 @@ export const site = {
   description:
     "BetterPagsanjan is an independent civic technology project that makes public information about Pagsanjan, Laguna easier to find, understand, and use. It is not an official website of the Municipality of Pagsanjan.",
   url: configuredSiteUrl || placeholderSiteUrl,
+  repository: "https://github.com/rswlljms/betterpagsanjan",
   location: "Pagsanjan, Laguna, Philippines",
   lastChecked: "September 2026",
   /**

@@ -124,6 +124,8 @@ assert.equal(
   searchRecords(searchIndex, "PhilGEPS")[0]?.href,
   "/transparency/procurement",
 );
+assert.equal(searchRecords(searchIndex, "privacy policy")[0]?.href, "/privacy");
+assert.equal(searchRecords(searchIndex, "terms of use")[0]?.href, "/about");
 // Accent-free queries must still find Biñan across site search, resolutions, and Ask.
 assert.ok(
   searchRecords(searchIndex, "Binan").some(

@@ -29,6 +29,7 @@ const staticRoutes = [
   "/search",
   "/ask",
   "/about",
+  "/privacy",
   "/sources",
 ];
 
