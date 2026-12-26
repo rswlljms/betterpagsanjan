@@ -1,155 +1,162 @@
 import type { Metadata } from "next";
-import { ExternalLink } from "lucide-react";
-import { PageHero } from "@/components/civic/page-hero";
-import { Badge, type BadgeVariant } from "@/components/ui/badge";
-import { Card, CardContent } from "@/components/ui/card";
+import Link from "next/link";
+import { ArrowDown, ArrowRight, ArrowUp } from "lucide-react";
+import { CivicNotice } from "@/components/civic/civic-notice";
+import { SourceDirectory } from "@/components/civic/source-directory";
 import { Container } from "@/components/ui/container";
-import { sources } from "@/data/sources";
-import type { SourceType } from "@/types/civic";
+import { site } from "@/data/site";
 import { canonical } from "@/lib/metadata";
 
 export const metadata: Metadata = {
   ...canonical("/sources"),
   title: "Sources",
   description:
-    "The source registry behind BetterPagsanjan: government sources, statutes, secondary references, and original content.",
+    "Find the government records, laws, and secondary references behind BetterPagsanjan’s guides, with review dates and open data in JSON.",
 };
 
-const typeLabels: Record<SourceType, string> = {
-  government: "Government",
-  statute: "Statute",
-  reference: "Secondary reference",
-  original: "Original content",
-};
-
-const typeBadgeVariant: Record<SourceType, BadgeVariant> = {
-  government: "success",
-  statute: "primary",
-  reference: "neutral",
-  original: "accent",
-};
+const endpoints = [
+  { href: "/api/v1", label: "Index of resources" },
+  { href: "/api/v1/emergency", label: "Emergency contacts" },
+  { href: "/api/v1/services", label: "Service finder records" },
+  { href: "/api/v1/barangays", label: "Barangay list" },
+  { href: "/api/v1/offices", label: "Government offices" },
+  {
+    href: "/api/v1/legislative",
+    label: "Ordinances and resolutions",
+  },
+  { href: "/api/v1/transparency", label: "Transparency records" },
+  {
+    href: "/api/v1/procurement",
+    label: "Municipal bids and awards",
+  },
+  {
+    href: "/api/v1/projects",
+    label: "DPWH contracts, GAA appropriations, and FY2027 proposals",
+  },
+  {
+    href: "/api/v1/zonal-values",
+    label: "BIR zonal values by barangay",
+  },
+  { href: "/api/v1/statistics", label: "Statistics" },
+  { href: "/api/v1/sources", label: "Source registry" },
+];
 
 export default function SourcesPage() {
   return (
-    <>
-      <PageHero
-        eyebrow="Transparency"
-        title="Sources"
-        description="Every civic fact on BetterPagsanjan is traced to a source. Government and statutory sources are authoritative; secondary references are used only for cross-checking and are always labeled."
-      />
-      <Container className="py-10 sm:py-12">
-        <ul className="grid list-none gap-4 lg:grid-cols-2">
-          {sources.map((source) => (
-            <li key={source.id}>
-              <Card className="h-full">
-                <CardContent className="flex h-full flex-col pt-5">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <Badge variant={typeBadgeVariant[source.sourceType]}>
-                      {typeLabels[source.sourceType]}
-                    </Badge>
-                    {source.accessedAt ? (
-                      <span className="text-xs text-muted">
-                        Last checked: {source.accessedAt}
-                      </span>
-                    ) : null}
-                  </div>
-                  <p className="mt-2 font-semibold text-ink">
-                    {source.url ? (
-                      <a
-                        href={source.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-start gap-1.5 text-primary-700 hover:underline"
-                      >
-                        {source.name}
-                        <ExternalLink
-                          className="mt-1 size-3.5 shrink-0"
-                          aria-hidden
-                        />
-                      </a>
-                    ) : (
-                      source.name
-                    )}
-                  </p>
-                  {source.organization ? (
-                    <p className="mt-0.5 text-xs text-muted">
-                      {source.organization}
-                    </p>
-                  ) : null}
-                  {source.description ? (
-                    <p className="mt-2 text-sm leading-relaxed text-slate-600">
-                      {source.description}
-                    </p>
-                  ) : null}
-                </CardContent>
-              </Card>
-            </li>
-          ))}
-        </ul>
+    <div className="bg-white">
+      <header className="border-b border-line bg-surface">
+        <Container className="flex flex-col gap-3 py-6 sm:py-9 lg:flex-row lg:items-center lg:justify-between lg:gap-8">
+          <div>
+            <h1 className="text-[1.65rem] leading-tight tracking-tight sm:text-4xl">
+              Sources
+            </h1>
+            <p className="mt-2 max-w-[66ch] text-sm leading-relaxed text-graphite sm:text-base">
+              Find the government records and laws behind our guides. We use
+              secondary references to check facts and add context.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-x-5 text-sm lg:shrink-0 lg:flex-col lg:items-end">
+            <a
+              href="#open-data"
+              className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-link hover:underline"
+            >
+              Open data
+              <ArrowDown className="size-4 shrink-0" aria-hidden />
+            </a>
+            <Link
+              href="/about#verification-heading"
+              className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-link hover:underline"
+            >
+              How we check sources
+              <ArrowRight className="size-4 shrink-0" aria-hidden />
+            </Link>
+          </div>
+        </Container>
+      </header>
 
-        <section aria-labelledby="open-data" className="mt-12 max-w-3xl">
-          <h2
-            id="open-data"
-            className="text-xl font-bold tracking-tight text-ink"
-          >
-            Open data
-          </h2>
-          <p className="mt-2 text-sm leading-relaxed text-muted">
-            The same structured records behind these pages are available as
-            read-only JSON — no account, no key. Every response carries the
-            independence disclaimer, a last-checked date, and the source and
-            verification metadata of each record.
-          </p>
-          <ul className="mt-4 list-none space-y-2 text-sm">
-            {[
-              { href: "/api/v1", label: "Index of resources" },
-              { href: "/api/v1/emergency", label: "Emergency contacts" },
-              { href: "/api/v1/services", label: "Service finder records" },
-              { href: "/api/v1/barangays", label: "Barangay list" },
-              { href: "/api/v1/offices", label: "Government offices" },
-              {
-                href: "/api/v1/legislative",
-                label: "Ordinances and resolutions",
-              },
-              { href: "/api/v1/transparency", label: "Transparency records" },
-              {
-                href: "/api/v1/procurement",
-                label: "Municipal bids and awards",
-              },
-              {
-                href: "/api/v1/projects",
-                label:
-                  "DPWH contracts, GAA appropriations, and FY2027 proposals",
-              },
-              {
-                href: "/api/v1/zonal-values",
-                label: "BIR zonal values by barangay",
-              },
-              { href: "/api/v1/statistics", label: "Statistics" },
-              { href: "/api/v1/sources", label: "Source registry" },
-            ].map((endpoint) => (
-              <li
-                key={endpoint.href}
-                className="flex flex-col gap-0.5 rounded-lg border border-line bg-white px-4 py-3 sm:flex-row sm:items-baseline sm:gap-3"
+      <Container className="pt-5 pb-10 sm:pt-8 sm:pb-12">
+        <SourceDirectory />
+      </Container>
+
+      <section
+        id="open-data"
+        aria-labelledby="open-data-heading"
+        className="border-t border-line bg-surface py-10 sm:py-12"
+      >
+        <Container>
+          <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-1">
+            <div className="max-w-[68ch]">
+              <h2
+                id="open-data-heading"
+                className="text-xl tracking-tight sm:text-2xl"
               >
+                Open data
+              </h2>
+              <p className="mt-2 text-sm leading-relaxed text-graphite">
+                Use BetterPagsanjan’s read-only JSON files without an account or
+                API key. They include our independence notice, review dates, and
+                details about sources and verification.
+              </p>
+            </div>
+            <a
+              href="#source-registry"
+              className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-link hover:underline"
+            >
+              Back to sources <ArrowUp className="size-4" aria-hidden />
+            </a>
+          </div>
+          <ul className="mt-4 grid gap-px overflow-hidden rounded-xl border border-line bg-line sm:grid-cols-2">
+            {endpoints.map(({ href, label }) => (
+              <li key={href} className="bg-white">
                 <a
-                  href={endpoint.href}
-                  className="font-mono text-[13px] font-semibold text-primary-700 hover:underline"
+                  href={href}
+                  className="group flex h-full items-center justify-between gap-3 px-4 py-3 text-sm hover:bg-primary-50 focus-visible:outline-offset-[-2px] sm:px-5 sm:py-4"
                 >
-                  {endpoint.href}
+                  <span>
+                    <span className="block font-semibold text-link group-hover:underline">
+                      {label}
+                    </span>
+                    <code className="mt-1 block text-[13px] text-muted">
+                      {href}
+                    </code>
+                  </span>
+                  <ArrowRight
+                    className="size-4 shrink-0 text-link"
+                    aria-hidden
+                  />
                 </a>
-                <span className="text-muted">{endpoint.label}</span>
               </li>
             ))}
           </ul>
-        </section>
+        </Container>
+      </section>
 
-        <p className="mt-8 max-w-3xl text-sm leading-relaxed text-muted">
-          Found an error or an out-of-date fact? The fix is to check the cited
-          source — and BetterPagsanjan corrects records whenever a better
-          authoritative source becomes available.
-        </p>
-      </Container>
-    </>
+      <section
+        aria-label="Source reviews and corrections"
+        className="border-t border-line bg-white py-10 sm:py-12"
+      >
+        <Container>
+          <CivicNotice
+            title="Found outdated information?"
+            links={[
+              {
+                label: "Suggest a correction on GitHub",
+                href: `${site.repository}/issues`,
+                external: true,
+              },
+              { label: "Government directory", href: "/government" },
+              { label: "About BetterPagsanjan", href: "/about" },
+            ]}
+          >
+            <p>
+              BetterPagsanjan is an independent civic guide. We correct our
+              records when a better source becomes available. For current fees,
+              requirements, or policies, confirm the details with the
+              responsible government office.
+            </p>
+          </CivicNotice>
+        </Container>
+      </section>
+    </div>
   );
 }

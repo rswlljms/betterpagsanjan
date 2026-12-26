@@ -47,6 +47,8 @@ Ask handles urgent messages locally and the server skips model generation for em
 
 On `/report`, residents can expand an issue to see the office, contact options, preparation tips and sources without JavaScript. Emergency and Municipal Hall calls stay available above the list. Pending guides ask residents to confirm the responsible office. BetterPagsanjan does not accept or forward reports.
 
+On `/sources`, search by name, publisher, or topic and narrow results by source type. The URL keeps both filters for sharing, for example `/sources?q=PSA&type=government`. The full registry and the read-only JSON links at `/sources#open-data` remain available without JavaScript.
+
 ## Configuration
 
 Copy `.env.example` to `.env.local` and fill in what you need. Real values are

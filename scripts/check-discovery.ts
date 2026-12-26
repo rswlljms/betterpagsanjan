@@ -12,6 +12,7 @@ import {
 import { getBarangayZonalInfo } from "../data/zonal-values/pagsanjan";
 import { getConsultationStatus } from "../data/consultations";
 import { services } from "../data/services";
+import { sources } from "../data/sources";
 import {
   emergencyContacts,
   verifiedEmergencyContacts,
@@ -26,6 +27,7 @@ import {
   foldAccents,
   highlightSegments,
   searchServices,
+  searchSources,
 } from "../lib/search-match";
 import { formatLongDate, formatMonthYear, formatPesos } from "../lib/format";
 import { findDirectoryEntries } from "../lib/government-directory";
@@ -46,6 +48,18 @@ const questions = [
   ["Sertipiko ng kapanganakan", "birth-certificate"],
   ["Renew business permit", "business-permit-renewal"],
 ];
+
+assert.deepEqual(searchSources(sources, "  "), sources);
+assert.equal(searchSources(sources, "RA 7160")[0]?.id, "ra-7160");
+assert.equal(
+  searchSources(sources, "citizen’s charter fees")[0]?.id,
+  "pagsanjan-citizens-charter",
+);
+assert.equal(
+  searchSources(sources, "CÓA  commission")[0]?.id,
+  "coa-lgu-financial-reports",
+);
+assert.deepEqual(searchSources(sources, "PSA 9999999"), []);
 
 assert.deepEqual(findBarangays("", "").results, barangays);
 for (const barangay of barangays) {

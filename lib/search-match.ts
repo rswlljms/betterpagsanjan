@@ -1,5 +1,5 @@
 import { isEmergencyQuery } from "./ask";
-import type { GovernmentService } from "@/types/civic";
+import type { GovernmentService, SourceRecord } from "@/types/civic";
 import type { SearchRecord } from "./search";
 
 /** Filler words stripped before question-tolerant ranking (EN + Filipino). */
@@ -247,4 +247,22 @@ export function searchServices(services: GovernmentService[], query: string) {
     keywords: [...(service.aliases ?? []), service.office?.name ?? ""],
   }));
   return searchRecords(records, query);
+}
+
+export function searchSources(sources: SourceRecord[], query: string) {
+  if (!query.trim()) return sources;
+  const normalize = (text: string) => foldAccents(text).replace(/[’']/g, "");
+  const terms = normalize(query).trim().split(/\s+/);
+  return sources.filter((source) => {
+    const text = normalize(
+      [
+        source.name,
+        source.organization,
+        source.description,
+        source.id,
+        source.url,
+      ].join(" "),
+    );
+    return terms.every((term) => text.includes(term));
+  });
 }
