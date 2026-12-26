@@ -8,8 +8,8 @@ import {
   Megaphone,
   ScrollText,
 } from "lucide-react";
+import { CivicNotice } from "@/components/civic/civic-notice";
 import { ConsultationStatusBadge } from "@/components/civic/consultation-status-badge";
-import { PageHero } from "@/components/civic/page-hero";
 import { buttonStyles } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { consultations } from "@/data/consultations";
@@ -84,7 +84,7 @@ function ConsultationRow({ notice }: { notice: Consultation }) {
     notice.documentUrl ?? notice.sourceUrl ?? notice.verification.sourceUrl;
 
   return (
-    <article className="relative grid items-start gap-3 py-5 hover:bg-surface sm:px-3 md:grid-cols-[minmax(0,1fr)_15rem] md:gap-x-6 lg:grid-cols-[10rem_minmax(0,1fr)_15rem]">
+    <article className="relative grid items-start gap-3 py-5 transition-colors hover:bg-primary-50/50 sm:px-3 md:grid-cols-[minmax(0,1fr)_15rem] md:gap-x-6 lg:grid-cols-[10rem_minmax(0,1fr)_15rem]">
       <ConsultationStatusBadge
         opensAt={notice.opensAt}
         closesAt={notice.closesAt}
@@ -94,13 +94,13 @@ function ConsultationRow({ notice }: { notice: Consultation }) {
         <h3 className="text-lg leading-snug">
           <Link
             href={`/consultations/${notice.slug}`}
-            className="text-link after:absolute after:inset-0 hover:underline"
+            className="text-link after:absolute after:inset-0 hover:underline focus-visible:outline-offset-[-2px]"
           >
             {notice.topic}
             <ArrowRight className="ml-2 inline size-4" aria-hidden />
           </Link>
         </h3>
-        <p className="mt-1 max-w-[68ch] text-sm leading-relaxed [overflow-wrap:anywhere]">
+        <p className="mt-1 max-w-[68ch] text-sm leading-relaxed text-graphite [overflow-wrap:anywhere]">
           {notice.description}
         </p>
         {documentUrl && notice.verification.status === "verified" && (
@@ -153,7 +153,7 @@ function ConsultationNotices() {
           >
             No consultations listed yet
           </h2>
-          <p className="mt-2 mb-5 max-w-[52ch] text-sm leading-relaxed sm:text-base">
+          <p className="mt-2 mb-5 max-w-[52ch] text-sm leading-relaxed text-graphite sm:text-base">
             We only list consultations with an official notice. Check the
             Municipality of Pagsanjan’s website for the latest updates.
           </p>
@@ -191,13 +191,44 @@ function ConsultationNotices() {
 export default function ConsultationsPage() {
   return (
     <div className="bg-white">
-      <PageHero
-        title="Public consultations"
-        description="See how to comment on draft ordinances and other proposals in Pagsanjan."
-      />
-      <Container className="pt-6 pb-12 sm:pt-8">
+      <header className="border-b border-line bg-surface">
+        <Container className="flex flex-col gap-3 py-6 sm:py-9 lg:flex-row lg:items-center lg:justify-between lg:gap-8">
+          <div>
+            <h1 className="text-[1.65rem] leading-tight tracking-tight sm:text-4xl">
+              Public consultations
+            </h1>
+            <p className="mt-2 max-w-[66ch] text-sm leading-relaxed text-graphite sm:text-base">
+              See how to comment on draft ordinances and other proposals in
+              Pagsanjan.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-x-5 text-sm lg:shrink-0 lg:flex-col lg:items-end">
+            <Link
+              href="/ordinances"
+              className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-link hover:underline"
+            >
+              Municipal ordinances
+              <ArrowRight className="size-4 shrink-0" aria-hidden />
+            </Link>
+            <Link
+              href="/announcements"
+              className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-link hover:underline"
+            >
+              Announcements &amp; advisories
+              <ArrowRight className="size-4 shrink-0" aria-hidden />
+            </Link>
+            <p className="text-muted tabular-nums">
+              {consultations.length === 0
+                ? `0 notices listed${portal?.accessedAt ? ` · Portal checked ${formatMonthYear(portal.accessedAt)}` : ""}`
+                : `${consultations.length} ${consultations.length === 1 ? "notice" : "notices"} listed`}
+            </p>
+          </div>
+        </Container>
+      </header>
+
+      <Container className="pt-6 pb-10 sm:pt-8 sm:pb-12">
         <ConsultationNotices />
-        <div className="mt-8 grid gap-8 sm:mt-10 lg:grid-cols-[1.65fr_1fr] lg:gap-16">
+        <div className="mt-8 grid items-start gap-8 sm:mt-10 lg:grid-cols-[minmax(0,1fr)_22rem] xl:grid-cols-[minmax(0,1fr)_24rem] xl:gap-12">
           <section aria-labelledby="participate-heading">
             <h2
               id="participate-heading"
@@ -212,7 +243,7 @@ export default function ConsultationsPage() {
                     aria-hidden
                     className="flex shrink-0 flex-col items-center"
                   >
-                    <span className="grid size-8 place-items-center rounded-full bg-primary-50 text-sm font-semibold text-link">
+                    <span className="grid size-8 place-items-center rounded-full bg-primary-50 text-sm font-semibold text-link tabular-nums">
                       {index + 1}
                     </span>
                     <span className="my-1 w-px grow bg-line group-last:hidden" />
@@ -234,17 +265,21 @@ export default function ConsultationsPage() {
             >
               Related pages
             </h2>
-            <ul className="mt-3 divide-y divide-line">
+            <ul className="mt-4 divide-y divide-line border-y border-line">
               {relatedPages.map(({ href, label, icon: Icon }) => (
                 <li key={href}>
                   <Link
                     href={href}
-                    className="flex min-h-14 items-center gap-3 py-3 text-sm font-semibold text-link hover:underline"
+                    className="group flex min-h-14 items-center gap-3 py-3 text-sm font-semibold text-link transition-colors hover:bg-primary-50/50 focus-visible:bg-primary-50/50 focus-visible:outline-offset-[-2px] sm:px-3"
                   >
-                    <Icon className="size-5 shrink-0" aria-hidden />
-                    {label}
+                    <Icon
+                      className="size-5 shrink-0"
+                      strokeWidth={1.8}
+                      aria-hidden
+                    />
+                    <span className="group-hover:underline">{label}</span>
                     <ArrowRight
-                      className="ml-auto size-4 shrink-0"
+                      className="ml-auto size-4 shrink-0 transition-transform group-hover:translate-x-0.5"
                       aria-hidden
                     />
                   </Link>
@@ -253,11 +288,34 @@ export default function ConsultationsPage() {
             </ul>
           </nav>
         </div>
-        <p className="mt-8 border-t border-line pt-5 text-sm leading-relaxed text-muted">
-          BetterPagsanjan is an independent guide. We don’t collect or forward
-          comments on behalf of the municipality.
-        </p>
       </Container>
+
+      <section
+        aria-label="About public consultations"
+        className="border-t border-line bg-white py-10 sm:py-12"
+      >
+        <Container>
+          <CivicNotice
+            title="About public consultations on BetterPagsanjan"
+            links={[
+              {
+                label: "Official municipal portal",
+                href: portal?.url ?? site.officialWebsite,
+                external: true,
+              },
+              { label: "Government directory", href: "/government" },
+              { label: "Full source registry", href: "/sources" },
+            ]}
+          >
+            <p>
+              BetterPagsanjan is an independent civic guide — it is not the
+              official municipal consultation system and does not collect or
+              forward comments on behalf of the municipality. Always follow the
+              instructions in the official notice to participate.
+            </p>
+          </CivicNotice>
+        </Container>
+      </section>
     </div>
   );
 }
