@@ -11,10 +11,38 @@ internal mechanics.
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-26
+
+### Added
+
+- **Source directory search and filters** on `/sources` — search government
+  records, laws, and secondary references with match highlights, filter by
+  source type, and jump directly to open-data JSON endpoints.
+- **Wikimedia Commons photo gallery and credits** on `/tourism` — browse
+  Pagsanjan photographs with linked photographer, license, and Wikimedia
+  Commons file attribution.
+
 ### Changed
 
-- The **BetterPagsanjan logo** stays sharp when you zoom in on the header,
-  footer, and maps. Browser and home screen icons use the same artwork.
+- **Interior civic page alignment** on `/sources`, `/tourism`, `/ask`,
+  `/services/guide`, and `/consultations`: white page shells, two-part surface
+  headers with live counts and direct links, divided civic ledger rows,
+  closing `CivicNotice` bands, and `<noscript>` fallbacks on `/ask` and
+  `/services/guide`.
+- **Ask BetterPagsanjan (`/ask`)**: places the question input, 500-character
+  counter, and privacy warning before suggested questions, separates optional
+  AI summaries from matching pages and single Site Search suggestions, shows
+  verified emergency contacts immediately even during pending replies, and
+  keeps the compact desktop launcher widget.
+- **Service guide chooser (`/services/guide`)**: plain-language divided task
+  rows with category icons, tailored follow-up prompts, selection trail, and a
+  border-framed matched service summary with verified office, fee,
+  requirements, review date, and source link before opening the full guide.
+- **Homepage hero (`/`)**: updated headline to “Welcome to BetterPagsanjan”
+  with the gold accent stroke positioned beneath “anjan”.
+- **BetterPagsanjan logo and favicons**: vector paths stay sharp when you zoom
+  in on the header, footer, and maps; browser and home-screen icons use the
+  same artwork.
 
 ## [0.7.0] - 2026-12-25
 
@@ -337,7 +365,8 @@ internal mechanics.
 - PWA foundation (web manifest, service worker, offline page)
 - SEO baseline (sitemap, robots, canonical URLs, Open Graph metadata)
 
-[Unreleased]: https://github.com/rswlljms/betterpagsanjan/compare/v0.7.0...HEAD
+[Unreleased]: https://github.com/rswlljms/betterpagsanjan/compare/v0.8.0...HEAD
+[0.8.0]: https://github.com/rswlljms/betterpagsanjan/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/rswlljms/betterpagsanjan/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/rswlljms/betterpagsanjan/compare/v0.5.1...v0.6.0
 [0.5.1]: https://github.com/rswlljms/betterpagsanjan/compare/v0.5.0...v0.5.1
