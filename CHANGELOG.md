@@ -11,6 +11,11 @@ internal mechanics.
 
 ## [Unreleased]
 
+### Changed
+
+- The **BetterPagsanjan logo** stays sharp when you zoom in on the header,
+  footer, and maps. Browser and home screen icons use the same artwork.
+
 ## [0.7.0] - 2026-12-25
 
 ### Added
