@@ -1,18 +1,29 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowRight,
   Bot,
+  BriefcaseBusiness,
+  FileText,
+  House,
   Loader2,
   PhoneCall,
+  ReceiptText,
   Search,
   SearchX,
   Send,
   TriangleAlert,
 } from "lucide-react";
+import {
+  phoneHref,
+  PhoneLink,
+  SourceLink,
+} from "@/components/civic/contact-links";
+import { VerificationBadge } from "@/components/civic/verification-badge";
 import { Badge, type BadgeVariant } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import {
   verifiedEmergencyContacts,
   nationalHotline,
@@ -20,11 +31,13 @@ import {
 import {
   emergencyMatches,
   searchIndex,
+  searchRecords,
   searchRecordsRanked,
   type SearchRecord,
   type SearchResultType,
 } from "@/lib/search";
 import { isEmergencyQuery } from "@/lib/ask";
+import { cn } from "@/lib/utils";
 
 const typeBadgeVariant: Record<SearchResultType, BadgeVariant> = {
   service: "primary",
@@ -51,12 +64,14 @@ const typeLabel: Record<SearchResultType, string> = {
 };
 
 const suggestedQuestions = [
-  "How do I get a business permit?",
-  "What do I need for a barangay clearance?",
-  "Where can I pay real property tax?",
-  "I need a birth certificate",
-  "Emergency hotlines",
+  { text: "How do I get a business permit?", icon: BriefcaseBusiness },
+  { text: "What do I need for a barangay clearance?", icon: House },
+  { text: "Where can I pay real property tax?", icon: ReceiptText },
+  { text: "I need a birth certificate", icon: FileText },
+  { text: "Emergency hotlines", icon: PhoneCall },
 ];
+
+const maxLength = 500;
 
 interface ChatMessage {
   id: number;
@@ -74,7 +89,230 @@ interface AskResponse {
   reply: string | null;
 }
 
-export function AskAssistant({ idPrefix = "ask" }: { idPrefix?: string }) {
+function EmergencyNumbers({ compact }: { compact: boolean }) {
+  return (
+    <div>
+      <h2 className="flex items-center gap-1.5 font-ui text-sm font-bold">
+        <PhoneCall className="size-4 shrink-0 text-red-700" aria-hidden />
+        Emergency numbers first
+      </h2>
+      <div className="mt-2 rounded-lg border-2 border-red-700 bg-red-50 p-4 text-center">
+        <p className="text-xs font-semibold tracking-wider text-red-800 uppercase">
+          {nationalHotline.name}
+        </p>
+        <a
+          href={phoneHref(nationalHotline.number)}
+          className="mt-1 inline-flex min-h-11 items-center text-3xl font-bold tracking-tight text-red-800 underline-offset-4 hover:underline"
+        >
+          Call {nationalHotline.number}
+        </a>
+        <p className="mx-auto mt-1 text-xs leading-relaxed text-red-900">
+          {nationalHotline.description}
+        </p>
+      </div>
+      <ul
+        className={
+          compact
+            ? "mt-2 space-y-2"
+            : "mt-3 divide-y divide-line border-y border-line"
+        }
+      >
+        {verifiedEmergencyContacts.map((contact) => (
+          <li
+            key={contact.id}
+            className={compact ? "rounded-lg border border-line p-3" : "py-3"}
+          >
+            <p className="text-sm font-semibold text-ink">{contact.name}</p>
+            <ul className="mt-1">
+              {contact.numbers.map((number) => (
+                <li
+                  key={number.value}
+                  className="flex flex-wrap items-center justify-between gap-x-3 text-sm"
+                >
+                  <span className="text-muted">{number.label ?? "Phone"}</span>
+                  <PhoneLink number={number.value} />
+                </li>
+              ))}
+            </ul>
+            <div className="flex flex-wrap items-center gap-x-3 text-xs text-muted">
+              <span>
+                Verified
+                {contact.lastChecked &&
+                  ` · Last checked ${contact.lastChecked}`}
+              </span>
+              {contact.verification.sourceUrl && (
+                <SourceLink href={contact.verification.sourceUrl}>
+                  Source
+                </SourceLink>
+              )}
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function Answer({
+  message,
+  compact,
+}: {
+  message: ChatMessage;
+  compact: boolean;
+}) {
+  // Site search accepts weaker matches than Ask. Surface a single result
+  // as a separate suggestion without treating it as a source for the AI.
+  const matches = useMemo(() => {
+    if (
+      compact ||
+      message.pending ||
+      message.matches.length ||
+      message.reply ||
+      message.showEmergency
+    ) {
+      return message.matches;
+    }
+    const results = searchRecords(searchIndex, message.text);
+    return results.length === 1 ? results : message.matches;
+  }, [compact, message]);
+
+  if (message.pending) {
+    return <p className="text-sm text-muted">Finding pages…</p>;
+  }
+
+  const searchHref = `/search?q=${encodeURIComponent(message.text)}`;
+  return (
+    <>
+      {message.showEmergency ? (
+        <EmergencyNumbers compact={compact} />
+      ) : message.reply ? (
+        <p
+          className={cn(
+            "whitespace-pre-wrap text-sm leading-relaxed text-ink",
+            !compact &&
+              "rounded-xl bg-bp-info-banner-bg p-4 sm:p-5 sm:text-base",
+          )}
+        >
+          <strong className="mb-1 block text-link">
+            AI summary · Check against sources
+          </strong>
+          {message.reply}
+        </p>
+      ) : null}
+      {matches.length > 0 ? (
+        <div>
+          <h2
+            className={
+              compact ? "font-ui text-sm font-bold" : "text-xl tracking-tight"
+            }
+          >
+            {message.showEmergency
+              ? "Related pages"
+              : message.matches.length
+                ? "Matching pages"
+                : "Possible match from site search"}
+          </h2>
+          <ul
+            className={
+              compact
+                ? "mt-2 space-y-2"
+                : "mt-3 divide-y divide-line border-y border-line"
+            }
+          >
+            {matches.map((record) => (
+              <li key={record.id}>
+                <Link
+                  href={record.href}
+                  className={cn(
+                    "group flex flex-col items-start gap-2 transition-colors",
+                    compact
+                      ? "rounded-xl border border-line p-3 hover:border-bp-stone"
+                      : "py-4 hover:bg-primary-50/50 sm:px-3",
+                  )}
+                >
+                  <span className="flex flex-wrap items-center gap-2">
+                    <Badge variant={typeBadgeVariant[record.type]}>
+                      {record.badge ?? typeLabel[record.type]}
+                    </Badge>
+                    {record.verification &&
+                      (!compact ||
+                        record.verification.status === "pending") && (
+                        <VerificationBadge verification={record.verification} />
+                      )}
+                  </span>
+                  <span className="w-full min-w-0">
+                    <span
+                      className={cn(
+                        "flex items-center gap-1.5 font-semibold group-hover:underline",
+                        compact
+                          ? "text-sm text-ink"
+                          : "font-display text-base leading-snug text-link sm:text-lg",
+                      )}
+                    >
+                      {record.title}
+                      <ArrowRight className="size-4 shrink-0" aria-hidden />
+                    </span>
+                    <span
+                      className={cn(
+                        "mt-1 line-clamp-2 leading-relaxed text-graphite",
+                        compact ? "text-xs" : "text-sm",
+                      )}
+                    >
+                      {record.description}
+                    </span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <div className="mt-1 flex flex-wrap items-center gap-x-4 text-xs text-muted">
+            <Link
+              prefetch={false}
+              href={searchHref}
+              className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-link hover:underline"
+            >
+              <Search className="size-3.5" aria-hidden />
+              See everything in Search
+            </Link>
+            <span>Verify official details with the responsible office.</span>
+          </div>
+        </div>
+      ) : (
+        <div className="flex items-start gap-2">
+          <SearchX className="mt-0.5 size-4 shrink-0 text-muted" aria-hidden />
+          <div className="text-sm leading-relaxed">
+            <p className="font-semibold text-ink">
+              I couldn’t verify that from this site’s pages.
+            </p>
+            <p className="mt-1 text-bp-graphite">
+              I only answer from what’s published on BetterPagsanjan. Try fewer
+              words — like the name of a service, office, or barangay.
+            </p>
+            <p className="mt-2 flex flex-wrap gap-2">
+              <Link
+                prefetch={false}
+                href={searchHref}
+                className="inline-flex min-h-11 items-center font-medium text-link hover:underline"
+              >
+                Try in Search
+              </Link>
+              <Link
+                href="/services"
+                className="inline-flex min-h-11 items-center font-medium text-link hover:underline"
+              >
+                Browse services
+              </Link>
+            </p>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
+
+export function AskAssistant({ compact = false }: { compact?: boolean }) {
+  const idPrefix = compact ? "ask-widget" : "ask";
+  const input = useRef<HTMLInputElement>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [draft, setDraft] = useState("");
   const [confirmClear, setConfirmClear] = useState(false);
@@ -87,9 +325,23 @@ export function AskAssistant({ idPrefix = "ask" }: { idPrefix?: string }) {
     setDraft("");
     setConfirmClear(false);
     setMessages([]);
+    // The input moves up when the conversation is removed.
+    requestAnimationFrame(() => {
+      input.current?.focus({ preventScroll: true });
+      input.current?.scrollIntoView({ behavior: "instant", block: "center" });
+    });
   }
+  const latestQuestion = useRef<HTMLParagraphElement>(null);
   const latestReply = useRef<HTMLDivElement>(null);
-  const awaitingReply = messages.some((message) => message.pending);
+  const waiting =
+    messages.some((message) => message.pending) && !isEmergencyQuery(draft);
+  const started = messages.length > 0;
+
+  // Put the first result or call link next in the tab order on submission.
+  // A late response must not take focus from a new draft.
+  useEffect(() => {
+    if (!compact) latestQuestion.current?.focus({ preventScroll: true });
+  }, [compact, messages.length]);
 
   useEffect(() => {
     if (messages.length)
@@ -179,8 +431,46 @@ export function AskAssistant({ idPrefix = "ask" }: { idPrefix?: string }) {
     }
   }
 
+  const suggestions = !started && (
+    <div className={compact ? "mt-4" : "mt-7"}>
+      {compact ? (
+        <p className="text-sm font-semibold text-ink">Try asking</p>
+      ) : (
+        <h2 className="text-xl tracking-tight">Suggested questions</h2>
+      )}
+      <div
+        className={
+          compact
+            ? "mt-2 flex flex-wrap gap-2"
+            : "mt-3 divide-y divide-line border-y border-line"
+        }
+      >
+        {suggestedQuestions.map(({ text, icon: Icon }) => (
+          <button
+            key={text}
+            type="button"
+            onClick={() => send(text)}
+            className={
+              compact
+                ? "min-h-11 rounded-full border border-line bg-white px-3 py-1.5 text-left text-sm text-bp-graphite hover:border-bp-stone hover:text-bp-ink"
+                : "group flex min-h-14 w-full items-center gap-3 py-3 text-left text-sm font-semibold text-link hover:bg-primary-50/50 sm:px-3 sm:text-base"
+            }
+          >
+            {!compact && (
+              <Icon className="size-5 shrink-0" strokeWidth={1.8} aria-hidden />
+            )}
+            <span className="group-hover:underline">{text}</span>
+            {!compact && (
+              <ArrowRight className="ml-auto size-4 shrink-0" aria-hidden />
+            )}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+
   return (
-    <div className="max-w-3xl [overflow-wrap:anywhere]">
+    <div className="min-w-0 [overflow-wrap:anywhere] [@media(scripting:none)]:hidden">
       <div
         role="log"
         aria-live="polite"
@@ -188,21 +478,33 @@ export function AskAssistant({ idPrefix = "ask" }: { idPrefix?: string }) {
         className="space-y-4"
       >
         {/* Greeting — capabilities and limits up front. */}
-        <div className="flex gap-3">
-          <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-bp-ink text-white">
-            <Bot className="size-4" aria-hidden />
-          </span>
-          <div className="min-w-0 flex-1 rounded-2xl rounded-tl-sm border border-line bg-white p-4 shadow-bp-sm-4">
-            <p className="text-sm leading-relaxed text-ink">
-              What do you need help finding?
-            </p>
+        {compact && (
+          <div className="flex gap-3">
+            <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-bp-ink text-white">
+              <Bot className="size-4" aria-hidden />
+            </span>
+            <div className="min-w-0 flex-1 rounded-2xl rounded-tl-sm border border-line bg-white p-4 shadow-bp-sm-4">
+              <p className="text-sm leading-relaxed text-ink">
+                What do you need help finding?
+              </p>
+            </div>
           </div>
-        </div>
+        )}
 
         {messages.map((message) =>
           message.role === "user" ? (
             <div key={message.id} className="flex justify-end">
-              <p className="max-w-[85%] rounded-2xl rounded-br-sm bg-bp-ink px-4 py-2.5 text-sm leading-relaxed text-white">
+              <p
+                ref={latestQuestion}
+                tabIndex={compact ? undefined : -1}
+                className={cn(
+                  "max-w-[85%] px-4 py-2.5 text-sm leading-relaxed text-white focus-visible:outline-link",
+                  compact
+                    ? "rounded-2xl rounded-br-sm bg-bp-ink"
+                    : "rounded-xl rounded-br-sm bg-link sm:text-base",
+                )}
+              >
+                <span className="sr-only">You asked </span>
                 {message.text}
               </p>
             </div>
@@ -210,234 +512,51 @@ export function AskAssistant({ idPrefix = "ask" }: { idPrefix?: string }) {
             <div
               ref={latestReply}
               key={message.id}
-              className="flex gap-3 scroll-mt-24"
+              className={cn("flex gap-3", !compact && "scroll-mt-16")}
             >
-              <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-bp-ink text-white">
-                <Bot className="size-4" aria-hidden />
-              </span>
-              <div className="min-w-0 flex-1 space-y-3 rounded-2xl rounded-tl-sm border border-line bg-white p-4 shadow-bp-sm-4">
-                {message.pending ? (
-                  <p
-                    className="flex items-center gap-1.5 text-sm text-muted"
-                    aria-label="Finding pages to answer"
-                  >
-                    Finding pages…
-                  </p>
-                ) : (
-                  <>
-                    {message.reply ? (
-                      <p className="whitespace-pre-wrap text-sm leading-relaxed text-ink">
-                        <strong className="mb-1 block text-link">
-                          AI summary · Check against sources
-                        </strong>
-                        {message.reply}
-                      </p>
-                    ) : null}
-                    {message.showEmergency ? (
-                      <div>
-                        <p className="flex items-center gap-1.5 text-sm font-bold text-ink">
-                          <PhoneCall
-                            className="size-4 shrink-0 text-red-700"
-                            aria-hidden
-                          />
-                          Emergency numbers first
-                        </p>
-                        <div className="mt-2 rounded-lg border-2 border-red-700 bg-red-50 p-4 text-center">
-                          <p className="text-xs font-semibold uppercase tracking-wider text-red-800">
-                            National emergency hotline
-                          </p>
-                          <a
-                            href={`tel:${nationalHotline.number}`}
-                            className="mt-1 inline-flex min-h-11 items-center text-3xl font-bold tracking-tight text-red-800 underline-offset-4 hover:underline"
-                          >
-                            Call {nationalHotline.number}
-                          </a>
-                          <p className="mx-auto mt-1 text-xs leading-relaxed text-red-900">
-                            {nationalHotline.description}
-                          </p>
-                        </div>
-                        <ul className="mt-2 list-none space-y-2">
-                          {verifiedEmergencyContacts.map((contact) => (
-                            <li
-                              key={contact.id}
-                              className="rounded-lg border border-line p-3"
-                            >
-                              <p className="text-sm font-semibold text-ink">
-                                {contact.name}
-                              </p>
-                              <ul className="mt-1 list-none space-y-0.5">
-                                {contact.numbers.map((number) => (
-                                  <li
-                                    key={number.value}
-                                    className="flex flex-wrap items-center justify-between gap-x-3 text-sm"
-                                  >
-                                    <span className="text-muted">
-                                      {number.label ?? "Phone"}
-                                    </span>
-                                    <a
-                                      href={`tel:${number.value.replace(/[^0-9+]/g, "")}`}
-                                      className="inline-flex min-h-11 items-center font-semibold text-link underline hover:text-primary-800"
-                                    >
-                                      {number.value}
-                                    </a>
-                                  </li>
-                                ))}
-                              </ul>
-                              <p className="text-xs text-muted">
-                                Verified · Last checked {contact.lastChecked}{" "}
-                                {contact.verification.sourceUrl && (
-                                  <a
-                                    href={contact.verification.sourceUrl}
-                                    className="inline-flex min-h-11 items-center text-link underline hover:text-primary-800"
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                  >
-                                    Source
-                                  </a>
-                                )}
-                              </p>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    ) : null}
-
-                    {message.matches.length > 0 ? (
-                      <div>
-                        <p className="text-sm font-bold text-ink">
-                          {message.showEmergency
-                            ? "Related pages"
-                            : "Matching pages"}
-                        </p>
-                        <ul className="mt-2 list-none space-y-2">
-                          {message.matches.map((record) => (
-                            <li key={record.id}>
-                              <Link
-                                href={record.href}
-                                className="group flex flex-col items-start gap-2.5 rounded-xl border border-line p-3 transition-colors hover:border-bp-stone"
-                              >
-                                <Badge
-                                  variant={typeBadgeVariant[record.type]}
-                                  className="mt-0.5 shrink-0"
-                                >
-                                  {record.badge ?? typeLabel[record.type]}
-                                </Badge>
-                                <span className="min-w-0">
-                                  <span className="flex items-center gap-1 text-sm font-semibold text-ink">
-                                    {record.title}
-                                    <ArrowRight
-                                      className="size-3.5 shrink-0 text-bp-stone transition-transform group-hover:translate-x-0.5"
-                                      aria-hidden
-                                    />
-                                  </span>
-                                  <span className="mt-0.5 line-clamp-2 text-xs leading-relaxed text-bp-graphite">
-                                    {record.description}
-                                  </span>
-                                  {record.verification?.status ===
-                                    "pending" && (
-                                    <span className="text-xs text-amber-900">
-                                      Verification pending
-                                    </span>
-                                  )}
-                                </span>
-                              </Link>
-                            </li>
-                          ))}
-                        </ul>
-                        <p className="mt-2 text-xs text-muted">
-                          <Link
-                            href={`/search?q=${encodeURIComponent(message.text)}`}
-                            className="inline-flex items-center gap-1 font-medium text-primary-700 hover:underline"
-                          >
-                            <Search className="size-3.5" aria-hidden />
-                            See everything in Search
-                          </Link>{" "}
-                          · Verify official details with the responsible office.
-                        </p>
-                      </div>
-                    ) : (
-                      <div className="flex items-start gap-2">
-                        <SearchX
-                          className="mt-0.5 size-4 shrink-0 text-muted"
-                          aria-hidden
-                        />
-                        <div className="text-sm leading-relaxed">
-                          <p className="font-semibold text-ink">
-                            I couldn’t verify that from this site’s pages.
-                          </p>
-                          <p className="mt-1 text-bp-graphite">
-                            I only answer from what’s published on
-                            BetterPagsanjan. Try fewer words — like the name of
-                            a service, office, or barangay.
-                          </p>
-                          <p className="mt-2 flex flex-wrap gap-2">
-                            <Link
-                              href={`/search?q=${encodeURIComponent(message.text)}`}
-                              className="font-medium text-primary-700 hover:underline"
-                            >
-                              Try in Search
-                            </Link>
-                            <Link
-                              href="/services"
-                              className="font-medium text-primary-700 hover:underline"
-                            >
-                              Browse services
-                            </Link>
-                          </p>
-                        </div>
-                      </div>
-                    )}
-                  </>
+              {compact && (
+                <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-bp-ink text-white">
+                  <Bot className="size-4" aria-hidden />
+                </span>
+              )}
+              <div
+                className={cn(
+                  "min-w-0 flex-1",
+                  compact
+                    ? "space-y-3 rounded-2xl rounded-tl-sm border border-line bg-white p-4 shadow-bp-sm-4"
+                    : "space-y-5",
                 )}
+              >
+                <Answer message={message} compact={compact} />
               </div>
             </div>
           ),
         )}
       </div>
 
-      {messages.length === 0 ? (
-        <div className="mt-4">
-          <p className="text-sm font-semibold text-ink">Try asking</p>
-          <div className="mt-2 flex flex-wrap gap-2">
-            {suggestedQuestions.map((question) => (
-              <button
-                key={question}
-                type="button"
-                onClick={() => send(question)}
-                className="min-h-11 rounded-full border border-line bg-white px-3 py-1.5 text-left text-sm text-bp-graphite hover:border-bp-stone hover:text-bp-ink"
-              >
-                {question}
-              </button>
-            ))}
-          </div>
-        </div>
-      ) : (
-        <div className="mt-4 flex items-center justify-end gap-3">
-          {confirmClear ? (
-            <>
-              <span className="text-xs text-muted">Clear conversation?</span>
-              <button
-                type="button"
-                onClick={clearChat}
-                className="min-h-11 text-sm font-semibold text-red-800 hover:underline"
-              >
-                Clear
-              </button>
-              <button
-                type="button"
-                onClick={() => setConfirmClear(false)}
-                className="min-h-11 text-sm font-medium text-muted hover:text-ink"
-              >
-                Cancel
-              </button>
-            </>
-          ) : (
+      {compact && suggestions}
+      {started && (
+        <div className="mt-4 flex flex-wrap items-center justify-end gap-x-3">
+          {confirmClear && (
+            <span role="status" className="text-xs text-muted">
+              Clear conversation?
+            </span>
+          )}
+          <button
+            type="button"
+            aria-expanded={confirmClear}
+            onClick={() => setConfirmClear(!confirmClear)}
+            className="min-h-11 px-1 text-sm font-medium text-muted hover:text-ink"
+          >
+            {confirmClear ? "Cancel" : "Clear chat"}
+          </button>
+          {confirmClear && (
             <button
               type="button"
-              onClick={() => setConfirmClear(true)}
-              className="min-h-11 text-sm font-medium text-muted hover:text-ink"
+              onClick={clearChat}
+              className="min-h-11 min-w-11 text-sm font-semibold text-red-800 hover:underline"
             >
-              Clear chat
+              Clear
             </button>
           )}
         </div>
@@ -448,50 +567,102 @@ export function AskAssistant({ idPrefix = "ask" }: { idPrefix?: string }) {
           event.preventDefault();
           send(draft);
         }}
-        className="mt-3 flex gap-2"
+        className={compact || started ? "mt-3" : undefined}
       >
-        <label htmlFor={`${idPrefix}-input`} className="sr-only">
-          Message Ask BetterPagsanjan
-        </label>
-        <input
-          id={`${idPrefix}-input`}
-          name="message"
-          type="text"
-          enterKeyHint="send"
-          value={draft}
-          onChange={(event) => setDraft(event.target.value)}
-          placeholder="Ask a question…"
-          autoComplete="off"
-          maxLength={500}
-          className="min-h-11 min-w-0 flex-1 rounded-full border border-slate-500 bg-white px-4 text-base text-ink placeholder:text-bp-stone"
-        />
-        <button
-          type="submit"
-          disabled={awaitingReply && !isEmergencyQuery(draft)}
-          aria-label={awaitingReply ? "Finding pages…" : "Send message"}
-          className="flex size-11 shrink-0 items-center justify-center rounded-full bg-bp-ink text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
-        >
-          {awaitingReply && !isEmergencyQuery(draft) ? (
-            <Loader2 className="size-4 motion-safe:animate-spin" aria-hidden />
-          ) : (
-            <Send className="size-4" aria-hidden />
-          )}
-        </button>
+        {compact ? (
+          <label htmlFor={`${idPrefix}-input`} className="sr-only">
+            Message Ask BetterPagsanjan
+          </label>
+        ) : (
+          <div className="mb-3 flex items-baseline justify-between gap-3">
+            <h2 className="text-xl tracking-tight sm:text-2xl">
+              <label htmlFor={`${idPrefix}-input`}>
+                {started
+                  ? "Ask another question"
+                  : "What do you need help finding?"}
+              </label>
+            </h2>
+            <span
+              aria-hidden
+              className="shrink-0 text-xs text-muted tabular-nums"
+            >
+              {draft.length} / {maxLength}
+            </span>
+          </div>
+        )}
+        <div className={cn("flex gap-2", !compact && "sm:gap-3")}>
+          <input
+            ref={input}
+            id={`${idPrefix}-input`}
+            aria-describedby={`${idPrefix}-privacy`}
+            required
+            type="text"
+            enterKeyHint="send"
+            value={draft}
+            onChange={(event) => setDraft(event.target.value)}
+            placeholder="Ask a question…"
+            autoComplete="off"
+            maxLength={maxLength}
+            className={cn(
+              "min-w-0 flex-1 border border-slate-500 bg-white px-4 text-base text-ink placeholder:text-muted hover:border-link focus-visible:outline-link",
+              compact ? "min-h-11 rounded-full" : "min-h-12 rounded-lg",
+            )}
+          />
+          <Button
+            type="submit"
+            disabled={waiting}
+            aria-label={waiting ? "Finding pages…" : "Send message"}
+            className={
+              compact
+                ? "size-11 shrink-0 rounded-full bg-bp-ink p-0 hover:bg-bp-ink hover:opacity-90"
+                : "min-h-12 px-4 sm:px-6"
+            }
+          >
+            {!compact && "Send"}
+            {waiting ? (
+              <Loader2
+                className="size-4 motion-safe:animate-spin"
+                aria-hidden
+              />
+            ) : (
+              <Send className="size-4" aria-hidden />
+            )}
+          </Button>
+        </div>
       </form>
-      <p className="mt-2 flex items-start gap-1.5 text-xs leading-relaxed text-muted">
+      <p
+        id={`${idPrefix}-privacy`}
+        className={cn(
+          "mt-2 flex items-start gap-1.5 leading-relaxed text-muted",
+          compact ? "text-xs" : "text-sm",
+        )}
+      >
         <TriangleAlert className="mt-0.5 size-3.5 shrink-0" aria-hidden />
         <span>
-          Do not enter personal info — questions may go to Google Gemini for AI
-          summaries. Check linked sources; if AI is unavailable, you’ll still
-          see matching pages. In a life-threatening emergency, call 911 first.{" "}
-          <Link
-            href="/privacy"
-            className="font-medium text-link underline underline-offset-2 hover:text-primary-800"
-          >
-            Privacy notice
-          </Link>
+          <span className="sr-only">Up to {maxLength} characters. </span>
+          <strong className="font-semibold">
+            Leave out personal details.
+          </strong>{" "}
+          Questions may go to Google Gemini for AI summaries.
+          {compact && (
+            <>
+              {" "}
+              Check linked sources. Matching pages remain available without AI.
+              In a life-threatening emergency, call {
+                nationalHotline.number
+              }{" "}
+              first.{" "}
+              <Link
+                href="/privacy#ask-assistant"
+                className="inline-flex min-h-11 items-center font-medium text-link underline hover:text-primary-800"
+              >
+                Privacy notice
+              </Link>
+            </>
+          )}
         </span>
       </p>
+      {!compact && suggestions}
     </div>
   );
 }

@@ -113,7 +113,7 @@ Use 8px corners on actions and 12px on cards and the photograph. Use compact pil
 - **Government directory** keeps verified call and email links visible when office details are closed. Open the matching office for links from search and reporting. Keep source conflicts visible beside the official’s name.
 - **Barangays** pairs the searchable PSA directory with a labeled map. Keep all profiles accessible in the list. Use approximate OpenStreetMap boundaries for orientation and identify the census year alongside population figures. On profiles, highlight the current barangay in gold, underline its map label and link the other areas to their profiles.
 - **Service guides** link directly to available sections and the responsible office. Show printable checklists only for verified requirements. Retain the service name, sources, date and independent status in print.
-- **Ask** separates AI summaries from matching pages. Urgent messages display local verified contact data immediately.
+- **Ask** puts the question field and privacy warning before the suggestions on the full page. Keep the desktop widget compact. Separate optional AI summaries from matching pages and label pending records. When Ask has no matches and site search finds one page, label it as a possible match. Urgent messages display verified contact data immediately, even while another reply is pending.
 - **Announcements** share the same review date and stale-content notice across the homepage and directory.
 - **Explore Pagsanjan** pairs each highlight with its source and check date. Label secondary references clearly. Keep each photo credit under its original ID so links from the homepage reach the photographer, license and original file.
 

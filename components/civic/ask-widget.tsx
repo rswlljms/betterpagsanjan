@@ -73,7 +73,7 @@ function ChatPanel() {
             </button>
           </header>
           <div className="flex-1 overflow-y-auto overscroll-contain bg-surface px-3 py-4">
-            <AskAssistant idPrefix="ask-widget" />
+            <AskAssistant compact />
           </div>
         </section>
       ) : null}
