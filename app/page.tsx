@@ -89,13 +89,13 @@ export default function HomePage() {
         <Container className="pt-8 sm:pt-10 md:py-12 lg:py-14 2xl:py-16">
           <div className="relative z-10 max-w-2xl md:w-3/5">
             <h1 className="max-w-[11em] text-[2.125rem] leading-[1.09] tracking-[-0.035em] text-white min-[380px]:text-[2.5rem] sm:text-5xl lg:text-[3.5rem]">
-              How can we help you{" "}
+              Welcome to{" "}
               <span className="relative inline-block">
-                today?
+                BetterPagsanjan
                 <svg
                   aria-hidden
                   viewBox="0 0 180 12"
-                  className="absolute -bottom-[0.3em] left-0 w-full fill-gold"
+                  className="absolute right-0 -bottom-[0.3em] w-[34%] fill-gold"
                 >
                   <path d="M0 10C38 0 92 -4 148 5Q165 8 180 5C156 17 97 0 0 12Z" />
                 </svg>
