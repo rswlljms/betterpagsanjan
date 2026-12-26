@@ -115,6 +115,7 @@ Use 8px corners on actions and 12px on cards and the photograph. Use compact pil
 - **Service guides** link directly to available sections and the responsible office. Show printable checklists only for verified requirements. Retain the service name, sources, date and independent status in print.
 - **Ask** separates AI summaries from matching pages. Urgent messages display local verified contact data immediately.
 - **Announcements** share the same review date and stale-content notice across the homepage and directory.
+- **Explore Pagsanjan** pairs each highlight with its source and check date. Label secondary references clearly. Keep each photo credit under its original ID so links from the homepage reach the photographer, license and original file.
 
 ## Do's and Don'ts
 
