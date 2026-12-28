@@ -66,7 +66,7 @@ never committed — only the documentation copy (`.env.example`) is tracked.
 | ---------------------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
 | `NEXT_PUBLIC_SITE_URL` | Yes, in production | Base URL used by metadata, the sitemap, and robots.txt. Unset builds fall back to an unregistered placeholder domain.                      |
 | `LLM_API_KEY`          | Optional           | Google AI Studio key for Ask BetterPagsanjan. Without it the assistant answers from the civic index and never calls a model.               |
-| `LLM_MODEL`            | Optional           | Model for grounded answers. Defaults to `gemini-3.5-flash-lite`. A deployed override takes precedence.                                     |
+| `LLM_MODEL`            | Optional           | Defaults to `gemini-3.5-flash-lite`. On Vercel the old `gemini-3.6-flash` setting also selects this default.                               |
 | `SITE_LAUNCHED`        | Optional           | Set to `true` only when the site should be indexed. While unset, `robots.txt` disallows everything and responses carry a `noindex` header. |
 
 ## Deployment

@@ -49,8 +49,14 @@ export const emergencyKeywords = [
 export const DEFAULT_LLM_MODEL = "gemini-3.5-flash-lite";
 
 /** Blank or whitespace-only LLM_MODEL values (e.g. from .env.example) fall back to the default. */
-export function resolveLlmModel(raw: string | undefined): string {
-  return raw?.trim() || DEFAULT_LLM_MODEL;
+export function resolveLlmModel(
+  raw: string | undefined,
+  onVercel = process.env.VERCEL === "1",
+): string {
+  const model = raw?.trim();
+  // Vercel still sets the previous default for the original free-form chat.
+  if (onVercel && model === "gemini-3.6-flash") return DEFAULT_LLM_MODEL;
+  return model || DEFAULT_LLM_MODEL;
 }
 
 export function isEmergencyQuery(query: string): boolean {

@@ -260,6 +260,9 @@ assert.equal(resolveLlmModel(undefined), DEFAULT_LLM_MODEL);
 assert.equal(resolveLlmModel(""), DEFAULT_LLM_MODEL);
 assert.equal(resolveLlmModel("   "), DEFAULT_LLM_MODEL);
 assert.equal(resolveLlmModel(" gemini-2.5-flash "), "gemini-2.5-flash");
+assert.equal(resolveLlmModel(" gemini-3.6-flash ", true), DEFAULT_LLM_MODEL);
+assert.equal(resolveLlmModel("gemini-3.6-flash", false), "gemini-3.6-flash");
+assert.equal(resolveLlmModel("gemini-2.5-flash", true), "gemini-2.5-flash");
 
 // Weather observation time is always interpreted in Asia/Manila even on non-PHT hosts.
 assert.equal(observedAt("2026-12-21T14:00"), "2:00 PM PHT");

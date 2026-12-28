@@ -218,6 +218,7 @@ async function main() {
 
   const prevKey = process.env.LLM_API_KEY;
   const prevModel = process.env.LLM_MODEL;
+  const prevVercel = process.env.VERCEL;
   const originalFetch = globalThis.fetch;
   const calls: string[] = [];
   const summary = {
@@ -248,6 +249,7 @@ async function main() {
     globalThis.fetch = provider;
     // Exercise the default model even if the developer has a local override.
     delete process.env.LLM_MODEL;
+    delete process.env.VERCEL;
     await check(
       "only explicit service summary requests can reach Gemini",
       async () => {
@@ -352,6 +354,20 @@ async function main() {
         process.env.LLM_MODEL = "gemini-3.6-flash";
         assert.equal(await get(edited), filipino);
         assert.equal(calls.length, 6);
+        delete process.env.LLM_MODEL;
+      },
+    );
+
+    await check(
+      "Vercel uses Flash-Lite even with the old chat model configured",
+      async () => {
+        process.env.VERCEL = "1";
+        process.env.LLM_MODEL = "gemini-3.6-flash";
+        const response = await ask(summary, "203.0.113.54");
+        const result = await response.json();
+        assert.equal(result.mode, "ai");
+        assert.equal(result.modelVersion, "gemini-3.5-flash-lite");
+        delete process.env.VERCEL;
         delete process.env.LLM_MODEL;
       },
     );
@@ -516,6 +532,8 @@ async function main() {
     else process.env.LLM_API_KEY = prevKey;
     if (prevModel === undefined) delete process.env.LLM_MODEL;
     else process.env.LLM_MODEL = prevModel;
+    if (prevVercel === undefined) delete process.env.VERCEL;
+    else process.env.VERCEL = prevVercel;
   }
 
   console.log("Assistant rate-limit check");
