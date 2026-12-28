@@ -4,6 +4,8 @@ import {
   isEmergencyQuery,
   resolveLlmModel,
 } from "../lib/ask";
+import { answerQuestion } from "../lib/ask-guide";
+import { findAskMatches } from "../lib/ask-search";
 import { barangays, findBarangays } from "../data/barangays/barangays";
 import {
   civicLocations,
@@ -112,7 +114,81 @@ for (const [query, slug] of questions) {
     query,
   );
   assert.equal(searchServices(services, query)[0]?.slug, slug, query);
+  const answer = answerQuestion(query);
+  assert.ok(answer.kind === "service" || answer.kind === "choices", query);
+  const guide = answer.kind === "service" ? answer.service : answer.services[0];
+  assert.equal(guide.slug, slug, query);
 }
+
+// The widget and full page use the same local lookup and guided follow-ups.
+const permits = answerQuestion("business permit");
+assert.ok(permits.kind === "choices");
+assert.deepEqual(
+  permits.services.map((service) => service.slug),
+  ["business-permit", "business-permit-renewal"],
+);
+const renewal = answerQuestion("renewal", permits);
+assert.ok(renewal.kind === "service");
+assert.equal(renewal.service.slug, "business-permit-renewal");
+const fees = answerQuestion("How much?", renewal);
+assert.deepEqual(fees, { ...renewal, section: "fees" });
+assert.deepEqual(answerQuestion("requirements?", fees), {
+  ...renewal,
+  section: "requirements",
+});
+assert.deepEqual(answerQuestion("business permit renewal fees"), fees);
+assert.deepEqual(answerQuestion("Business permits"), permits);
+assert.deepEqual(answerQuestion("renew", permits), renewal);
+assert.deepEqual(answerQuestion("What are the requirements?", renewal), {
+  ...renewal,
+  section: "requirements",
+});
+const certificates = answerQuestion("How do I get a certificate?");
+assert.ok(certificates.kind === "choices");
+assert.deepEqual(
+  certificates.services.map((service) => service.slug),
+  ["birth-certificate", "marriage-certificate", "death-certificate"],
+);
+const permitTypes = answerQuestion("Paano kumuha ng permit?");
+assert.ok(permitTypes.kind === "choices");
+assert.ok(
+  permitTypes.services.some((service) => service.slug === "building-permit"),
+);
+const taxFees = answerQuestion("amilyar", answerQuestion("Magkano po?"));
+assert.ok(taxFees.kind === "service");
+assert.equal(taxFees.service.slug, "real-property-tax");
+assert.equal(taxFees.section, "fees");
+assert.deepEqual(answerQuestion("Magkano po?"), {
+  kind: "topics",
+  section: "fees",
+});
+const interrupt = answerQuestion("Tulong, may sunog!", fees);
+assert.ok(interrupt.kind === "pages" && interrupt.emergency);
+assert.equal(interrupt.matches[0].href, "/emergency");
+
+for (const [query, slug] of [
+  ["RPT", "real-property-tax"],
+  ["How do I get a new business permit?", "business-permit"],
+  ["Paano mag-renew ng business permit?", "business-permit-renewal"],
+  ["New building permit", "building-permit"],
+]) {
+  const answer = answerQuestion(query);
+  assert.ok(answer.kind === "service", query);
+  assert.equal(answer.service.slug, slug, query);
+}
+const clearance = findAskMatches("What do I need for a barangay clearance?");
+assert.equal(clearance.matches.length, 1);
+assert.equal(clearance.matches[0].verification?.status, "pending");
+assert.equal(findAskMatches("BIR").matches[0].href, "/barangays/zonal-values");
+const possible = findAskMatches("BPLO");
+assert.equal(possible.possible, true);
+assert.equal(possible.matches[0].type, "office");
+assert.deepEqual(findAskMatches("ordinance 9999999-9999").matches, []);
+assert.equal(
+  findAskMatches("ordinance 05-2026").matches[0].type,
+  "legislative",
+);
+
 assert.equal(searchRecords(searchIndex, "05-2026")[0]?.type, "legislative");
 for (const [query, year] of [
   ["COA 2025", "2025"],

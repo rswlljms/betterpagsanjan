@@ -124,7 +124,9 @@ export default function RootLayout({
           {children}
         </main>
         <SiteFooter />
-        <AskWidget />
+        <AskWidget
+          summariesEnabled={Boolean(process.env.LLM_API_KEY?.trim())}
+        />
         <PwaRegister />
       </body>
     </html>

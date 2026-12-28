@@ -179,6 +179,10 @@ function tokens(query: string) {
   ];
 }
 
+export function searchTerms(query: string) {
+  return tokens(query).filter((term) => !stopwords.has(term));
+}
+
 function rank<T extends Matchable>(
   records: T[],
   terms: string[],
@@ -213,8 +217,8 @@ export function searchRecordsRanked<T extends Matchable>(
   limit = 4,
   minScore = 0,
 ): T[] {
-  const terms = tokens(query).filter(
-    (term) => (term.length > 2 || term === "id") && !stopwords.has(term),
+  const terms = searchTerms(query).filter(
+    (term) => term.length > 2 || term === "id",
   );
   return rank(records, terms, false, minScore).slice(0, limit);
 }

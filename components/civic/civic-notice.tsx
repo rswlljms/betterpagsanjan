@@ -7,6 +7,7 @@ export interface CivicNoticeLink {
   label: string;
   href: string;
   external?: boolean;
+  prefetch?: boolean;
 }
 
 interface CivicNoticeProps {
@@ -68,6 +69,7 @@ export function CivicNotice({
               <Link
                 key={`${link.href}-${link.label}`}
                 href={link.href}
+                prefetch={link.prefetch}
                 className="inline-flex min-h-11 items-center gap-1 font-semibold text-link hover:underline"
               >
                 {link.label}

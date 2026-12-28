@@ -39,10 +39,10 @@ const dataFlows: DataFlowItem[] = [
     badge: "Do not enter personal info",
     badgeVariant: "warning",
     icon: Bot,
-    body: "When AI summaries are enabled, the question you type (up to 500 characters) is sent to Google’s Gemini API (Google AI Studio) with matching verified pages from this site. Under Google AI Studio’s free-tier terms, Google may log or review prompts to improve its services — never enter personal, financial, or sensitive details. Emergency questions stay local and never call an AI model. Your IP address is kept in volatile server memory for 60 seconds to enforce the 10-requests-per-minute rate limit and is never written to a database.",
+    body: "Ask searches on your device. Your questions and chat stay in the page until you clear it, close the widget or leave the page. Emergency lookups always stay local. If you select “Summarize with Gemini”, your browser sends the service ID, section and language choice to BetterPagsanjan. Our server can reuse a public summary for up to an hour. When a new summary is needed, the server sends Google Gemini the guide title, selected public content and language instructions. The summary cache contains no chat history or visitor identifiers. Leave out personal details. The server uses your IP address in memory to limit API requests to ten per minute.",
     meta: [
-      { label: "Recipient", value: "Google Gemini API" },
-      { label: "IP retention", value: "60 seconds in server memory" },
+      { label: "Optional summaries", value: "Google Gemini API" },
+      { label: "Rate limit window", value: "60 seconds" },
     ],
   },
   {

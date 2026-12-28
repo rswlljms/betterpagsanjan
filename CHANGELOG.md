@@ -11,6 +11,21 @@ internal mechanics.
 
 ## [Unreleased]
 
+### Changed
+
+- **Ask BetterPagsanjan** now opens common services directly and asks a
+  follow-up when a choice matters, such as a new permit or renewal.
+  Residents can check requirements, steps, fees and sources in the guide.
+- **Optional Gemini summaries** use Flash-Lite and can reuse a recent
+  summary of the same public guide section. Questions and chat history
+  stay on the device. Emergency contacts remain available while a summary
+  is loading.
+
+### Fixed
+
+- Ask now finds the property tax guide for “amilyar” and “RPT”. Guides
+  pending verification no longer trigger summaries of unrelated pages.
+
 ## [0.8.0] - 2026-12-26
 
 ### Added

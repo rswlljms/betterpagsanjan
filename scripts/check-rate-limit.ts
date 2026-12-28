@@ -13,6 +13,9 @@
 
 import assert from "node:assert/strict";
 import { POST as askPost } from "../app/api/ask/route";
+import { services } from "../data/services";
+import { canSummarize } from "../lib/ask";
+import { summarizeService } from "../lib/ask-summary";
 import { clientIp, createRateLimiter } from "../lib/rate-limit";
 
 const passed: string[] = [];
@@ -20,6 +23,16 @@ const passed: string[] = [];
 async function check(name: string, fn: () => void | Promise<void>) {
   await fn();
   passed.push(name);
+}
+
+function ask(body: object, ip: string) {
+  return askPost(
+    new Request("https://betterpagsanjan.test/api/ask", {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-forwarded-for": ip },
+      body: JSON.stringify(body),
+    }),
+  );
 }
 
 async function main() {
@@ -184,6 +197,326 @@ async function main() {
       }
     },
   );
+
+  const service = services.find((item) => item.id === "birth-certificate");
+  assert.ok(service);
+  await check("summaries require a verified, sourced, dated section", () => {
+    assert.ok(canSummarize(service, "requirements"));
+    assert.ok(!canSummarize({ ...service, requirements: [] }, "requirements"));
+    assert.ok(
+      !canSummarize({ ...service, requirements: [" "] }, "requirements"),
+    );
+    const unlisted = { ...service.verification, sourceId: "missing" };
+    assert.ok(
+      !canSummarize({ ...service, verification: unlisted }, "overview"),
+    );
+    for (const missing of ["verifiedAt", "sourceId", "sourceUrl"]) {
+      const verification = { ...service.verification, [missing]: undefined };
+      assert.ok(!canSummarize({ ...service, verification }, "overview"));
+    }
+  });
+
+  const prevKey = process.env.LLM_API_KEY;
+  const prevModel = process.env.LLM_MODEL;
+  const originalFetch = globalThis.fetch;
+  const calls: string[] = [];
+  const summary = {
+    serviceId: service.id,
+    section: "requirements",
+    language: "fil",
+  };
+  const filipino =
+    "Ihanda ang form at ID, liham ng pahintulot kung naaangkop, at kopya ng dokumento kung mayroon.";
+  const english =
+    "Bring the form, ID, authorization if applicable, and a copy if available.";
+  let reply = filipino;
+  let finishReason = "STOP";
+  // Exercise the real SDK serialization without sending questions or using an API key.
+  const provider: typeof fetch = async (url, init) => {
+    calls.push(String(init?.body));
+    return Response.json({
+      modelVersion: String(url).match(/models\/([^:]+)/)?.[1],
+      candidates: [
+        {
+          content: { role: "model", parts: [{ text: reply }] },
+          finishReason,
+        },
+      ],
+    });
+  };
+  try {
+    globalThis.fetch = provider;
+    // Exercise the default model even if the developer has a local override.
+    delete process.env.LLM_MODEL;
+    await check(
+      "only explicit service summary requests can reach Gemini",
+      async () => {
+        const send = (body: object) => ask(body, "203.0.113.43");
+        delete process.env.LLM_API_KEY;
+        const noKey = await send(summary);
+        assert.equal((await noKey.json()).reply, null);
+        process.env.LLM_API_KEY = "offline-test";
+        for (const body of [
+          { message: "Emergency hotlines" },
+          { message: "I need a birth certificate" },
+          { message: "What do I need for a barangay clearance?" },
+          { ...summary, serviceId: "barangay-clearance", section: "overview" },
+        ]) {
+          const response = await send(body);
+          assert.equal(response.status, 200);
+          assert.equal((await response.json()).reply, null);
+        }
+        for (const body of [
+          { ...summary, message: "Emergency hotlines" },
+          { ...summary, transcript: [] },
+          { ...summary, serviceId: "missing" },
+          { ...summary, section: "office" },
+          { ...summary, language: "invalid" },
+        ]) {
+          assert.equal((await send(body)).status, 400);
+        }
+        assert.equal(calls.length, 0);
+      },
+    );
+
+    await check(
+      "Gemini receives only the selected public section and title",
+      async () => {
+        const response = await ask(summary, "203.0.113.44");
+        const result = await response.json();
+        assert.equal(result.mode, "ai");
+        assert.equal(result.modelVersion, "gemini-3.5-flash-lite");
+        assert.equal(result.reply, reply);
+        assert.equal(calls.length, 1);
+        const request = JSON.parse(calls[0]);
+        assert.equal(
+          request.generationConfig.thinkingConfig.thinkingLevel,
+          "minimal",
+        );
+        assert.match(JSON.stringify(request.systemInstruction), /Filipino/);
+        assert.deepEqual(JSON.parse(request.contents[0].parts[0].text), {
+          title: service.title,
+          requirements: service.requirements,
+        });
+      },
+    );
+
+    await check(
+      "only matching public sections with current evidence reuse a summary",
+      async () => {
+        const signal = new AbortController().signal;
+        const get = async (guide = service) =>
+          (await summarizeService(guide, "requirements", "fil", signal))
+            ?.reply ?? null;
+        const hit = await ask(summary, "203.0.113.52");
+        const cached = await hit.json();
+        assert.equal(cached.reply, filipino);
+        assert.equal(cached.modelVersion, "gemini-3.5-flash-lite");
+        assert.equal(calls.length, 1);
+        delete process.env.LLM_API_KEY;
+        assert.equal(await get(), null);
+        process.env.LLM_API_KEY = "offline-test";
+        assert.equal(
+          await get({ ...service, verification: { status: "pending" } }),
+          null,
+        );
+        assert.equal(calls.length, 1);
+
+        reply = "Check the guide for the application steps.";
+        assert.equal(
+          (await summarizeService(service, "steps", "fil", signal))?.reply,
+          reply,
+        );
+        assert.equal(await get(), filipino);
+        assert.equal(calls.length, 2);
+        reply = english;
+        assert.equal(
+          (await summarizeService(service, "requirements", "en", signal))
+            ?.reply,
+          english,
+        );
+        assert.equal(calls.length, 3);
+
+        reply = filipino;
+        const revised = {
+          ...service,
+          verification: { ...service.verification, verifiedAt: "2026-12-01" },
+        };
+        assert.equal(await get(revised), filipino);
+        const edited = {
+          ...revised,
+          requirements: service.requirements?.slice(1),
+        };
+        assert.equal(await get(edited), filipino);
+        assert.equal(calls.length, 5);
+        process.env.LLM_MODEL = "gemini-3.6-flash";
+        assert.equal(await get(edited), filipino);
+        assert.equal(calls.length, 6);
+        delete process.env.LLM_MODEL;
+      },
+    );
+
+    await check("a saved reply expires after one hour", async () => {
+      const now = Date.now;
+      const start = calls.length;
+      const signal = new AbortController().signal;
+      const read = async () =>
+        (await summarizeService(service, "steps", "en", signal))?.reply;
+      try {
+        const time = now();
+        Date.now = () => time;
+        reply = "Follow the steps in the guide.";
+        assert.equal(await read(), reply);
+        Date.now = () => time + 3_599_999;
+        assert.equal(await read(), reply);
+        assert.equal(calls.length, start + 1);
+        Date.now = () => time + 3_600_000;
+        assert.equal(await read(), reply);
+        assert.equal(calls.length, start + 2);
+      } finally {
+        Date.now = now;
+      }
+    });
+
+    await check(
+      "simultaneous readers share a call and one can cancel independently",
+      async () => {
+        const first = new AbortController();
+        const second = new AbortController();
+        const start = calls.length;
+        reply = "Consult the Local Civil Registry Office for a local copy.";
+        const a = summarizeService(service, "overview", "en", first.signal);
+        const b = summarizeService(service, "overview", "en", second.signal);
+        first.abort();
+        assert.deepEqual(await Promise.all([a, b]), [
+          null,
+          { reply, modelVersion: "gemini-3.5-flash-lite" },
+        ]);
+        assert.equal(calls.length, start + 1);
+        assert.equal(
+          (await summarizeService(service, "overview", "en", second.signal))
+            ?.reply,
+          reply,
+        );
+        assert.equal(calls.length, start + 1);
+      },
+    );
+
+    await check(
+      "leaving the last chat cancels generation without caching a reply",
+      async () => {
+        const started = Promise.withResolvers<AbortSignal>();
+        const finish = Promise.withResolvers<Response>();
+        const controller = new AbortController();
+        globalThis.fetch = (_, init) => {
+          started.resolve(init!.signal!);
+          return finish.promise;
+        };
+        const pending = summarizeService(
+          service,
+          "fees",
+          "en",
+          controller.signal,
+        );
+        const upstream = await started.promise;
+        controller.abort();
+        assert.equal(upstream.aborted, true);
+        globalThis.fetch = provider;
+        reply = "Discard this late response.";
+        finish.resolve(await provider("https://example.test"));
+        assert.equal(await pending, null);
+        reply = "Check the guide for the certified copy fee.";
+        assert.equal(
+          (
+            await summarizeService(
+              service,
+              "fees",
+              "en",
+              new AbortController().signal,
+            )
+          )?.reply,
+          reply,
+        );
+      },
+    );
+
+    await check(
+      "a temporary provider error retries once, then reuses the complete reply",
+      async () => {
+        let attempts = 0;
+        globalThis.fetch = async (...args) => {
+          if (++attempts === 1) {
+            return Response.json(
+              {
+                error: {
+                  code: 503,
+                  message: "Unavailable",
+                  status: "UNAVAILABLE",
+                },
+              },
+              { status: 503, headers: { "retry-after": "0" } },
+            );
+          }
+          return provider(...args);
+        };
+        const request = { ...summary, section: "overview", language: "fil" };
+        reply = "Sumangguni sa Local Civil Registry Office.";
+        for (let i = 0; i < 2; i++) {
+          const response = await ask(request, "203.0.113.53");
+          assert.equal((await response.json()).reply, reply);
+        }
+        assert.equal(attempts, 2);
+        globalThis.fetch = provider;
+      },
+    );
+
+    await check(
+      "truncated or unsafe output and provider failures fall back to the guide",
+      async () => {
+        const request = { ...summary, serviceId: "death-certificate" };
+        const send = async () => {
+          const response = await ask(request, "203.0.113.45");
+          const result = await response.json();
+          assert.equal(result.mode, "fallback");
+          assert.equal(result.reply, null);
+          assert.equal(result.modelVersion, undefined);
+          assert.deepEqual(
+            result.matches.map((item: { href: string }) => item.href),
+            ["/services/death-certificate"],
+          );
+        };
+        reply = filipino;
+        finishReason = "MAX_TOKENS";
+        await send();
+        finishReason = "STOP";
+        for (reply of [
+          "Ihanda ang kopya ng dokumento at ang liham ng pahintulot kung naaangkop.",
+          "Ihanda ang liham ng pahintulot at kopya ng dokumento kung mayroon.",
+          `${filipino} Ihanda rin ang bayarin.`,
+          "NO_SUMMARY",
+          `${filipino} ₱123`,
+          `${filipino} 123456789`,
+          `${filipino} https://example.test`,
+        ]) {
+          await send();
+        }
+        globalThis.fetch = async () => {
+          throw new Error("Provider unavailable");
+        };
+        await send();
+        globalThis.fetch = provider;
+        reply = filipino;
+        const recovered = await ask(request, "203.0.113.46");
+        assert.equal((await recovered.json()).reply, filipino);
+      },
+    );
+  } finally {
+    globalThis.fetch = originalFetch;
+    if (prevKey === undefined) delete process.env.LLM_API_KEY;
+    else process.env.LLM_API_KEY = prevKey;
+    if (prevModel === undefined) delete process.env.LLM_MODEL;
+    else process.env.LLM_MODEL = prevModel;
+  }
 
   console.log("Assistant rate-limit check");
   for (const name of passed) console.log(`  ok  ${name}`);

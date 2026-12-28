@@ -6,6 +6,9 @@
  * which reply path answers.
  */
 
+import { getSource } from "@/data/sources";
+import type { GovernmentService } from "@/types/civic";
+
 /** Queries that should surface emergency numbers first — 911 always first. */
 export const emergencyKeywords = [
   "911",
@@ -43,7 +46,7 @@ export const emergencyKeywords = [
   "evacuation",
 ];
 
-export const DEFAULT_LLM_MODEL = "gemini-3.6-flash";
+export const DEFAULT_LLM_MODEL = "gemini-3.5-flash-lite";
 
 /** Blank or whitespace-only LLM_MODEL values (e.g. from .env.example) fall back to the default. */
 export function resolveLlmModel(raw: string | undefined): string {
@@ -54,4 +57,30 @@ export function isEmergencyQuery(query: string): boolean {
   // Match whole words so "bahay" (house) doesn't trigger "baha" (flood).
   const words = query.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
   return words.some((word) => emergencyKeywords.includes(word));
+}
+
+export type AskSection = "overview" | "requirements" | "steps" | "fees";
+
+/** Use the same evidence checks for the summary button and the API. */
+export function canSummarize(
+  service: GovernmentService,
+  section: AskSection,
+): boolean {
+  const { verification } = service;
+  const source = verification.sourceId && getSource(verification.sourceId);
+  if (
+    verification.status !== "verified" ||
+    !source ||
+    (source.sourceType !== "government" && source.sourceType !== "statute") ||
+    !verification.sourceUrl?.trim() ||
+    !verification.verifiedAt?.trim()
+  ) {
+    return false;
+  }
+  if (section === "overview") return Boolean(service.description.trim());
+  return (
+    service[section]?.some((item) =>
+      (typeof item === "string" ? item : item.description).trim(),
+    ) ?? false
+  );
 }

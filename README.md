@@ -43,7 +43,15 @@ See [DESIGN.md](DESIGN.md) for interaction patterns and visual tokens. The homep
 
 The emergency directory, safety guides and emergency kit checklist work without JavaScript. Only verified contacts get call links. Older numbers stay separate and are hidden in print. The site does not store checklist selections.
 
-Ask handles urgent messages locally and the server skips model generation for emergency queries. Pending records may be linked with a warning and are excluded from generated context when marked pending. Service checklists use browser checkboxes and print styles without submitting resident data.
+Ask uses the same local search and guided choices in the desktop widget and on `/ask`. Four shortcuts open common requests. All services reuses the tasks in `data/services/guide.ts`. Ambiguous requests prompt a choice, and follow-ups such as “How much?” use the selected guide. Emergency messages immediately show verified contacts. Questions and history stay in the page. Service checklists use browser checkboxes and print styles without submitting resident data.
+
+The assistant calls `POST /api/ask` only when a resident chooses a Gemini summary. The body contains `{ serviceId, section, language }` with a service ID from the data, one of `overview`, `requirements`, `steps` or `fees`, and `en` or `fil`. The server checks the guide’s verification, authoritative source, date and section before sending the public title and selected content to Gemini. Pending guides and weak matches have no AI action. Local results remain available during generation and on failure. Existing API clients can still send `{ message }` for deterministic lookup only. Mixed requests are rejected.
+
+Ask defaults to Gemini 3.5 Flash-Lite with minimal reasoning. A generation can retry a transient error once within an eight-second total timeout. Other models selected through `LLM_MODEL` retain the 25-second timeout. Residents can retry from the guide.
+
+Each server instance shares simultaneous requests for the same public guide section and language. It reuses complete, screened replies for up to an hour. A change to the model, source verification, title or section content forces a new summary. No questions, visitor identifiers or fallback responses are cached. A new server instance starts with an empty cache.
+
+To check live generation, start a fresh instance and request an English business permit overview and Filipino birth certificate requirements from the widget or `/ask`. Confirm both responses return `mode: "ai"` and show a complete summary. HTTP 200 also covers local fallback. When Gemini reports its public model version, the response includes `modelVersion` on both fresh and cached summaries. Check for `gemini-3.5-flash-lite` after deploying to Vercel. Repeat each request on that instance to check reuse. The automated checks use an offline provider stub.
 
 On `/report`, residents can expand an issue to see the office, contact options, preparation tips and sources without JavaScript. Emergency and Municipal Hall calls stay available above the list. Pending guides ask residents to confirm the responsible office. BetterPagsanjan does not accept or forward reports.
 
@@ -58,7 +66,7 @@ never committed — only the documentation copy (`.env.example`) is tracked.
 | ---------------------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
 | `NEXT_PUBLIC_SITE_URL` | Yes, in production | Base URL used by metadata, the sitemap, and robots.txt. Unset builds fall back to an unregistered placeholder domain.                      |
 | `LLM_API_KEY`          | Optional           | Google AI Studio key for Ask BetterPagsanjan. Without it the assistant answers from the civic index and never calls a model.               |
-| `LLM_MODEL`            | Optional           | Model for grounded answers. Defaults to `gemini-3.6-flash`.                                                                                |
+| `LLM_MODEL`            | Optional           | Model for grounded answers. Defaults to `gemini-3.5-flash-lite`. A deployed override takes precedence.                                     |
 | `SITE_LAUNCHED`        | Optional           | Set to `true` only when the site should be indexed. While unset, `robots.txt` disallows everything and responses carry a `noindex` header. |
 
 ## Deployment
@@ -79,7 +87,8 @@ tested for real. The deployment stays out of search results.
    address, so metadata and the sitemap point at an address that is actually
    reachable.
 3. Set `LLM_API_KEY` as a server-side variable (never `NEXT_PUBLIC_`), or leave
-   it unset to ship the assistant in deterministic mode.
+   it unset to ship the assistant in deterministic mode. The prerendered pages
+   expose only whether summaries are enabled. Rebuild after adding or removing the key.
 4. Leave `SITE_LAUNCHED` unset. `robots.txt` disallows crawling and every
    response carries `X-Robots-Tag: noindex, nofollow`.
 5. Smoke check: homepage, a service page, search, the map, `/api/v1/services`,
