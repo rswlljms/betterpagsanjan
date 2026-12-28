@@ -79,6 +79,7 @@ export function NavigationLinks({
             <li key={item.href}>
               <Link
                 href={item.href}
+                prefetch={false}
                 onClick={onChoose}
                 className="group flex h-full min-h-12 items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors hover:bg-white focus-visible:-outline-offset-2 lg:items-start lg:py-3 lg:hover:bg-surface"
               >

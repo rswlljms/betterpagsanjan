@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -153,14 +152,19 @@ export function SiteFooter() {
           <div className="flex flex-col items-center text-center lg:items-start lg:text-left">
             <Link
               href="/"
+              prefetch={false}
               aria-label={`${site.name} — home`}
               className="inline-block rounded focus-visible:outline-gold"
             >
-              <Image
+              {/* This fixed SVG needs no image loader or client component on other routes. */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
                 src="/images/logo/better-pagsanjan-logo-white.svg"
                 alt="BetterPagsanjan"
                 width={1221}
                 height={463}
+                loading="lazy"
+                decoding="async"
                 className="h-10 w-auto sm:h-11"
               />
             </Link>
@@ -197,6 +201,7 @@ export function SiteFooter() {
             <div className="mt-6 flex flex-wrap items-center justify-center gap-3 lg:justify-start">
               <Link
                 href="/ask"
+                prefetch={false}
                 className="bp-footer-action inline-flex min-h-11 items-center gap-2 rounded-lg bg-gold px-4 py-2.5 text-sm font-semibold text-bp-ink hover:bg-[#ffdf83] focus-visible:outline-white"
               >
                 <Sparkles className="size-4 shrink-0" aria-hidden="true" />
@@ -204,6 +209,7 @@ export function SiteFooter() {
               </Link>
               <Link
                 href="/sources"
+                prefetch={false}
                 className="bp-footer-action inline-flex min-h-11 items-center gap-2 rounded-lg border border-primary-300/30 bg-primary-800/45 px-4 py-2.5 text-sm font-medium text-white hover:border-primary-300/60 hover:bg-primary-800/75 focus-visible:outline-gold"
               >
                 <ShieldCheck
@@ -233,6 +239,7 @@ export function SiteFooter() {
                   <li key={item.id}>
                     <Link
                       href={item.href}
+                      prefetch={false}
                       className="bp-footer-ledger-row group flex min-h-14 items-start justify-between gap-4 px-5 py-3.5 focus-visible:-outline-offset-2 focus-visible:outline-gold"
                     >
                       <div className="flex min-w-0 items-start gap-3">
@@ -271,6 +278,7 @@ export function SiteFooter() {
             <div className="border-t border-primary-300/15 bg-[#001a47]/65 px-5 py-3">
               <Link
                 href="/government"
+                prefetch={false}
                 className="bp-footer-link group inline-flex min-h-9 items-center gap-1.5 text-xs font-semibold text-gold hover:text-[#ffdf83] focus-visible:outline-gold"
               >
                 <span>Open full municipal office directory</span>
@@ -295,6 +303,7 @@ export function SiteFooter() {
                   <li key={item.href}>
                     <Link
                       href={item.href}
+                      prefetch={false}
                       className="bp-footer-link inline-flex min-h-9 items-center rounded text-sm text-[#bfd1f0] hover:text-white focus-visible:outline-gold"
                     >
                       {item.title}

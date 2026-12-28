@@ -70,9 +70,7 @@ const nextConfig: NextConfig = {
     ];
   },
   images: {
-    // The logo SVGs are first-party static assets in public/ — serving them
-    // through next/image is safe. The CSP keeps the optimizer locked down.
-    dangerouslyAllowSVG: true,
+    // Keep the default SVG passthrough so the header and maps reuse one URL.
     contentDispositionType: "inline",
     contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",
   },

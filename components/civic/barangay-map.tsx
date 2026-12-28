@@ -52,6 +52,7 @@ export function BarangayMap({
         </h2>
         <Link
           href="/map"
+          prefetch={false}
           className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-link hover:underline"
         >
           Civic map <ArrowRight aria-hidden className="size-4" />
@@ -64,13 +65,12 @@ export function BarangayMap({
           aria-label="Barangay boundaries in Pagsanjan"
           className="mx-auto block w-full max-w-lg text-[22px] font-semibold min-[400px]:text-[20px] min-[480px]:text-[17px]"
         >
-          {boundaries.map(({ slug, name, path, centroid, urbanRural }) => {
+          {boundaries.map(({ slug, name, shapeHref, centroid, urbanRural }) => {
             if (visible && !visible.has(slug)) {
               return (
-                <path
+                <use
                   key={slug}
-                  d={path}
-                  fillRule="evenodd"
+                  href={shapeHref}
                   strokeWidth="2"
                   className="fill-line stroke-white"
                 />
@@ -88,9 +88,8 @@ export function BarangayMap({
                 {...directory?.highlight(slug)}
                 className="group"
               >
-                <path
-                  d={path}
-                  fillRule="evenodd"
+                <use
+                  href={shapeHref}
                   strokeLinejoin="round"
                   strokeWidth={selected ? 4 : 2}
                   className={cn(

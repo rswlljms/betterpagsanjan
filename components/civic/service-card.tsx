@@ -11,6 +11,7 @@ export function ServiceCard({ service }: { service: GovernmentService }) {
   return (
     <Link
       href={`/services/${service.slug}`}
+      prefetch={false}
       className="group flex h-full flex-col rounded-xl border border-line bg-white p-5 transition-[border-color,background-color,scale] duration-150 ease-[var(--ease-out)] hover:border-link active:border-link active:bg-surface active:opacity-100 motion-safe:active:scale-[0.99]"
     >
       <div className="pb-4">

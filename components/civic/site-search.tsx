@@ -22,12 +22,8 @@ import {
   verifiedEmergencyContacts,
 } from "@/data/emergency/contacts";
 import { isEmergencyQuery } from "@/lib/ask";
-import {
-  highlightSegments,
-  searchRecords,
-  type SearchRecord,
-  type SearchResultType,
-} from "@/lib/search";
+import type { SearchRecord, SearchResultType } from "@/lib/search";
+import { highlightSegments, searchRecords } from "@/lib/search-match";
 import { cn } from "@/lib/utils";
 
 interface SiteSearchProps {
@@ -743,6 +739,7 @@ export function SiteSearch({ records }: SiteSearchProps) {
                 >
                   <Link
                     href={record.href}
+                    prefetch={false}
                     className={cn(
                       "group -mx-2 grid gap-2 rounded-lg px-2 py-4 sm:grid-cols-[13rem_minmax(0,1fr)] sm:gap-8 sm:py-5 lg:grid-cols-[16rem_minmax(0,1fr)]",
                       isKbActive
@@ -879,6 +876,7 @@ export function SiteSearch({ records }: SiteSearchProps) {
 
                 <Link
                   href="/ask"
+                  prefetch={false}
                   className="inline-flex min-h-11 items-center text-sm font-semibold text-link underline"
                 >
                   Ask BetterPagsanjan

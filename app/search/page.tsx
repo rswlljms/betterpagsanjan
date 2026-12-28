@@ -40,6 +40,7 @@ export default function SearchPage() {
             </Link>
             <Link
               href="/ask"
+              prefetch={false}
               className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-link hover:underline"
             >
               Ask BetterPagsanjan <ArrowRight className="size-4" aria-hidden />
@@ -63,7 +64,7 @@ export default function SearchPage() {
           links={[
             { label: "View source registry", href: "/sources" },
             { label: "Which service do I need?", href: "/services/guide" },
-            { label: "Ask BetterPagsanjan", href: "/ask" },
+            { label: "Ask BetterPagsanjan", href: "/ask", prefetch: false },
           ]}
         >
           <p>

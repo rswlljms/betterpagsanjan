@@ -33,6 +33,7 @@ export default function AskPage() {
           <div className="flex flex-wrap items-center gap-x-5 text-sm lg:shrink-0 lg:flex-col lg:items-end">
             <Link
               href="/search"
+              prefetch={false}
               className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-link hover:underline"
             >
               Site search <ArrowRight className="size-4" aria-hidden />

@@ -81,7 +81,7 @@ export default function MapPage() {
       </header>
 
       <Container className="pt-5 pb-10 sm:pt-8 sm:pb-12">
-        <CivicMapExplorer locations={civicLocations} />
+        <CivicMapExplorer />
       </Container>
 
       <section

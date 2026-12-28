@@ -1,3 +1,7 @@
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { barangays } from "@/data/barangays/barangays";
 import type { Barangay } from "@/types/civic";
 
 export interface GeoJsonBarangayFeature {
@@ -36,17 +40,16 @@ export interface MapProjection {
 export interface ProjectedBarangay {
   slug: string;
   name: string;
-  osmName: string;
-  path: string;
+  shapeHref: string;
   centroid: { x: number; y: number };
   population2024?: number;
   urbanRural?: "Urban" | "Rural";
-  psgcCode?: string;
 }
 
 export interface PagsanjanMapGeometry {
   projection: MapProjection;
   barangays: ProjectedBarangay[];
+  svg: string;
 }
 
 const REFERENCE_LAT = 14.25;
@@ -151,11 +154,13 @@ export function buildPagsanjanMapGeometry(
     viewHeight: VIEW_HEIGHT,
   };
 
-  const projected: ProjectedBarangay[] = collection.features.map((feature) => {
-    const slug =
-      feature.properties.barangaySlug ??
-      feature.properties.osmName.toLowerCase().replace(/\s+/g, "-");
-    const match = bySlug.get(slug);
+  const shapes: string[] = [];
+  const projected = collection.features.map((feature) => {
+    const slug = feature.properties.barangaySlug;
+    const match = slug && bySlug.get(slug);
+    if (!slug || !match || !/^[a-z0-9-]+$/.test(slug)) {
+      throw new Error(`Unrecognized barangay boundary: ${slug}`);
+    }
     const polygons = ringsOf(feature.geometry);
 
     let largestOuter: [number, number][] = [];
@@ -189,19 +194,45 @@ export function buildPagsanjanMapGeometry(
       )
       .join("");
 
+    // Only validated IDs and projected numeric coordinates enter the SVG.
+    // The homepage uses non-scaling strokes, the labeled map scales them.
+    shapes.push(
+      `<path id="${slug}" fill-rule="evenodd" vector-effect="inherit" d="${path}"/>`,
+    );
     return {
       slug,
-      name: match?.name ?? feature.properties.osmName,
-      osmName: feature.properties.osmName,
-      path,
+      name: match.name,
       centroid: polygonCentroid(largestOuter),
-      population2024: match?.population2024,
-      urbanRural: match?.urbanRural,
-      psgcCode: match?.psgcCode,
+      population2024: match.population2024,
+      urbanRural: match.urbanRural,
     };
   });
 
   projected.sort((a, b) => a.name.localeCompare(b.name));
 
-  return { projection, barangays: projected };
+  // Reuse one file across the homepage, directory and all barangay profiles.
+  // A boundary change also changes the URL held by the offline cache.
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg"><defs>${shapes.join("")}</defs></svg>`;
+  const version = createHash("sha256").update(svg).digest("hex").slice(0, 12);
+  return {
+    projection,
+    barangays: projected.map((item) => ({
+      ...item,
+      shapeHref: `/images/pagsanjan-barangays.svg?v=${version}#${item.slug}`,
+    })),
+    svg,
+  };
+}
+
+let cachedGeometry: PagsanjanMapGeometry | undefined;
+
+export function getPagsanjanMapGeometry(): PagsanjanMapGeometry {
+  if (!cachedGeometry) {
+    const raw = readFileSync(
+      join(process.cwd(), "public", "data", "pagsanjan-barangays.geojson"),
+      "utf8",
+    );
+    cachedGeometry = buildPagsanjanMapGeometry(JSON.parse(raw), barangays);
+  }
+  return cachedGeometry;
 }

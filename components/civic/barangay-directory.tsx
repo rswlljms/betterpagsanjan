@@ -132,6 +132,7 @@ export function BarangayDirectory({
                 <li key={slug}>
                   <Link
                     href={`/barangays/${slug}`}
+                    prefetch={false}
                     {...highlight(slug)}
                     className={cn(
                       "group grid min-h-16 grid-cols-[1fr_auto_auto] items-center gap-x-2 gap-y-0.5 py-3 hover:bg-primary-50 focus-visible:bg-primary-50 sm:grid-cols-[1fr_6rem_6rem_auto] sm:gap-x-4 sm:px-2",

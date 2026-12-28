@@ -2,12 +2,12 @@ import type { Metadata } from "next";
 import { ArrowRight, FileText, MapPinHouse } from "lucide-react";
 import { BarangayDirectory } from "@/components/civic/barangay-directory";
 import { BarangaySources } from "@/components/civic/barangay-sources";
-import { getPagsanjanMapGeometry } from "@/components/civic/civic-map-loader";
 import { ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { barangays } from "@/data/barangays/barangays";
 import { getSource } from "@/data/sources";
 import { canonical } from "@/lib/metadata";
+import { getPagsanjanMapGeometry } from "@/lib/pagsanjan-map";
 
 export const metadata: Metadata = {
   ...canonical("/barangays"),
@@ -43,6 +43,7 @@ export default function BarangaysPage() {
           <div className="flex flex-wrap gap-2">
             <ButtonLink
               href="/barangays/zonal-values"
+              prefetch={false}
               variant="secondary"
               size="sm"
               className="w-fit border-link text-link hover:bg-primary-50"

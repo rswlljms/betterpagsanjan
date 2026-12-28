@@ -1,9 +1,6 @@
-"use client";
-
 import dynamic from "next/dynamic";
-import type { FullCivicMapProps } from "@/components/civic/full-civic-map";
 
-const FullCivicMap = dynamic(
+export const FullCivicMapLoader = dynamic(
   () =>
     import("@/components/civic/full-civic-map").then((mod) => mod.FullCivicMap),
   {
@@ -26,7 +23,3 @@ const FullCivicMap = dynamic(
     ),
   },
 );
-
-export function FullCivicMapLoader(props: FullCivicMapProps) {
-  return <FullCivicMap {...props} />;
-}

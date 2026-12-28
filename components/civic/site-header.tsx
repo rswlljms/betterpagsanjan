@@ -115,6 +115,7 @@ export function SiteHeader() {
           <div className="flex h-16 items-center justify-between gap-1 sm:h-[76px] sm:gap-3">
             <Link
               href="/"
+              prefetch={false}
               className="flex items-center"
               aria-label={`${site.name} — home`}
             >
@@ -124,7 +125,6 @@ export function SiteHeader() {
                 width={1217}
                 height={463}
                 priority
-                sizes="(max-width: 640px) 130px, 160px"
                 className="h-8 w-auto min-[360px]:h-9 sm:h-11"
               />
             </Link>
@@ -141,6 +141,7 @@ export function SiteHeader() {
                     <Link
                       key={item.href}
                       href={item.href}
+                      prefetch={false}
                       aria-current={pathname === item.href ? "page" : undefined}
                       className={cn(
                         "inline-flex min-h-11 items-center px-2 py-2 text-sm font-medium transition-colors",
@@ -216,6 +217,7 @@ export function SiteHeader() {
             <div className="flex items-center gap-1 sm:gap-2">
               <Link
                 href="/search"
+                prefetch={false}
                 aria-current={pathname === "/search" ? "page" : undefined}
                 aria-label="Search"
                 className="inline-flex size-11 items-center justify-center gap-2 rounded-lg text-link hover:bg-primary-50 sm:w-auto sm:px-3 sm:text-sm sm:font-semibold lg:w-11 lg:px-0 xl:w-auto xl:px-3"
@@ -272,6 +274,7 @@ export function SiteHeader() {
                         <li key={item.href}>
                           <Link
                             href={item.href}
+                            prefetch={false}
                             onClick={() => setOpen(false)}
                             aria-current={
                               pathname === item.href ? "page" : undefined

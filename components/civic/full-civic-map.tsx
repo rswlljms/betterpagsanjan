@@ -1,5 +1,3 @@
-"use client";
-
 import Image from "next/image";
 import { useEffect, useMemo, useRef, useState } from "react";
 import L from "leaflet";
@@ -18,19 +16,19 @@ import { Badge } from "@/components/ui/badge";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { barangays } from "@/data/barangays/barangays";
 import {
-  isMappableLocation,
   locationCategoryLabels,
+  type MappableCivicLocation,
 } from "@/data/locations/locations";
 import { getSource } from "@/data/sources";
 import type { Barangay, CivicLocation } from "@/types/civic";
 
-export interface FullCivicMapProps {
-  locations: CivicLocation[];
-  selectedId?: string;
-  onSelectLocation?: (id: string) => void;
-  focusRequest?: number;
-  hasActiveFilters?: boolean;
-  onResetFilters?: () => void;
+interface FullCivicMapProps {
+  locations: MappableCivicLocation[];
+  selectedId: string;
+  onSelectLocation: (id: string) => void;
+  focusRequest: number;
+  hasActiveFilters: boolean;
+  onResetFilters: () => void;
 }
 
 interface BarangayBoundaryProperties {
@@ -114,31 +112,21 @@ function barangayTooltipHtml(
 }
 
 export function FullCivicMap({
-  locations,
-  selectedId: controlledSelectedId,
+  locations: mappable,
+  selectedId,
   onSelectLocation,
-  focusRequest = 0,
-  hasActiveFilters = false,
+  focusRequest,
+  hasActiveFilters,
   onResetFilters,
 }: FullCivicMapProps) {
-  const mappable = useMemo(
-    () => locations.filter(isMappableLocation),
-    [locations],
-  );
-
-  const [internalSelectedId, setInternalSelectedId] = useState<string>(
-    mappable[0]?.id ?? "",
-  );
   const [hoveredBarangay, setHoveredBarangay] = useState<Barangay | null>(null);
   const [selectedBarangay, setSelectedBarangay] = useState<Barangay | null>(
     null,
   );
   const inspectedBarangay = hoveredBarangay ?? selectedBarangay;
 
-  const activeSelectedId = controlledSelectedId ?? internalSelectedId;
   const selected =
-    mappable.find((location) => location.id === activeSelectedId) ??
-    mappable[0];
+    mappable.find((location) => location.id === selectedId) ?? mappable[0];
 
   const hasPendingPins = useMemo(
     () => mappable.some((item) => item.verification.status === "pending"),
@@ -151,8 +139,6 @@ export function FullCivicMap({
   const markersByIdRef = useRef<Map<string, L.Marker>>(new Map());
   const boundaryBoundsRef = useRef<L.LatLngBounds | null>(null);
   const selectedLayerRef = useRef<L.Path | null>(null);
-  const onSelectRef = useRef(onSelectLocation);
-  onSelectRef.current = onSelectLocation;
 
   // Initialize Leaflet map + vendored Pagsanjan barangay polygons once.
   useEffect(() => {
@@ -302,8 +288,7 @@ export function FullCivicMap({
         selectedLayerRef.current = null;
         setHoveredBarangay(null);
         setSelectedBarangay(null);
-        setInternalSelectedId(location.id);
-        onSelectRef.current?.(location.id);
+        onSelectLocation(location.id);
       });
 
       layer.addLayer(marker);
@@ -326,7 +311,7 @@ export function FullCivicMap({
       map.setView([mappable[0].latitude, mappable[0].longitude], 15);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mappable, hasActiveFilters]);
+  }, [mappable, hasActiveFilters, onSelectLocation]);
 
   // Update active marker ring + zIndex when selection changes without rebuilding the layer.
   useEffect(() => {
@@ -513,6 +498,7 @@ export function FullCivicMap({
               </dl>
               <ButtonLink
                 href={`/barangays/${inspectedBarangay.slug}`}
+                prefetch={false}
                 variant="primary"
                 size="sm"
                 className="mt-4 w-full"
@@ -599,7 +585,7 @@ export function FullCivicMap({
                   ? "No pinned locations match the active filters. Unmapped verified locations remain in the directory below."
                   : "No facility coordinates are mapped yet."}
               </p>
-              {hasActiveFilters && onResetFilters ? (
+              {hasActiveFilters ? (
                 <Button
                   variant="secondary"
                   size="sm"

@@ -14,7 +14,6 @@ import {
 import { BarangayMap } from "@/components/civic/barangay-map";
 import { BarangaySources } from "@/components/civic/barangay-sources";
 import { Breadcrumbs } from "@/components/civic/breadcrumbs";
-import { getPagsanjanMapGeometry } from "@/components/civic/civic-map-loader";
 import { VerificationBadge } from "@/components/civic/verification-badge";
 import { ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
@@ -22,6 +21,7 @@ import { barangays, getBarangayBySlug } from "@/data/barangays/barangays";
 import { getBarangayZonalInfo } from "@/data/zonal-values/pagsanjan";
 import { formatBarangayName, formatPesos } from "@/lib/format";
 import { canonical } from "@/lib/metadata";
+import { getPagsanjanMapGeometry } from "@/lib/pagsanjan-map";
 
 interface BarangayPageProps {
   params: Promise<{ slug: string }>;
@@ -119,6 +119,7 @@ export default async function BarangayPage({ params }: BarangayPageProps) {
             </div>
             <ButtonLink
               href="/statistics?section=barangays"
+              prefetch={false}
               variant="secondary"
               size="sm"
               className="w-fit shrink-0 border-link text-link hover:bg-primary-50"
@@ -185,6 +186,7 @@ export default async function BarangayPage({ params }: BarangayPageProps) {
                   <li key={href}>
                     <Link
                       href={href}
+                      prefetch={false}
                       className="group flex items-center gap-3 py-4 hover:bg-surface sm:gap-4 sm:px-2"
                     >
                       <Icon className="size-5 shrink-0 text-link" aria-hidden />

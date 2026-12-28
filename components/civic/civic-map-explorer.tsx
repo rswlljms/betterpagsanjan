@@ -25,7 +25,9 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { FilterSelect } from "@/components/ui/filter-select";
 import {
+  civicLocations as locations,
   findCivicLocations,
+  getMappableLocations,
   isMappableLocation,
   locationCategoryLabels,
 } from "@/data/locations/locations";
@@ -40,15 +42,21 @@ const categoryIcons: Partial<Record<CivicLocationCategory, LucideIcon>> = {
   community: Users,
 };
 
-interface CivicMapExplorerProps {
-  locations: CivicLocation[];
+// The directory and the lazy Leaflet view share the same local dataset.
+const totalMappable = getMappableLocations();
+const verifiedTotal = locations.filter(
+  (item) => item.verification.status === "verified",
+).length;
+const pendingTotal = locations.length - verifiedTotal;
+const counts = new Map<CivicLocationCategory, number>();
+for (const { category } of locations) {
+  counts.set(category, (counts.get(category) ?? 0) + 1);
 }
+const validCategories = new Set<string>(counts.keys());
 
 function UrlFilterSync({
-  validCategories,
   onSync,
 }: {
-  validCategories: Set<string>;
   onSync: (next: { q: string; category: string; status: string }) => void;
 }) {
   const params = useSearchParams();
@@ -189,38 +197,9 @@ function LocationLedgerRow({
   );
 }
 
-export function CivicMapExplorer({ locations }: CivicMapExplorerProps) {
+export function CivicMapExplorer() {
   const inputRef = useRef<HTMLInputElement>(null);
   const mapSectionRef = useRef<HTMLDivElement>(null);
-
-  const populatedCategories = useMemo(() => {
-    const counts = new Map<CivicLocationCategory, number>();
-    for (const location of locations) {
-      counts.set(location.category, (counts.get(location.category) ?? 0) + 1);
-    }
-    return [...counts.entries()].map(([id, count]) => ({
-      id,
-      label: locationCategoryLabels[id],
-      count,
-    }));
-  }, [locations]);
-
-  const validCategories = useMemo(
-    () => new Set<string>(populatedCategories.map((item) => item.id)),
-    [populatedCategories],
-  );
-
-  const totalMappable = useMemo(
-    () => locations.filter(isMappableLocation),
-    [locations],
-  );
-  const verifiedTotal = useMemo(
-    () =>
-      locations.filter((item) => item.verification.status === "verified")
-        .length,
-    [locations],
-  );
-  const pendingTotal = locations.length - verifiedTotal;
 
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("");
@@ -262,7 +241,7 @@ export function CivicMapExplorer({ locations }: CivicMapExplorerProps) {
     revealHashTarget();
     window.addEventListener("hashchange", revealHashTarget);
     return () => window.removeEventListener("hashchange", revealHashTarget);
-  }, [locations]);
+  }, []);
 
   function updateFilters(
     next: Partial<{ q: string; category: string; status: string }>,
@@ -299,7 +278,7 @@ export function CivicMapExplorer({ locations }: CivicMapExplorerProps) {
 
   const { results, hiddenByFilter } = useMemo(
     () => findCivicLocations(locations, query, category, status),
-    [locations, query, category, status],
+    [query, category, status],
   );
 
   const filteredMappable = useMemo(
@@ -332,7 +311,7 @@ export function CivicMapExplorer({ locations }: CivicMapExplorerProps) {
   return (
     <div>
       <Suspense fallback={null}>
-        <UrlFilterSync validCategories={validCategories} onSync={syncFromUrl} />
+        <UrlFilterSync onSync={syncFromUrl} />
       </Suspense>
 
       {/* Discovery controls aligned with /transparency, /barangays, /search */}
@@ -382,9 +361,9 @@ export function CivicMapExplorer({ locations }: CivicMapExplorerProps) {
           className="w-full"
         >
           <option value="">All categories</option>
-          {populatedCategories.map((item) => (
-            <option key={item.id} value={item.id}>
-              {item.label} ({item.count})
+          {[...counts].map(([id, count]) => (
+            <option key={id} value={id}>
+              {locationCategoryLabels[id]} ({count})
             </option>
           ))}
         </FilterSelect>

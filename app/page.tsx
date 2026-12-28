@@ -37,7 +37,6 @@ import {
   newestReviewedAt,
   ANNOUNCEMENT_STALE_AFTER_DAYS,
 } from "@/data/announcements";
-import { getMappableLocations } from "@/data/locations/locations";
 import { getFeaturedServices } from "@/data/services";
 import { site } from "@/data/site";
 import { statistics } from "@/data/statistics";
@@ -56,12 +55,6 @@ const photograph = heroPhotos.find((photo) => photo.id === "pagsanjan-falls-1");
 
 export default function HomePage() {
   const featured = getFeaturedServices();
-  // Homepage embed mirrors the reference layout: barangay areas with only
-  // the Municipal Hall pinned.
-  const municipalHall = getMappableLocations().find(
-    (location) => location.id === "municipal-hall",
-  );
-  const homeLocations = municipalHall ? [municipalHall] : [];
   const glanceStats = statistics.filter((item) =>
     ["population-2024", "barangays"].includes(item.id),
   );
@@ -140,6 +133,7 @@ export default function HomePage() {
                   <Link
                     key={slug}
                     href={`/services/${slug}`}
+                    prefetch={false}
                     className="flex min-h-12 grow items-center gap-2 bg-primary-50 px-2 py-1.5 font-medium text-link transition-colors hover:bg-primary-100 hover:underline focus-visible:-outline-offset-4 @min-[22rem]:px-3 @2xl:justify-center"
                   >
                     <Icon
@@ -183,6 +177,7 @@ export default function HomePage() {
               <Link
                 className="inline-flex min-h-11 items-center underline underline-offset-2 hover:text-gold focus-visible:outline-white"
                 href={`/tourism#${photograph.id}`}
+                prefetch={false}
               >
                 <span className="sr-only">Photo credits · </span>
                 {photograph.license}
@@ -270,12 +265,7 @@ export default function HomePage() {
               <WeatherCard />
             </div>
             <div className="lg:col-span-3">
-              <CivicMapLoader
-                locations={homeLocations}
-                showFilters={false}
-                fullMapHref="/map"
-                pinNote="Municipal Hall pin is approximate — confirm on site."
-              />
+              <CivicMapLoader />
             </div>
           </div>
         </Container>
