@@ -190,13 +190,9 @@ export function SiteFooter() {
               contacts from authoritative sources.
             </p>
 
-            <div className="mt-5 inline-flex items-center gap-2 rounded-full border border-gold/30 bg-gold/10 px-3.5 py-1.5 text-xs font-semibold text-gold">
-              <span
-                aria-hidden="true"
-                className="size-1.5 rounded-full bg-gold"
-              />
-              <span>Cost to the people of Pagsanjan = ₱0</span>
-            </div>
+            <span className="mt-5 rounded-full border border-gold/30 bg-gold/10 px-3.5 py-1.5 text-xs font-semibold text-gold">
+              Cost to the people of Pagsanjan = ₱0
+            </span>
 
             <div className="mt-6 flex flex-wrap items-center justify-center gap-3 lg:justify-start">
               <Link
