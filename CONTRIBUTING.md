@@ -88,12 +88,28 @@ always links to the official municipal news feed.
 
 ## Versioning and changelog
 
-- Versioning follows [Semantic Versioning](https://semver.org/): breaking →
-  major, additive → minor, fix → patch. `package.json` is the source of truth.
-- The changelog (`CHANGELOG.md`, Keep a Changelog format) is written for
-  citizens and reusers, grouped by impact (`Added` / `Changed` / `Fixed` /
-  `Removed`). Write the entry in the same change that makes the change.
-- Releases are git tags (`v0.1.0`, `v0.2.0`, …):
+Record notable changes under `[Unreleased]` in `CHANGELOG.md` in the same
+commit as the change. Write for residents and data reusers. Follow the
+Keep a Changelog format and group entries by impact (`Added`, `Changed`,
+`Fixed`, or `Removed`).
+
+### Release tags
+
+Create an annotated Git release tag only for a meaningful milestone, such as
+a public launch, a new resident-facing feature, a critical fix, or a group
+of improvements that materially changes how residents use the site.
+
+Routine commits and pushes to `main`, minor visual tweaks, and routine content
+or documentation updates do not warrant a release tag on their own.
+
+At each milestone, follow [Semantic Versioning](https://semver.org/). Use a
+major version for breaking changes, a minor version for new features, and a
+patch version for fixes. Treat `package.json` as the source of truth. Update
+`package-lock.json` to match and move the unreleased entries into a dated
+section for that version.
+
+Tag the release commit with the matching version prefixed by `v`. For
+example, the commands for version `0.2.0` are
 
 ```bash
 git tag -a v0.2.0 -m "Release 0.2.0"
