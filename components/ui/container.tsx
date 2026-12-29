@@ -1,6 +1,15 @@
 import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 
+/** Keep the page background white beyond the reading column on wide screens. */
+export function PageContainer(props: ComponentProps<"div">) {
+  return (
+    <div className="bg-white">
+      <Container {...props} />
+    </div>
+  );
+}
+
 export function Container({ className, ...props }: ComponentProps<"div">) {
   // BP layout: content maximum 1200px.
   return (

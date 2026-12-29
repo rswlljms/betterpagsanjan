@@ -18,7 +18,7 @@ import { VerificationBadge } from "@/components/civic/verification-badge";
 import { VerificationNotice } from "@/components/civic/verification-notice";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Container } from "@/components/ui/container";
+import { PageContainer } from "@/components/ui/container";
 import {
   getServiceBySlug,
   getServiceCategory,
@@ -88,7 +88,7 @@ export default async function ServicePage({ params }: ServicePageProps) {
   ].filter((section) => section.show);
 
   return (
-    <Container className="service-guide py-8 sm:py-10">
+    <PageContainer className="service-guide py-8 sm:py-10">
       <Breadcrumbs
         items={[
           { label: "Home", href: "/" },
@@ -471,6 +471,6 @@ export default async function ServicePage({ params }: ServicePageProps) {
           </ul>
         </section>
       ) : null}
-    </Container>
+    </PageContainer>
   );
 }

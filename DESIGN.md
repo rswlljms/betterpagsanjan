@@ -106,6 +106,7 @@ Use 8px corners on actions and 12px on cards and the photograph. Use compact pil
 
 ## Components
 
+- **Civic notices** use a pale blue panel on white. Limit the text column to 70ch. In wide panels, place links and downloads in a column on the right with 44px minimum targets. On phones and in narrow columns, let actions wrap below the text in reading order.
 - **Emergency** keeps call links stationary and available in the initial HTML. Show the source and date. Only verified records get call actions. Keep conflicts and pending information visibly separate.
 - **Header menus** use a single disclosure button for each section. Put the overview link first, then show icon links in two columns for longer lists. Use compact accordion rows on phones. Escape closes the current level and returns focus to its trigger.
 - **Filter dropdowns** use a native select with a filter or calendar icon. Keep the device picker on touch screens. On supporting desktop browsers, mark the selected option with a check and a blue tint.

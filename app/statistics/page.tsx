@@ -550,7 +550,7 @@ export default function StatisticsPage() {
 
       <section
         aria-labelledby="related-statistics-heading"
-        className="border-t border-line bg-surface py-10 sm:py-12 print:border-t print:bg-white print:py-6"
+        className="border-t border-line bg-white py-10 sm:py-12 print:py-6"
       >
         <Container>
           <div className="print:hidden">

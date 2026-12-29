@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Suspense } from "react";
 import { ExternalLink } from "lucide-react";
 import { CivicNotice } from "@/components/civic/civic-notice";
@@ -61,6 +60,16 @@ export default function ProjectsPage() {
           title="How to read these records"
           links={[
             {
+              label: "Procurement explorer",
+              href: "/transparency/procurement",
+              prefetch: false,
+            },
+            {
+              label: "Download projects (JSON)",
+              href: "/api/v1/projects",
+              download: "pagsanjan-projects.json",
+            },
+            {
               label: "DPWH dataset via BetterGov.PH",
               href: getSource("bettergov-dpwh")!.url!,
               external: true,
@@ -104,22 +113,6 @@ export default function ProjectsPage() {
             BetterPagsanjan is independent. Check DPWH for current status. For
             local purchases, use the municipal procurement explorer.
           </p>
-          <div className="flex flex-wrap gap-x-5 font-semibold text-link">
-            <Link
-              prefetch={false}
-              href="/transparency/procurement"
-              className="inline-flex min-h-11 items-center hover:underline"
-            >
-              Procurement explorer
-            </Link>
-            <a
-              href="/api/v1/projects"
-              download="pagsanjan-projects.json"
-              className="inline-flex min-h-11 items-center hover:underline"
-            >
-              Download projects (JSON)
-            </a>
-          </div>
         </CivicNotice>
       </Container>
     </div>

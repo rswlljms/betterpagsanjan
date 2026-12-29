@@ -68,6 +68,11 @@ export default function ProcurementPage() {
           title="About this archive"
           links={[
             {
+              label: "Download the archive (JSON)",
+              href: "/api/v1/procurement",
+              download: "pagsanjan-procurement.json",
+            },
+            {
               label: "PhilGEPS quarterly files",
               href: official.url!,
               external: true,
@@ -97,13 +102,6 @@ export default function ProcurementPage() {
             unreliable, so those notices show “Unavailable”.
           </p>
           <p>{procurementSnapshot.amountNote}</p>
-          <a
-            className="inline-flex min-h-11 items-center font-semibold text-link underline hover:text-primary-800"
-            href="/api/v1/procurement"
-            download="pagsanjan-procurement.json"
-          >
-            Download the archive (JSON)
-          </a>
         </CivicNotice>
       </Container>
     </div>

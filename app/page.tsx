@@ -353,7 +353,7 @@ export default function HomePage() {
       </section>
 
       {/* Independent project notice — informational banner treatment */}
-      <section className="py-9 sm:py-12">
+      <section className="bg-white py-10 sm:py-12">
         <Container>
           <CivicNotice
             title="An independent civic project"

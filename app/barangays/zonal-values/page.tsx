@@ -80,6 +80,11 @@ export default function ZonalValuesPage() {
           title="About BIR zonal values and Pagsanjan coverage"
           links={[
             {
+              label: "Download zonal values dataset (JSON)",
+              href: "/api/v1/zonal-values",
+              download: "pagsanjan-bir-zonal-values.json",
+            },
+            {
               label: "BIR RDO No. 55 DO 018-2020 ZIP",
               href: birZonalDataset.sourceAttachmentUrl,
               external: true,
@@ -113,13 +118,6 @@ export default function ZonalValuesPage() {
             between Barangay I and Barangay II. Always check BIR RDO No. 55 for
             subsequent Department Orders before filing.
           </p>
-          <a
-            className="inline-flex min-h-11 items-center font-semibold text-link underline hover:text-primary-800"
-            href="/api/v1/zonal-values"
-            download="pagsanjan-bir-zonal-values.json"
-          >
-            Download zonal values dataset (JSON)
-          </a>
         </CivicNotice>
       </Container>
     </div>

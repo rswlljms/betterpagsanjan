@@ -6,7 +6,7 @@ import { CivicNotice } from "@/components/civic/civic-notice";
 import { ConsultationStatusBadge } from "@/components/civic/consultation-status-badge";
 import { SourceAttribution } from "@/components/civic/source-attribution";
 import { VerificationBadge } from "@/components/civic/verification-badge";
-import { Container } from "@/components/ui/container";
+import { PageContainer } from "@/components/ui/container";
 import { getConsultationBySlug, consultations } from "@/data/consultations";
 import { formatLongDate } from "@/lib/format";
 import { canonical } from "@/lib/metadata";
@@ -42,7 +42,7 @@ export default async function ConsultationPage({
   if (!consultation) notFound();
 
   return (
-    <Container className="py-8 sm:py-10">
+    <PageContainer className="py-8 sm:py-10">
       <Breadcrumbs
         items={[
           { label: "Home", href: "/" },
@@ -145,6 +145,6 @@ export default async function ConsultationPage({
           note={consultation.verification.note}
         />
       </div>
-    </Container>
+    </PageContainer>
   );
 }
