@@ -11,6 +11,8 @@ internal mechanics.
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-29
+
 ### Changed
 
 - **Ask BetterPagsanjan** now opens common services directly and asks a
@@ -20,6 +22,12 @@ internal mechanics.
   summary of the same public guide section. Questions and chat history
   stay on the device. Emergency contacts remain available while a summary
   is loading.
+- Residents can choose English or Filipino before requesting a summary.
+  The guide keeps that choice when they switch sections.
+- Civic notices use a consistent layout for source links and downloads.
+  The footer’s cost label no longer shows a decorative dot.
+- The homepage, barangay directory and profiles share one map graphic.
+  Site search also downloads less duplicate data.
 - Desktop menus and the Ask panel open from their buttons. Arrows turn
   consistently when you expand details. Keyboard users get instant access.
 - The homepage reserves space for the weather so the map below stays in
@@ -390,7 +398,8 @@ internal mechanics.
 - PWA foundation (web manifest, service worker, offline page)
 - SEO baseline (sitemap, robots, canonical URLs, Open Graph metadata)
 
-[Unreleased]: https://github.com/rswlljms/betterpagsanjan/compare/v0.8.0...HEAD
+[Unreleased]: https://github.com/rswlljms/betterpagsanjan/compare/v0.9.0...HEAD
+[0.9.0]: https://github.com/rswlljms/betterpagsanjan/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/rswlljms/betterpagsanjan/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/rswlljms/betterpagsanjan/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/rswlljms/betterpagsanjan/compare/v0.5.1...v0.6.0
