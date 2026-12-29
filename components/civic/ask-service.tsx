@@ -1,9 +1,16 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, ChevronDown, Landmark, Loader2 } from "lucide-react";
+import {
+  ArrowRight,
+  ChevronDown,
+  Landmark,
+  Languages,
+  Loader2,
+} from "lucide-react";
 import { SourceLink } from "@/components/civic/contact-links";
 import { VerificationBadge } from "@/components/civic/verification-badge";
 import { Button } from "@/components/ui/button";
+import { CivicSelect } from "@/components/ui/filter-select";
 import { getSource } from "@/data/sources";
 import { canSummarize, type AskSection } from "@/lib/ask";
 import { formatPesos } from "@/lib/format";
@@ -18,11 +25,14 @@ const sections = {
 function GeminiSummary({
   serviceId,
   section,
+  language,
+  onLanguageChange,
 }: {
   serviceId: string;
   section: AskSection;
+  language: string;
+  onLanguageChange: (language: string) => void;
 }) {
-  const [language, setLanguage] = useState("en");
   const [pending, setPending] = useState(false);
   const [reply, setReply] = useState("");
   const [error, setError] = useState("");
@@ -86,7 +96,7 @@ function GeminiSummary({
   }
 
   return (
-    <div ref={summary} className="mt-3 text-sm">
+    <div ref={summary} className="mt-3 @container text-sm">
       {reply ? (
         <div
           role="status"
@@ -106,10 +116,24 @@ function GeminiSummary({
             guide title, public {section === "overview" ? "overview" : section}{" "}
             and your language choice.
           </p>
-          <div className="flex flex-wrap gap-2">
+          <div className="grid max-w-sm gap-2 @xs:grid-cols-[3fr_4fr]">
+            <CivicSelect
+              aria-label="Summary language"
+              icon={Languages}
+              className="h-full w-full open:border-link open:bg-primary-50"
+              value={language}
+              disabled={pending}
+              onChange={(event) => onLanguageChange(event.target.value)}
+            >
+              <option value="en">English</option>
+              <option value="fil" lang="fil">
+                Filipino
+              </option>
+            </CivicSelect>
             <Button
               variant="secondary"
               size="sm"
+              className="border-link bg-primary-50 px-2 text-link hover:border-primary-800 hover:bg-primary-100"
               disabled={pending}
               onClick={summarize}
             >
@@ -121,18 +145,11 @@ function GeminiSummary({
               )}
               {pending ? "Summarizing…" : "Summarize with Gemini"}
             </Button>
-            <select
-              aria-label="Summary language"
-              className="min-h-11 rounded-lg border border-slate-500 bg-white px-2 text-ink"
-              value={language}
-              disabled={pending}
-              onChange={(event) => setLanguage(event.target.value)}
-            >
-              <option value="en">English</option>
-              <option value="fil">Filipino</option>
-            </select>
           </div>
-          <p role="status" className="mt-1 text-muted empty:hidden">
+          <p
+            role="status"
+            className={pending ? "sr-only" : "mt-1 text-muted empty:hidden"}
+          >
             {pending ? "Preparing an optional AI summary…" : error}
           </p>
         </>
@@ -151,6 +168,7 @@ export function AskService({
   summariesEnabled: boolean;
 }) {
   const [section, setSection] = useState<AskSection>(initialSection);
+  const [language, setLanguage] = useState("en");
   const { verification } = service;
   const verified = verification.status === "verified";
   const source = verification.sourceId && getSource(verification.sourceId);
@@ -275,6 +293,8 @@ export function AskService({
               key={section}
               serviceId={service.id}
               section={section}
+              language={language}
+              onLanguageChange={setLanguage}
             />
           )}
         </>

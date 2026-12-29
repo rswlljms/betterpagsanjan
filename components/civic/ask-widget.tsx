@@ -38,6 +38,8 @@ function ChatPanel({ summariesEnabled }: { summariesEnabled: boolean }) {
       document.getElementById("ask-widget-panel")?.focus();
     }
     function onKey(event: KeyboardEvent) {
+      // Escape on a native option dismisses the picker first.
+      if (event.target instanceof HTMLOptionElement) return;
       if (event.key === "Escape") setOpen(false);
     }
     document.addEventListener("keydown", onKey);
