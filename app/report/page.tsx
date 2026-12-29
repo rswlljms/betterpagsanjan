@@ -202,7 +202,7 @@ function IssueGuide({ category }: { category: ReportingCategory }) {
           </span>
         </span>
         <ChevronDown
-          className="ml-auto size-5 shrink-0 text-link transition-transform group-open:rotate-180"
+          className="ml-auto size-5 shrink-0 text-link bp-disclosure-chevron group-open:rotate-180"
           aria-hidden
         />
       </summary>

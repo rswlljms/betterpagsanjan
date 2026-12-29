@@ -243,7 +243,11 @@ export function AskService({
                 >
                   {sections[id]}
                   <ChevronDown
-                    className={expanded ? "size-4 rotate-180" : "size-4"}
+                    className={
+                      expanded
+                        ? "size-4 bp-disclosure-chevron rotate-180"
+                        : "size-4 bp-disclosure-chevron"
+                    }
                     aria-hidden
                   />
                 </button>

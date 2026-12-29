@@ -35,7 +35,7 @@ import type { GovernmentOffice } from "@/types/civic";
 const summaryStyle =
   "flex min-h-11 list-none items-center justify-between gap-4 py-2 font-semibold text-ink hover:text-link group-open:text-link [&::-webkit-details-marker]:hidden";
 const chevronStyle =
-  "size-5 shrink-0 text-link transition-transform group-open:rotate-180";
+  "size-5 shrink-0 text-link bp-disclosure-chevron group-open:rotate-180";
 
 function OfficeRow({
   office,

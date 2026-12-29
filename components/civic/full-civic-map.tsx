@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import {
@@ -70,12 +70,11 @@ function escapeHtml(value: string): string {
 
 function markerIcon(
   status: CivicLocation["verification"]["status"],
-  selected: boolean,
 ): L.DivIcon {
   if (status === "verified") {
     return L.divIcon({
       className: "bp-leaflet-marker-wrap",
-      html: `<span class="bp-leaflet-logo-pin${selected ? " is-selected" : ""}" aria-hidden="true"><img src="/images/logo/betterpagsanjan-favicon.svg" alt="" width="28" height="28" /></span>`,
+      html: `<span class="bp-leaflet-logo-pin" aria-hidden="true"><img src="/images/logo/betterpagsanjan-favicon.svg" alt="" width="28" height="28" /></span>`,
       iconSize: [30, 30],
       iconAnchor: [15, 15],
       tooltipAnchor: [0, -18],
@@ -84,7 +83,7 @@ function markerIcon(
 
   return L.divIcon({
     className: "bp-leaflet-marker-wrap",
-    html: `<span class="bp-leaflet-amber-pin${selected ? " is-selected" : ""}" aria-hidden="true"><span></span></span>`,
+    html: `<span class="bp-leaflet-amber-pin" aria-hidden="true"><span></span></span>`,
     iconSize: [22, 22],
     iconAnchor: [11, 11],
     tooltipAnchor: [0, -12],
@@ -139,13 +138,75 @@ export function FullCivicMap({
   const markersByIdRef = useRef<Map<string, L.Marker>>(new Map());
   const boundaryBoundsRef = useRef<L.LatLngBounds | null>(null);
   const selectedLayerRef = useRef<L.Path | null>(null);
+  const lastFit = useRef<string | null>(null);
+  const consumedFocus = useRef(0);
+  const waitingForTown = useRef(false);
+  const zooming = useRef<"scheduled" | "animating" | null>(null);
+  const pendingView = useRef<((map: L.Map) => void) | null>(null);
+
+  // Leaflet ignores competing zooms. Keep only the most recent destination.
+  const requestView = useCallback((apply: (map: L.Map) => void) => {
+    const map = mapRef.current;
+    if (!map) return;
+    waitingForTown.current = false;
+    if (zooming.current) pendingView.current = apply;
+    else apply(map);
+  }, []);
 
   // Initialize Leaflet map + vendored Pagsanjan barangay polygons once.
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return;
     const markersById = markersByIdRef.current;
 
-    const map = L.map(containerRef.current, {
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    const finishZoom = () => {
+      zooming.current = null;
+      const next = pendingView.current;
+      pendingView.current = null;
+      next?.(map);
+    };
+
+    class CivicLeafletMap extends L.Map {
+      override panBy(offset: L.PointExpression, options?: L.PanOptions) {
+        return super.panBy(
+          offset,
+          motion.matches ? { ...options, animate: false } : options,
+        );
+      }
+
+      override setView(
+        center: L.LatLngExpression,
+        zoom?: number,
+        options?: L.ZoomPanOptions,
+      ) {
+        const view = super.setView(
+          center,
+          zoom,
+          motion.matches ? { ...options, animate: false } : options,
+        );
+        // Leaflet schedules animated zooms one frame before emitting zoomanim.
+        // A clamped zoom can also miss its target, so release it on that frame.
+        if (
+          !motion.matches &&
+          options?.animate !== false &&
+          zoom !== undefined &&
+          zoom !== this.getZoom() &&
+          !zooming.current &&
+          mapRef.current === this
+        ) {
+          zooming.current = "scheduled";
+          requestAnimationFrame(() => {
+            if (mapRef.current === this && zooming.current === "scheduled") {
+              finishZoom();
+            }
+          });
+        }
+        return view;
+      }
+    }
+
+    const map = new CivicLeafletMap(containerRef.current, {
       center: PAGSANJAN_CENTER,
       zoom: 13,
       zoomSnap: 0.25,
@@ -153,6 +214,16 @@ export function FullCivicMap({
       zoomControl: false,
       scrollWheelZoom: false,
     });
+
+    const syncMotion = () => {
+      map.options.zoomAnimation = !motion.matches;
+      if (motion.matches) {
+        map.options.inertia = false;
+        if (!zooming.current) map.stop();
+      }
+    };
+    syncMotion();
+    motion.addEventListener("change", syncMotion);
 
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
       maxZoom: 19,
@@ -162,6 +233,26 @@ export function FullCivicMap({
 
     markerLayerRef.current = L.layerGroup().addTo(map);
     mapRef.current = map;
+    lastFit.current = null;
+    consumedFocus.current = 0;
+    waitingForTown.current = false;
+    zooming.current = null;
+    pendingView.current = null;
+
+    map.on("movestart", () => {
+      waitingForTown.current = false;
+    });
+    // A two-finger pan can emit zoomstart without a matching zoomend.
+    map.on("zoomanim", () => {
+      zooming.current = "animating";
+    });
+    map.on("zoomend", finishZoom);
+    map.on("dragstart", () => {
+      // Leaflet samples velocity only if inertia is enabled when dragging starts.
+      map.options.inertia = !motion.matches;
+      waitingForTown.current = false;
+      pendingView.current = null;
+    });
 
     let cancelled = false;
     fetch(BOUNDARY_URL)
@@ -233,7 +324,11 @@ export function FullCivicMap({
         boundaries.bringToBack();
         const bounds = boundaries.getBounds();
         boundaryBoundsRef.current = bounds;
-        mapRef.current.fitBounds(bounds.pad(0.06));
+        if (waitingForTown.current) {
+          requestView((view) =>
+            view.fitBounds(bounds.pad(0.06), { animate: false }),
+          );
+        }
       })
       .catch(() => {
         // Pins-only fallback — never substitute fake boundaries.
@@ -246,35 +341,38 @@ export function FullCivicMap({
     return () => {
       cancelled = true;
       markersById.clear();
+      pendingView.current = null;
+      waitingForTown.current = false;
+      motion.removeEventListener("change", syncMotion);
       map.remove();
       mapRef.current = null;
       markerLayerRef.current = null;
       boundaryBoundsRef.current = null;
       selectedLayerRef.current = null;
     };
-  }, []);
+  }, [requestView]);
 
-  // Rebuild markers when filtered locations change.
+  // Retain markers by ID so filtering preserves the DOM and keyboard focus.
   useEffect(() => {
     const map = mapRef.current;
     const layer = markerLayerRef.current;
     if (!map || !layer) return;
 
-    layer.clearLayers();
-    markersByIdRef.current.clear();
+    const markers = markersByIdRef.current;
+    const visible = new Set(mappable.map((location) => location.id));
+    for (const [id, marker] of markers) {
+      if (visible.has(id)) continue;
+      layer.removeLayer(marker);
+      markers.delete(id);
+    }
 
     for (const location of mappable) {
-      const isSelected = location.id === selected?.id;
+      if (markers.has(location.id)) continue;
       const marker = L.marker([location.latitude, location.longitude], {
-        icon: markerIcon(location.verification.status, isSelected),
+        icon: markerIcon(location.verification.status),
         title: location.name,
         keyboard: true,
-        zIndexOffset:
-          location.verification.status === "verified"
-            ? 300
-            : isSelected
-              ? 200
-              : 100,
+        zIndexOffset: location.verification.status === "verified" ? 300 : 100,
       });
 
       marker.bindTooltip(markerTooltipHtml(location), {
@@ -284,6 +382,8 @@ export function FullCivicMap({
       });
 
       marker.on("click", () => {
+        pendingView.current = null;
+        waitingForTown.current = false;
         selectedLayerRef.current?.setStyle(BOUNDARY_STYLE);
         selectedLayerRef.current = null;
         setHoveredBarangay(null);
@@ -292,58 +392,81 @@ export function FullCivicMap({
       });
 
       layer.addLayer(marker);
-      markersByIdRef.current.set(location.id, marker);
+      markers.set(location.id, marker);
     }
-
-    if (!hasActiveFilters) {
-      if (boundaryBoundsRef.current) {
-        map.fitBounds(boundaryBoundsRef.current.pad(0.06));
-      }
-    } else if (mappable.length > 1) {
-      const bounds = L.latLngBounds(
-        mappable.map(
-          (location) =>
-            [location.latitude, location.longitude] as [number, number],
-        ),
-      );
-      map.fitBounds(bounds.pad(0.3), { maxZoom: 16 });
-    } else if (mappable.length === 1) {
-      map.setView([mappable[0].latitude, mappable[0].longitude], 15);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mappable, hasActiveFilters, onSelectLocation]);
+  }, [mappable, onSelectLocation]);
 
   // Update active marker ring + zIndex when selection changes without rebuilding the layer.
   useEffect(() => {
     for (const location of mappable) {
       const marker = markersByIdRef.current.get(location.id);
-      if (!marker) continue;
-      const isSelected = location.id === selected?.id;
-      marker.setIcon(markerIcon(location.verification.status, isSelected));
+      const pin = marker?.getElement()?.firstElementChild;
+      if (!marker || !pin) continue;
+      const active = location.id === selected?.id;
+      if (pin.classList.contains("is-selected") === active) continue;
+      pin.classList.toggle("is-selected", active);
       marker.setZIndexOffset(
-        isSelected
-          ? 400
-          : location.verification.status === "verified"
-            ? 300
-            : 100,
+        active ? 400 : location.verification.status === "verified" ? 300 : 100,
       );
     }
   }, [mappable, selected?.id]);
 
-  // Center map on the requested pin when triggered from the directory or URL hash.
+  // Filter by pin IDs so equivalent queries preserve the reader’s pan and zoom.
   useEffect(() => {
-    if (!focusRequest || !selected || !mapRef.current) return;
-    selectedLayerRef.current?.setStyle(BOUNDARY_STYLE);
-    selectedLayerRef.current = null;
-    setHoveredBarangay(null);
-    setSelectedBarangay(null);
-    const reducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
-    mapRef.current.setView([selected.latitude, selected.longitude], 16, {
-      animate: !reducedMotion,
+    const key = hasActiveFilters
+      ? JSON.stringify(mappable.map((item) => item.id))
+      : "town";
+    const changed = key !== lastFit.current;
+    const requested = focusRequest !== consumedFocus.current;
+    const target =
+      requested && selected?.id === selectedId ? selected : undefined;
+    consumedFocus.current = focusRequest;
+    if (!changed && !target) return;
+
+    const firstFit = lastFit.current === null;
+    lastFit.current = key;
+
+    if (target) {
+      selectedLayerRef.current?.setStyle(BOUNDARY_STYLE);
+      selectedLayerRef.current = null;
+      setHoveredBarangay(null);
+      setSelectedBarangay(null);
+    }
+    requestView((map) => {
+      if (target) {
+        const reducedMotion = window.matchMedia(
+          "(prefers-reduced-motion: reduce)",
+        ).matches;
+        map.setView([target.latitude, target.longitude], 16, {
+          animate: !reducedMotion,
+        });
+      } else if (!hasActiveFilters) {
+        const bounds = boundaryBoundsRef.current;
+        if (bounds) {
+          map.fitBounds(bounds.pad(0.06), { animate: false });
+        } else {
+          if (!firstFit) map.setView(PAGSANJAN_CENTER, 13, { animate: false });
+          waitingForTown.current = true;
+        }
+      } else if (mappable.length > 1) {
+        const bounds = L.latLngBounds(
+          mappable.map((p): L.LatLngTuple => [p.latitude, p.longitude]),
+        );
+        map.fitBounds(bounds.pad(0.3), { maxZoom: 16, animate: false });
+      } else if (mappable.length === 1) {
+        map.setView([mappable[0].latitude, mappable[0].longitude], 15, {
+          animate: false,
+        });
+      }
     });
-  }, [focusRequest, selected]);
+  }, [
+    focusRequest,
+    selectedId,
+    selected,
+    hasActiveFilters,
+    mappable,
+    requestView,
+  ]);
 
   const clearSelectedBarangay = () => {
     selectedLayerRef.current?.setStyle(BOUNDARY_STYLE);
@@ -352,17 +475,14 @@ export function FullCivicMap({
     setSelectedBarangay(null);
   };
 
-  const handleZoomIn = () => mapRef.current?.zoomIn();
-  const handleZoomOut = () => mapRef.current?.zoomOut();
-  const handleResetView = () => {
-    const map = mapRef.current;
-    if (!map) return;
-    if (boundaryBoundsRef.current) {
-      map.fitBounds(boundaryBoundsRef.current.pad(0.06));
-    } else {
-      map.setView(PAGSANJAN_CENTER, 13);
-    }
-  };
+  const handleZoomIn = () => requestView((map) => map.zoomIn());
+  const handleZoomOut = () => requestView((map) => map.zoomOut());
+  const handleResetView = () =>
+    requestView((map) => {
+      const bounds = boundaryBoundsRef.current;
+      if (bounds) map.fitBounds(bounds.pad(0.06));
+      else map.setView(PAGSANJAN_CENTER, 13);
+    });
 
   const selectedSource = selected?.verification.sourceId
     ? getSource(selected.verification.sourceId)

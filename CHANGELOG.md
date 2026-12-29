@@ -20,11 +20,21 @@ internal mechanics.
   summary of the same public guide section. Questions and chat history
   stay on the device. Emergency contacts remain available while a summary
   is loading.
+- Desktop menus and the Ask panel open from their buttons. Arrows turn
+  consistently when you expand details. Keyboard users get instant access.
+- The homepage reserves space for the weather so the map below stays in
+  place as conditions appear.
 
 ### Fixed
 
 - Ask now finds the property tax guide for “amilyar” and “RPT”. Guides
   pending verification no longer trigger summaries of unrelated pages.
+- Arrow keys move through search results immediately and leave other
+  controls alone. Call links stay still when pressed, and buttons show
+  feedback even when you prefer reduced motion.
+- The civic map keeps your view when the same places match a search or
+  boundaries finish loading. Pins keep keyboard focus as you explore.
+  Reduced motion also stops the map from gliding after you drag it.
 
 ## [0.8.0] - 2026-12-26
 

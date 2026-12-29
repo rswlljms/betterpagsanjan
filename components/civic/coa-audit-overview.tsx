@@ -220,7 +220,7 @@ export function CoaAuditOverview() {
                     years)
                   </span>
                   <ChevronDown
-                    className="size-4 shrink-0 transition-transform group-open:rotate-180"
+                    className="size-4 shrink-0 bp-disclosure-chevron group-open:rotate-180"
                     aria-hidden
                   />
                 </summary>
@@ -270,7 +270,7 @@ export function CoaAuditOverview() {
                     {earlierBarangay.length} years)
                   </span>
                   <ChevronDown
-                    className="size-4 shrink-0 transition-transform group-open:rotate-180"
+                    className="size-4 shrink-0 bp-disclosure-chevron group-open:rotate-180"
                     aria-hidden
                   />
                 </summary>

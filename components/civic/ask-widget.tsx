@@ -24,7 +24,8 @@ export function AskWidget({ summariesEnabled }: { summariesEnabled: boolean }) {
 }
 
 function ChatPanel({ summariesEnabled }: { summariesEnabled: boolean }) {
-  const [open, setOpen] = useState(false);
+  const [openedBy, setOpenedBy] = useState<"pointer" | "keyboard" | null>(null);
+  const open = openedBy !== null;
   const toggleRef = useRef<HTMLButtonElement>(null);
   const wasOpen = useRef(false);
 
@@ -40,7 +41,7 @@ function ChatPanel({ summariesEnabled }: { summariesEnabled: boolean }) {
     function onKey(event: KeyboardEvent) {
       // Escape on a native option dismisses the picker first.
       if (event.target instanceof HTMLOptionElement) return;
-      if (event.key === "Escape") setOpen(false);
+      if (event.key === "Escape") setOpenedBy(null);
     }
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
@@ -58,6 +59,7 @@ function ChatPanel({ summariesEnabled }: { summariesEnabled: boolean }) {
       {open ? (
         <section
           id="ask-widget-panel"
+          data-enter={openedBy === "pointer" ? "pointer" : undefined}
           tabIndex={-1}
           role="dialog"
           aria-label="Ask BetterPagsanjan chat"
@@ -82,7 +84,7 @@ function ChatPanel({ summariesEnabled }: { summariesEnabled: boolean }) {
             </div>
             <button
               type="button"
-              onClick={() => setOpen(false)}
+              onClick={() => setOpenedBy(null)}
               aria-label="Close chat"
               className="flex size-11 shrink-0 items-center justify-center rounded-full text-muted hover:bg-bp-paper hover:text-ink"
             >
@@ -96,7 +98,10 @@ function ChatPanel({ summariesEnabled }: { summariesEnabled: boolean }) {
       <button
         ref={toggleRef}
         type="button"
-        onClick={() => setOpen((value) => !value)}
+        onClick={(event) => {
+          const source = event.detail > 0 ? "pointer" : "keyboard";
+          setOpenedBy((previous) => (previous === null ? source : null));
+        }}
         aria-expanded={open}
         aria-controls="ask-widget-panel"
         aria-label={

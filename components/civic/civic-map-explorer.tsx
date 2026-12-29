@@ -183,7 +183,7 @@ function LocationLedgerRow({
                 Verification notes
                 <ChevronDown
                   aria-hidden
-                  className="size-4 shrink-0 transition-transform group-open:rotate-180"
+                  className="size-4 shrink-0 bp-disclosure-chevron group-open:rotate-180"
                 />
               </summary>
               <p className="max-w-[70ch] pb-1 leading-relaxed text-graphite">

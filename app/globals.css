@@ -323,6 +323,12 @@ html {
   }
 }
 
+/* Telephone actions stay stationary, including links styled as buttons. */
+a[href^="tel:"]:active {
+  scale: none;
+  opacity: 0.78;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -444,9 +450,6 @@ html {
   box-shadow:
     0 0 0 2px var(--color-link),
     0 4px 10px rgba(16, 16, 16, 0.22);
-  transition:
-    transform 150ms ease,
-    box-shadow 150ms ease;
 }
 
 .bp-leaflet-logo-pin img {
@@ -458,7 +461,6 @@ html {
 }
 
 .bp-leaflet-logo-pin.is-selected {
-  transform: scale(1.1);
   box-shadow:
     0 0 0 2.5px var(--bp-color-action-blue),
     0 6px 14px rgba(16, 16, 16, 0.28);
@@ -477,9 +479,6 @@ html {
   box-shadow:
     0 0 0 2px #ffffff,
     0 3px 8px rgba(16, 16, 16, 0.22);
-  transition:
-    transform 150ms ease,
-    box-shadow 150ms ease;
 }
 
 .bp-leaflet-amber-pin > span {
@@ -491,10 +490,24 @@ html {
 }
 
 .bp-leaflet-amber-pin.is-selected {
-  transform: scale(1.25);
   box-shadow:
     0 0 0 2.5px var(--bp-color-action-blue),
     0 4px 10px rgba(16, 16, 16, 0.26);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bp-leaflet-logo-pin,
+  .bp-leaflet-amber-pin {
+    transition: transform 150ms var(--ease-in-out);
+  }
+
+  .bp-leaflet-logo-pin.is-selected {
+    transform: scale(1.1);
+  }
+
+  .bp-leaflet-amber-pin.is-selected {
+    transform: scale(1.25);
+  }
 }
 
 /* Barangay & marker hover tooltips on the full civic map */
@@ -578,6 +591,25 @@ input[type="search"]::-ms-clear {
   }
 }
 
+.bp-disclosure-chevron {
+  transform-origin: center;
+  transition-property: rotate;
+  transition-duration: 0ms;
+  transition-timing-function: var(--ease-in-out);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :is(summary, button):focus:not(:focus-visible) .bp-disclosure-chevron {
+    transition-duration: 150ms;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  :is(summary, button):hover:not(:focus-visible) .bp-disclosure-chevron {
+    transition-duration: 150ms;
+  }
+}
+
 /* Keep platform pickers on touch devices. Supporting desktop browsers
    can style the native option list without replacing its keyboard model. */
 .civic-select:open + svg {
@@ -633,6 +665,54 @@ input[type="search"]::-ms-clear {
     .civic-select option:focus-visible {
       outline: 2px solid var(--color-link);
       outline-offset: -2px;
+    }
+  }
+}
+
+@media (min-width: 64rem) and (prefers-reduced-motion: no-preference) {
+  .bp-desktop-menu-enter {
+    scale: 1;
+    opacity: 1;
+    transition:
+      scale 160ms var(--ease-out),
+      opacity 160ms var(--ease-out);
+  }
+
+  @starting-style {
+    .bp-desktop-menu-enter {
+      scale: 0.97;
+      opacity: 0;
+    }
+  }
+}
+
+@media (min-width: 1360px) and (prefers-reduced-motion: no-preference) {
+  #ask-widget-panel[data-enter="pointer"] {
+    transform-origin: right bottom;
+    scale: 1;
+    opacity: 1;
+    transition:
+      scale 200ms var(--ease-out),
+      opacity 200ms var(--ease-out);
+  }
+
+  @starting-style {
+    #ask-widget-panel[data-enter="pointer"] {
+      scale: 0.97;
+      opacity: 0;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bp-weather-ready {
+    opacity: 1;
+    transition: opacity 150ms var(--ease-out);
+  }
+
+  @starting-style {
+    .bp-weather-ready {
+      opacity: 0;
     }
   }
 }

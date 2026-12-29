@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowRight,
   ChevronDown,
@@ -336,36 +336,27 @@ export function SiteSearch({ records }: SiteSearchProps) {
         return;
       }
 
-      if (!filtering || visibleResults.length === 0) return;
-      if (target instanceof HTMLSelectElement) return;
+      if (
+        !filtering ||
+        visibleResults.length === 0 ||
+        target !== inputRef.current ||
+        event.defaultPrevented ||
+        event.isComposing ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.altKey ||
+        event.shiftKey
+      )
+        return;
 
-      if (event.key === "ArrowDown") {
+      if (event.key === "ArrowDown" || event.key === "ArrowUp") {
         event.preventDefault();
-        setActiveIndex((prev) => {
-          const next = (prev + 1) % visibleResults.length;
-          requestAnimationFrame(() => {
-            listRef.current?.children[next]?.scrollIntoView({
-              block: "nearest",
-            });
-          });
-          return next;
-        });
-      } else if (event.key === "ArrowUp") {
-        event.preventDefault();
-        setActiveIndex((prev) => {
-          const next = prev <= 0 ? visibleResults.length - 1 : prev - 1;
-          requestAnimationFrame(() => {
-            listRef.current?.children[next]?.scrollIntoView({
-              block: "nearest",
-            });
-          });
-          return next;
-        });
-      } else if (
-        event.key === "Enter" &&
-        activeIndex >= 0 &&
-        document.activeElement === inputRef.current
-      ) {
+        const count = visibleResults.length;
+        const down = event.key === "ArrowDown";
+        setActiveIndex((prev) =>
+          down ? (prev + 1) % count : prev <= 0 ? count - 1 : prev - 1,
+        );
+      } else if (event.key === "Enter" && activeIndex >= 0) {
         const chosen = visibleResults[activeIndex];
         if (chosen) {
           event.preventDefault();
@@ -377,6 +368,15 @@ export function SiteSearch({ records }: SiteSearchProps) {
     document.addEventListener("keydown", onKeyDown);
     return () => document.removeEventListener("keydown", onKeyDown);
   }, [filtering, visibleResults, activeIndex, router]);
+
+  useLayoutEffect(() => {
+    if (activeIndex < 0 || document.activeElement !== inputRef.current) return;
+    listRef.current?.children[activeIndex]?.scrollIntoView({
+      block: "nearest",
+      inline: "nearest",
+      behavior: "instant",
+    });
+  }, [activeIndex]);
 
   return (
     <div>
@@ -439,9 +439,9 @@ export function SiteSearch({ records }: SiteSearchProps) {
               inputRef.current?.focus();
             }}
             className={cn(
-              "absolute right-0.5 flex size-11 items-center justify-center rounded-lg text-muted transition-[opacity,scale,color,background-color] duration-150 ease-[var(--ease-out)] hover:bg-surface hover:text-ink active:opacity-100 motion-safe:active:scale-[0.94]",
+              "absolute right-0.5 flex size-11 items-center justify-center rounded-lg text-muted transition-[opacity,scale,color,background-color] duration-150 ease-[var(--ease-out)] hover:bg-surface hover:text-ink motion-safe:active:opacity-100 motion-safe:active:scale-[0.94]",
               query
-                ? "pointer-events-auto scale-100 opacity-100"
+                ? "pointer-events-auto scale-100"
                 : "pointer-events-none scale-[0.92] opacity-0",
             )}
           >
@@ -527,7 +527,7 @@ export function SiteSearch({ records }: SiteSearchProps) {
           {filtering ? (
             <button
               type="button"
-              className="min-h-11 shrink-0 font-semibold text-link transition-[color,scale] duration-150 ease-[var(--ease-out)] hover:underline active:opacity-100 motion-safe:active:scale-[0.97]"
+              className="min-h-11 shrink-0 font-semibold text-link transition-[color,scale] duration-150 ease-[var(--ease-out)] hover:underline motion-safe:active:opacity-100 motion-safe:active:scale-[0.97]"
               onClick={() => {
                 update({ q: "", type: "", status: "" });
                 inputRef.current?.focus();
@@ -628,7 +628,7 @@ export function SiteSearch({ records }: SiteSearchProps) {
                       update({ q: term, type: "", status: "" });
                       inputRef.current?.focus();
                     }}
-                    className="min-h-11 rounded-full border border-line bg-white px-4 py-1.5 text-sm font-medium text-graphite transition-[color,border-color,background-color,scale] duration-150 ease-[var(--ease-out)] hover:border-link hover:bg-primary-50 hover:text-link active:opacity-100 motion-safe:active:scale-[0.97]"
+                    className="min-h-11 rounded-full border border-line bg-white px-4 py-1.5 text-sm font-medium text-graphite transition-[color,border-color,background-color,scale] duration-150 ease-[var(--ease-out)] hover:border-link hover:bg-primary-50 hover:text-link motion-safe:active:opacity-100 motion-safe:active:scale-[0.97]"
                   >
                     {term}
                   </button>
@@ -644,7 +644,7 @@ export function SiteSearch({ records }: SiteSearchProps) {
                         update({ q: item.query, type: "", status: "" });
                         inputRef.current?.focus();
                       }}
-                      className="group flex min-h-14 w-full items-center justify-between gap-4 py-3 text-left transition-[color,scale] duration-150 ease-[var(--ease-out)] active:opacity-100 motion-safe:active:scale-[0.995]"
+                      className="group flex min-h-14 w-full items-center justify-between gap-4 py-3 text-left transition-[color,scale] duration-150 ease-[var(--ease-out)] motion-safe:active:opacity-100 motion-safe:active:scale-[0.995]"
                     >
                       <span className="min-w-0">
                         <span className="block font-display text-sm font-semibold text-ink group-hover:text-link group-hover:underline sm:text-base">
@@ -694,7 +694,7 @@ export function SiteSearch({ records }: SiteSearchProps) {
                     <button
                       type="button"
                       onClick={() => update({ q: "", type: config.id })}
-                      className="group flex h-full w-full flex-col justify-between py-4 text-left transition-[color,scale] duration-150 ease-[var(--ease-out)] active:opacity-100 motion-safe:active:scale-[0.99]"
+                      className="group flex h-full w-full flex-col justify-between py-4 text-left transition-[color,scale] duration-150 ease-[var(--ease-out)] motion-safe:active:opacity-100 motion-safe:active:scale-[0.99]"
                     >
                       <div className="w-full">
                         <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -744,7 +744,7 @@ export function SiteSearch({ records }: SiteSearchProps) {
                       "group -mx-2 grid gap-2 rounded-lg px-2 py-4 sm:grid-cols-[13rem_minmax(0,1fr)] sm:gap-8 sm:py-5 lg:grid-cols-[16rem_minmax(0,1fr)]",
                       isKbActive
                         ? "bg-primary-50/75 ring-2 ring-inset ring-link/30 transition-none"
-                        : "transition-[background-color,scale] duration-150 ease-[var(--ease-out)] hover:bg-surface/80 active:bg-surface active:opacity-100 motion-safe:active:scale-[0.995]",
+                        : "transition-[background-color,scale] duration-150 ease-[var(--ease-out)] hover:bg-surface/80 active:bg-surface motion-safe:active:opacity-100 motion-safe:active:scale-[0.995]",
                     )}
                   >
                     <div className="flex flex-wrap items-center gap-2 sm:flex-col sm:items-start sm:gap-2">
@@ -836,7 +836,7 @@ export function SiteSearch({ records }: SiteSearchProps) {
                       key={config.id}
                       type="button"
                       onClick={() => update({ type: config.id })}
-                      className="min-h-11 rounded-full border border-line bg-white px-4 py-1.5 text-sm font-medium text-graphite tabular-nums transition-[color,border-color,background-color,scale] duration-150 ease-[var(--ease-out)] hover:border-link hover:bg-primary-50 hover:text-link active:opacity-100 motion-safe:active:scale-[0.97]"
+                      className="min-h-11 rounded-full border border-line bg-white px-4 py-1.5 text-sm font-medium text-graphite tabular-nums transition-[color,border-color,background-color,scale] duration-150 ease-[var(--ease-out)] hover:border-link hover:bg-primary-50 hover:text-link motion-safe:active:opacity-100 motion-safe:active:scale-[0.97]"
                     >
                       {config.label} · {count}
                     </button>

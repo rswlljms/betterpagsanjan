@@ -35,7 +35,7 @@ function AnnouncementRow({ item }: { item: Post }) {
           </span>
           <ChevronDown
             aria-hidden
-            className="size-5 shrink-0 text-link transition-transform duration-200 group-open:rotate-180"
+            className="size-5 shrink-0 text-link bp-disclosure-chevron group-open:rotate-180"
           />
         </summary>
         <div className="max-w-[72ch] pb-5">

@@ -132,6 +132,14 @@ function isCurrentWeather(value: unknown): value is CurrentWeather {
   );
 }
 
+const weatherBody =
+  "@container flex min-h-[19.625rem] flex-1 flex-col [overflow-wrap:anywhere] sm:min-h-[18.375rem]";
+const weatherHeading =
+  "flex min-h-[6.375rem] items-center gap-4 sm:min-h-[5.125rem] @max-[15rem]:flex-col @max-[15rem]:items-start";
+const weatherMetrics =
+  "mt-6 grid grid-cols-1 gap-3 tabular-nums @min-[15rem]:grid-cols-2 [&_svg]:shrink-0";
+const weatherSource = "mt-auto min-h-12 pt-4 text-xs text-muted tabular-nums";
+
 export function WeatherCard() {
   const [status, setStatus] = useState<Status>({ state: "loading" });
 
@@ -162,26 +170,34 @@ export function WeatherCard() {
       <CardContent className="flex h-full flex-col pt-6">
         {status.state === "loading" ? (
           <div
+            key="loading"
             role="status"
             aria-label="Loading weather"
-            className="animate-pulse"
+            className={`${weatherBody} motion-safe:animate-pulse`}
           >
             <span className="sr-only">Loading weather…</span>
-            <div className="flex items-center gap-4">
-              <div className="size-14 rounded-xl bg-surface" />
-              <div className="flex-1">
-                <div className="h-9 w-28 rounded bg-surface" />
-                <div className="mt-2 h-4 w-40 rounded bg-surface" />
+            <div aria-hidden className={weatherHeading}>
+              <div className="size-14 shrink-0 rounded-xl bg-surface" />
+              <div className="min-w-0 flex-1">
+                <div className="h-10 w-28 max-w-full rounded bg-surface" />
+                <div className="mt-0.5 h-5 w-24 max-w-full rounded bg-surface" />
+                <div className="h-5 w-40 max-w-full rounded bg-surface" />
               </div>
             </div>
-            <div className="mt-6 grid grid-cols-2 gap-3">
+            <div aria-hidden className={weatherMetrics}>
               {["a", "b", "c", "d"].map((key) => (
-                <div key={key} className="h-16 rounded-lg bg-surface" />
+                <div key={key} className="min-h-16 rounded-lg bg-surface" />
               ))}
+            </div>
+            <div aria-hidden className={weatherSource}>
+              <div className="h-4 w-48 max-w-full rounded bg-surface" />
             </div>
           </div>
         ) : status.state === "error" ? (
-          <div className="flex h-full flex-col items-start justify-center gap-3 py-6">
+          <div
+            key="error"
+            className={`${weatherBody} items-start justify-center gap-3 py-6`}
+          >
             <p className="font-semibold text-ink">Weather unavailable</p>
             <p className="text-sm leading-relaxed text-muted">
               Live conditions could not be loaded. BetterPagsanjan does not
@@ -196,8 +212,8 @@ export function WeatherCard() {
             </button>
           </div>
         ) : (
-          <>
-            <div className="flex items-center gap-4">
+          <div key="ready" className={`${weatherBody} bp-weather-ready`}>
+            <div className={weatherHeading}>
               <span
                 aria-hidden
                 className="flex size-14 shrink-0 items-center justify-center rounded-xl bg-ink text-white"
@@ -221,8 +237,8 @@ export function WeatherCard() {
               </div>
             </div>
 
-            <dl className="mt-6 grid grid-cols-2 gap-3 tabular-nums">
-              <div className="rounded-lg bg-surface p-3">
+            <dl className={weatherMetrics}>
+              <div className="min-h-16 rounded-lg bg-surface p-3">
                 <dt className="flex items-center gap-1.5 text-xs text-muted">
                   <Droplets className="size-3.5" aria-hidden /> Humidity
                 </dt>
@@ -230,7 +246,7 @@ export function WeatherCard() {
                   {status.current.relative_humidity_2m}%
                 </dd>
               </div>
-              <div className="rounded-lg bg-surface p-3">
+              <div className="min-h-16 rounded-lg bg-surface p-3">
                 <dt className="flex items-center gap-1.5 text-xs text-muted">
                   <Wind className="size-3.5" aria-hidden /> Wind{" "}
                   {compass(status.current.wind_direction_10m)}
@@ -239,7 +255,7 @@ export function WeatherCard() {
                   {Math.round(status.current.wind_speed_10m)}&nbsp;km/h
                 </dd>
               </div>
-              <div className="rounded-lg bg-surface p-3">
+              <div className="min-h-16 rounded-lg bg-surface p-3">
                 <dt className="flex items-center gap-1.5 text-xs text-muted">
                   <Thermometer className="size-3.5" aria-hidden /> Feels like
                 </dt>
@@ -247,7 +263,7 @@ export function WeatherCard() {
                   {Math.round(status.current.apparent_temperature)}°C
                 </dd>
               </div>
-              <div className="rounded-lg bg-surface p-3">
+              <div className="min-h-16 rounded-lg bg-surface p-3">
                 <dt className="flex items-center gap-1.5 text-xs text-muted">
                   <Eye className="size-3.5" aria-hidden /> Visibility
                 </dt>
@@ -257,7 +273,7 @@ export function WeatherCard() {
               </div>
             </dl>
 
-            <p className="mt-auto pt-4 text-xs text-muted tabular-nums">
+            <p className={weatherSource}>
               Live · as of {observedAt(status.current.time)} · Weather via{" "}
               <a
                 href="https://open-meteo.com"
@@ -268,7 +284,7 @@ export function WeatherCard() {
                 Open-Meteo
               </a>
             </p>
-          </>
+          </div>
         )}
       </CardContent>
     </Card>

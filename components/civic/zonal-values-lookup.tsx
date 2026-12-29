@@ -158,7 +158,7 @@ export function ZonalValuesLookup() {
           <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-1.5 text-sm font-semibold text-link hover:underline [&::-webkit-details-marker]:hidden">
             <span>Browse coverage across all 16 barangays</span>
             <ChevronDown
-              className="size-4 shrink-0 transition-transform group-open:rotate-180"
+              className="size-4 shrink-0 bp-disclosure-chevron group-open:rotate-180"
               aria-hidden
             />
           </summary>

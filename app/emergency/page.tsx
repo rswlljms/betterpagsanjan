@@ -198,7 +198,7 @@ function ContactRow({ contact }: { contact: EmergencyContact }) {
                 Older numbers (do not use)
                 <ChevronDown
                   aria-hidden
-                  className="size-4 shrink-0 transition-transform group-open:rotate-180"
+                  className="size-4 shrink-0 bp-disclosure-chevron group-open:rotate-180"
                 />
               </summary>
               <ul className="mt-2 flex flex-wrap gap-x-3 tabular-nums line-through">
@@ -251,7 +251,7 @@ function Preparedness() {
               />
               {title}
               <ChevronDown
-                className="ml-auto size-5 shrink-0 text-link transition-transform group-open:rotate-180 print:hidden"
+                className="ml-auto size-5 shrink-0 text-link bp-disclosure-chevron group-open:rotate-180 print:hidden"
                 aria-hidden
               />
             </summary>

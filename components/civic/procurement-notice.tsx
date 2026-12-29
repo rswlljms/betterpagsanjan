@@ -114,7 +114,10 @@ export function ProcurementNotice({
         </span>
         <span className="flex min-h-6 items-center justify-end gap-1 text-xs font-medium text-link">
           <span className="md:sr-only">Details</span>
-          <ChevronDown className="size-4 group-open:rotate-180" aria-hidden />
+          <ChevronDown
+            className="size-4 bp-disclosure-chevron group-open:rotate-180"
+            aria-hidden
+          />
         </span>
       </summary>
 

@@ -19,11 +19,26 @@ function pathOf(href: string) {
   return href.split("?")[0];
 }
 
+function desktopMenuOrigin(trigger: HTMLButtonElement, centered: boolean) {
+  const nav = trigger.closest("nav");
+  if (!nav) return undefined;
+  const box = nav.getBoundingClientRect();
+  const button = trigger.getBoundingClientRect();
+  const anchor = button.left + button.width / 2;
+  const offset = anchor - (centered ? box.left + box.width / 2 : box.right);
+  const base = centered ? "50%" : "100%";
+  const sign = offset < 0 ? "-" : "+";
+  return `clamp(0px, calc(${base} ${sign} ${Math.abs(offset)}px), 100%) top`;
+}
+
 export function SiteHeader() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
-  /** Title of the currently open desktop dropdown (one at a time). */
-  const [openMenu, setOpenMenu] = useState<string | null>(null);
+  /** Title and optional pointer origin for the active desktop menu. */
+  const [openMenu, setOpenMenu] = useState<{
+    title: string;
+    origin: string | undefined;
+  } | null>(null);
   /** Title of the currently expanded mobile accordion. */
   const [expanded, setExpanded] = useState<string | null>(null);
   const headerRef = useRef<HTMLElement>(null);
@@ -42,7 +57,9 @@ export function SiteHeader() {
       if (event.key !== "Escape") return;
       if (openMenu) {
         setOpenMenu(null);
-        document.getElementById(`nav-toggle-${slugFor(openMenu)}`)?.focus();
+        document
+          .getElementById(`nav-toggle-${slugFor(openMenu.title)}`)
+          ?.focus();
       } else if (expanded) {
         setExpanded(null);
         document.getElementById(`mobile-toggle-${slugFor(expanded)}`)?.focus();
@@ -135,7 +152,7 @@ export function SiteHeader() {
             >
               {mainNav.map((item) => {
                 const active = isSectionActive(item.href, item.children);
-                const expandedMenu = openMenu === item.title;
+                const expandedMenu = openMenu?.title === item.title;
                 if (!item.children) {
                   return (
                     <Link
@@ -154,6 +171,7 @@ export function SiteHeader() {
                     </Link>
                   );
                 }
+                const centered = item.children.length > 4;
                 return (
                   <div
                     key={item.href}
@@ -174,9 +192,22 @@ export function SiteHeader() {
                           ? `nav-submenu-${slugFor(item.title)}`
                           : undefined
                       }
-                      onClick={() =>
-                        setOpenMenu(expandedMenu ? null : item.title)
-                      }
+                      onClick={(event) => {
+                        setOpenMenu(
+                          expandedMenu
+                            ? null
+                            : {
+                                title: item.title,
+                                origin:
+                                  event.detail > 0
+                                    ? desktopMenuOrigin(
+                                        event.currentTarget,
+                                        centered,
+                                      )
+                                    : undefined,
+                              },
+                        );
+                      }}
                       className={cn(
                         "inline-flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-medium transition-colors hover:bg-surface",
                         expandedMenu
@@ -188,16 +219,18 @@ export function SiteHeader() {
                       <ChevronDown
                         aria-hidden
                         className={cn(
-                          "size-4 transition-transform",
+                          "size-4 bp-disclosure-chevron",
                           expandedMenu && "rotate-180",
                         )}
                       />
                     </button>
                     {expandedMenu && (
                       <div
+                        style={{ transformOrigin: openMenu?.origin }}
                         className={cn(
                           "absolute top-full z-50 pt-3",
-                          item.children.length > 4
+                          openMenu?.origin && "bp-desktop-menu-enter",
+                          centered
                             ? "left-1/2 w-[40rem] -translate-x-1/2"
                             : "right-0 w-[23rem]",
                         )}
@@ -313,7 +346,7 @@ export function SiteHeader() {
                           <ChevronDown
                             aria-hidden
                             className={cn(
-                              "size-5 transition-transform",
+                              "size-5 bp-disclosure-chevron",
                               isExpanded && "rotate-180",
                             )}
                           />
