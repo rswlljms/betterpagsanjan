@@ -250,6 +250,14 @@ try {
     assert.equal(response.headers()["content-type"], "image/jpeg");
   }
 
+  await staticPage.goto("/sources");
+  assert.equal(
+    await staticPage
+      .getByRole("region", { name: "Source reviews and corrections" })
+      .getByRole("link", { name: "Suggest a correction" })
+      .getAttribute("href"),
+    "/suggest?subject=Sources&path=%2Fsources",
+  );
   await staticPage.goto(
     "/suggest?subject=Barangay+Clearance&path=%2Fservices%2Fbarangay-clearance&kind=verification",
   );

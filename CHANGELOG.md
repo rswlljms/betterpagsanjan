@@ -17,8 +17,9 @@ internal mechanics.
   server-side `POST /api/corrections` delivery) and linked it from
   pending-verification notices and a full-width correction section on service
   guides, emergency contacts, the government directory, civic map, reporting
-  guide, barangay profiles, and public consultations. Residents stay on
-  BetterPagsanjan and never need a GitHub account.
+  guide, barangay profiles, public consultations, and the source registry.
+  Residents can see who reviews their suggestions and which details may
+  appear in the guide. No GitHub account is needed.
 
 ## [0.9.3] - 2026-12-30
 

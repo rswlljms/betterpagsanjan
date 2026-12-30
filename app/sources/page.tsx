@@ -4,7 +4,7 @@ import { ArrowDown, ArrowRight, ArrowUp } from "lucide-react";
 import { CivicNotice } from "@/components/civic/civic-notice";
 import { SourceDirectory } from "@/components/civic/source-directory";
 import { Container } from "@/components/ui/container";
-import { site } from "@/data/site";
+import { getSuggestionHref } from "@/lib/corrections";
 import { canonical } from "@/lib/metadata";
 
 export const metadata: Metadata = {
@@ -140,9 +140,11 @@ export default function SourcesPage() {
             title="Found outdated information?"
             links={[
               {
-                label: "Suggest a correction on GitHub",
-                href: `${site.repository}/issues`,
-                external: true,
+                label: "Suggest a correction",
+                href: getSuggestionHref({
+                  subject: "Sources",
+                  path: "/sources",
+                }),
               },
               { label: "Government directory", href: "/government" },
               { label: "About BetterPagsanjan", href: "/about" },

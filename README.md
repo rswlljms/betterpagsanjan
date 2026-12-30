@@ -76,6 +76,10 @@ never committed — only the documentation copy (`.env.example`) is tracked.
 | `GITHUB_CORRECTIONS_REPO`       | Optional           | Target `owner/repo` for `/suggest` submissions (defaults to `rswlljms/betterpagsanjan`; can point at a private intake repo).                               |
 | `NEXT_PUBLIC_CORRECTIONS_EMAIL` | Optional           | Optional public email alias (e.g. Cloudflare Email Routing) displayed alongside the form on `/suggest`.                                                    |
 
+The form and privacy notice describe private review only for the verified
+feedback repository. If its visibility or name changes, update
+`correctionReviewNotice` in `lib/corrections.ts` and rebuild the site.
+
 ## Deployment
 
 The intended target is **Vercel** (AGENTS.md §9). Pages and read-only

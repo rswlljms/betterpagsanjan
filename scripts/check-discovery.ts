@@ -34,6 +34,7 @@ import {
 } from "../lib/search-match";
 import { formatLongDate, formatMonthYear, formatPesos } from "../lib/format";
 import {
+  correctionReviewNotice,
   formatCorrectionIssue,
   getSuggestionHref,
   resolveCorrectionsEmail,
@@ -379,6 +380,13 @@ assert.equal(
   resolveCorrectionsRepo("../evil/path"),
   "rswlljms/betterpagsanjan",
 );
+assert.match(
+  correctionReviewNotice(" rswlljms/betterpagsanjan-feedback "),
+  /privately/,
+);
+for (const repo of [undefined, "../evil/path", "custom/inbox"]) {
+  assert.match(correctionReviewNotice(repo), /publicly visible/);
+}
 assert.equal(
   getSuggestionHref({
     subject: "Barangay Clearance",

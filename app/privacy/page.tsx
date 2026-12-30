@@ -14,6 +14,7 @@ import { CivicNotice } from "@/components/civic/civic-notice";
 import { Badge, type BadgeVariant } from "@/components/ui/badge";
 import { Container } from "@/components/ui/container";
 import { independence, site } from "@/data/site";
+import { correctionReviewNotice } from "@/lib/corrections";
 import { canonical } from "@/lib/metadata";
 
 export const metadata: Metadata = {
@@ -48,14 +49,14 @@ const dataFlows: DataFlowItem[] = [
   },
   {
     id: "correction-form",
-    title: "Suggest a correction form",
+    title: "Suggestions and corrections",
     badge: "Do not enter personal info",
     badgeVariant: "warning",
     icon: MessageSquarePlus,
-    body: "The /suggest form collects only the topic, page path, correction details, and optional official source you type — no name, email, or account is requested. When server delivery is enabled, BetterPagsanjan submits that text to its GitHub review queue so volunteers can verify it against official documents before editing any page. Because the default queue is public, never include personal details, phone numbers, or private complaints. The server uses your IP address in memory to limit submissions to five every ten minutes and never includes your IP in the review record.",
+    body: `${correctionReviewNotice(process.env.GITHUB_CORRECTIONS_REPO)} We save the suggestion type, topic, page path, details and any sources you share as a GitHub issue. We may publish verified corrections and cite public sources. No name, email or account is required. Leave out personal details and complaints. We keep your IP address in memory to limit submissions and leave it out of the GitHub issue.`,
     meta: [
-      { label: "Review queue", value: "GitHub Issues API (server-side)" },
-      { label: "Rate limit window", value: "10 minutes (5 max)" },
+      { label: "GitHub record", value: "No automatic deletion" },
+      { label: "Submission limit", value: "5 per 10 minutes" },
     ],
   },
   {
@@ -116,8 +117,8 @@ export default function PrivacyPage() {
             </h1>
             <p className="mt-2 max-w-[66ch] text-sm leading-relaxed text-graphite sm:text-base">
               BetterPagsanjan requires no account, sets no cookies, and runs no
-              analytics or ad trackers. Here is the limited technical data
-              handled when you use the site.
+              analytics or ad trackers. Learn what happens to your suggestions
+              and how the site uses technical data.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-x-5 text-sm lg:shrink-0 lg:flex-col lg:items-end">
@@ -152,8 +153,8 @@ export default function PrivacyPage() {
               What is processed when you use the site
             </h2>
             <p className="mt-2 max-w-[68ch] text-sm leading-relaxed text-muted">
-              Every third-party request or temporary technical record this site
-              creates, with its scope and retention.
+              See what information each feature uses, where it goes and how long
+              it stays there.
             </p>
 
             <ul className="mt-4 divide-y divide-line border-y border-line">
@@ -258,8 +259,9 @@ export default function PrivacyPage() {
               <Link href="/suggest" className="font-semibold text-link">
                 suggestion and correction form
               </Link>
-              . For privacy questions or removal of personal contact details
-              published in error, open an issue on the project repository.
+              . If you ask a privacy question or request a removal on our public
+              GitHub page, share a link to the affected page and leave out
+              personal details.
             </p>
             <a
               href={`${site.repository}/issues`}
@@ -267,7 +269,7 @@ export default function PrivacyPage() {
               rel="noopener noreferrer"
               className="mt-2 inline-flex min-h-11 items-center gap-1.5 font-semibold text-link hover:underline"
             >
-              Open an issue on GitHub
+              Open a public issue on GitHub
               <span className="sr-only"> (opens in a new tab)</span>
               <ExternalLink className="size-4 shrink-0" aria-hidden />
             </a>

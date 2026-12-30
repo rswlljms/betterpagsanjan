@@ -28,7 +28,7 @@ interface SuggestionFormProps {
   initialStatus: InitialFormStatus;
   initialReference?: string;
   initialField?: string;
-  deliveryEnabled: boolean;
+  reviewNotice?: string;
   contactEmail?: string;
 }
 
@@ -72,7 +72,7 @@ export function SuggestionForm({
   initialStatus,
   initialReference,
   initialField,
-  deliveryEnabled,
+  reviewNotice,
   contactEmail,
 }: SuggestionFormProps) {
   const [kind, setKind] = useState<CorrectionKind>(initialKind);
@@ -197,9 +197,8 @@ export function SuggestionForm({
               </p>
             ) : null}
             <p className="mt-2 max-w-[60ch] text-sm leading-relaxed text-green-950">
-              BetterPagsanjan volunteers review submissions against official
-              government documents before updating any page. This form does not
-              send an application, payment, or complaint to the Municipality of
+              {reviewNotice} We check the details before updating the guide.
+              This form does not send your message to the Municipality of
               Pagsanjan.
             </p>
             <div className="mt-5 flex flex-wrap items-center gap-3">
@@ -230,18 +229,18 @@ export function SuggestionForm({
 
   return (
     <div className="space-y-5">
-      {!deliveryEnabled ? (
+      {!reviewNotice ? (
         <div
           role="note"
           className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm leading-relaxed text-amber-950"
         >
           <p className="flex items-center gap-2 font-semibold">
             <TriangleAlert className="size-4 shrink-0" aria-hidden />
-            Online delivery not configured yet
+            Suggestions are temporarily unavailable
           </p>
           <p className="mt-1">
-            Submissions from this form cannot be delivered until the site
-            maintainer enables server delivery on this deployment.
+            We can&rsquo;t receive suggestions through this form right now.
+            Please try again later.
             {contactEmail ? (
               <>
                 {" "}
@@ -433,8 +432,8 @@ export function SuggestionForm({
             )}
           />
           <p id="suggest-details-hint" className="mt-1 text-xs text-muted">
-            Only include fees, contact numbers, or requirements you can point to
-            in an official document or posted notice.
+            For fees, office phone numbers, or requirements, tell us which
+            official document or public notice lists them.
           </p>
         </div>
 
@@ -512,11 +511,11 @@ export function SuggestionForm({
         <div className="space-y-4 border-t border-line pt-4">
           <p className="text-xs leading-relaxed text-muted">
             <strong className="font-semibold text-graphite">
-              Do not include personal details, phone numbers, IDs, or private
+              Leave out personal details, private phone numbers, ID numbers, and
               complaints.
             </strong>{" "}
-            Submissions enter BetterPagsanjan&rsquo;s public volunteer review
-            queue and are not sent to the Municipality of Pagsanjan.
+            {reviewNotice} This form does not send your message to the
+            Municipality of Pagsanjan.
           </p>
 
           <div className="flex flex-wrap items-center gap-3">
@@ -536,9 +535,12 @@ export function SuggestionForm({
                 </>
               )}
             </Button>
-            <p className="text-xs text-muted">
-              No account needed · Reviewed before publishing
-            </p>
+            <Link
+              href="/privacy#correction-form"
+              className="inline-flex min-h-11 items-center text-sm font-semibold text-link hover:underline"
+            >
+              How we handle your suggestion
+            </Link>
           </div>
         </div>
       </form>

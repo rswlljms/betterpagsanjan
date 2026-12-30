@@ -12,6 +12,7 @@ import { Container } from "@/components/ui/container";
 import { nationalHotline } from "@/data/emergency/contacts";
 import {
   CORRECTION_LIMITS,
+  correctionReviewNotice,
   correctionsEmail,
   isCorrectionKind,
   sanitizeSingleLine,
@@ -65,7 +66,9 @@ export default async function SuggestPage({ searchParams }: SuggestPageProps) {
   const rawRef = sanitizeSingleLine(firstParam(params.ref), 32);
   const initialReference = /^BP-\d+$/.test(rawRef) ? rawRef : undefined;
   const initialField = sanitizeSingleLine(firstParam(params.field), 32);
-  const deliveryEnabled = Boolean(process.env.GITHUB_CORRECTIONS_TOKEN?.trim());
+  const reviewNotice = process.env.GITHUB_CORRECTIONS_TOKEN?.trim()
+    ? correctionReviewNotice(process.env.GITHUB_CORRECTIONS_REPO)
+    : undefined;
 
   return (
     <div className="bg-white">
@@ -108,7 +111,7 @@ export default async function SuggestPage({ searchParams }: SuggestPageProps) {
             initialStatus={initialStatus}
             initialReference={initialReference}
             initialField={initialField || undefined}
-            deliveryEnabled={deliveryEnabled}
+            reviewNotice={reviewNotice}
             contactEmail={correctionsEmail}
           />
         </div>
@@ -129,12 +132,13 @@ export default async function SuggestPage({ searchParams }: SuggestPageProps) {
             ]}
           >
             <p>
-              Every submission is checked manually against an official document,
-              ordinance, charter, or agency portal before any page changes.
+              We check your suggestion against official records. We may update
+              the guide with verified details and cite the public sources you
+              share.
             </p>
             <p>
-              Tips without a verifiable source stay marked{" "}
-              <strong>Verification pending</strong> rather than guessed.
+              If we can&rsquo;t confirm a detail, we keep it marked{" "}
+              <strong>Verification pending</strong>.
             </p>
           </CivicNotice>
 

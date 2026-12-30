@@ -145,6 +145,14 @@ export function resolveCorrectionsRepo(raw?: string): string {
   return REPO_PATTERN.test(fallback) ? fallback : "rswlljms/betterpagsanjan";
 }
 
+export function correctionReviewNotice(repo?: string): string {
+  // Only the project's dedicated feedback repository was verified as private.
+  return resolveCorrectionsRepo(repo).toLowerCase() ===
+    "rswlljms/betterpagsanjan-feedback"
+    ? "BetterPagsanjan volunteers review your suggestion privately."
+    : "BetterPagsanjan volunteers review your suggestion on GitHub, where it may be publicly visible.";
+}
+
 export function validateCorrectionSubmission(
   raw: unknown,
 ): CorrectionValidationResult {
