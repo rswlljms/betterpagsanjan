@@ -8,19 +8,14 @@ import type { NextConfig } from "next";
  */
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim() ?? "";
 if (process.env.SITE_LAUNCHED === "true") {
-  if (
-    !siteUrl ||
-    !siteUrl.startsWith("https://") ||
-    siteUrl.endsWith("/") ||
-    siteUrl === "https://betterpagsanjan.org"
-  ) {
+  if (!siteUrl || !siteUrl.startsWith("https://") || siteUrl.endsWith("/")) {
     throw new Error(
-      "[betterpagsanjan] SITE_LAUNCHED=true requires NEXT_PUBLIC_SITE_URL to be set to a live https:// origin without a trailing slash (and not the unregistered placeholder https://betterpagsanjan.org).",
+      "[betterpagsanjan] SITE_LAUNCHED=true requires NEXT_PUBLIC_SITE_URL to be set to a live https:// origin without a trailing slash.",
     );
   }
 } else if (Boolean(process.env.VERCEL) && !siteUrl) {
   console.warn(
-    "[betterpagsanjan] NEXT_PUBLIC_SITE_URL is not set. Metadata, the sitemap, and robots.txt will advertise the placeholder https://betterpagsanjan.org, which is not registered. Set it in the deployment environment before launch.",
+    "[betterpagsanjan] NEXT_PUBLIC_SITE_URL is not set. Metadata, the sitemap, and robots.txt will default to https://betterpagsanjan.org. Set NEXT_PUBLIC_SITE_URL explicitly in each deployment environment.",
   );
 }
 

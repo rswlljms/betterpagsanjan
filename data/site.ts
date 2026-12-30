@@ -3,12 +3,11 @@
  */
 
 /**
- * Canonical URL. Set NEXT_PUBLIC_SITE_URL in every deployment; the fallback
- * is a placeholder domain this project does not own, kept only so local
- * builds have a valid absolute URL. next.config.ts warns once per build or
- * server start while the variable is unset.
+ * Canonical URL. Set NEXT_PUBLIC_SITE_URL in every deployment; local and
+ * unset builds fall back to the production domain. next.config.ts warns
+ * once per Vercel build while the variable is unset.
  */
-const placeholderSiteUrl = "https://betterpagsanjan.org";
+const defaultSiteUrl = "https://betterpagsanjan.org";
 const configuredSiteUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim();
 
 /**
@@ -25,7 +24,7 @@ export const site = {
   tagline: "Government information, made easier for Pagsanjan.",
   description:
     "BetterPagsanjan is an independent civic technology project that makes public information about Pagsanjan, Laguna easier to find, understand, and use. It is not an official website of the Municipality of Pagsanjan.",
-  url: configuredSiteUrl || placeholderSiteUrl,
+  url: configuredSiteUrl || defaultSiteUrl,
   repository: "https://github.com/rswlljms/betterpagsanjan",
   location: "Pagsanjan, Laguna, Philippines",
   lastChecked: "September 2026",

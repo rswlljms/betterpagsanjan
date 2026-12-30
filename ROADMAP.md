@@ -115,12 +115,9 @@ passed for this content increment; the remaining quality-gate work is below.
       `robots.txt` disallows crawling, responses carry `X-Robots-Tag: noindex`,
       the key pages and `/api/v1/services` return 200, and the assistant answers
       through the model (`mode: "ai"`) with grounded page links.
-- [ ] Register the production domain and confirm whether any deployment is
-      already live. A failed domain lookup alone is not proof that no
-      deployment exists. As of October 31, 2026 `betterpagsanjan.org` is not
-      registered; a staging deployment can canonicalize to its
-      `*.vercel.app` address in the meantime, but launching on the placeholder
-      domain is not an option.
+- [x] Register the production domain (`betterpagsanjan.org` registered on
+      Cloudflare and connected to Vercel with HTTPS and `www` → apex `308`
+      redirect verified on December 30, 2026).
 - [x] Document the production environment: `.env.example` lists every variable,
       a Vercel build warns while the canonical URL is unset, and the README
       describes the deploy and smoke-check steps.
