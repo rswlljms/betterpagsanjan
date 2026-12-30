@@ -87,6 +87,7 @@ export default async function TransparencyDetailPage({
   const documentHref = record.documentUrl ?? record.sourceUrl;
   const documentFormat = getTransparencyDocumentFormat(documentHref);
   const documentHost = getHostname(documentHref);
+  const isArchivedDisclosure = source?.id === "pagsanjan-lgu-website";
   const profile = record.municipalFinance;
   const balanceSheet = profile?.separateStatements;
   const cashFlowSchedule = profile?.cashFlow?.separateSchedule;
@@ -179,7 +180,9 @@ export default async function TransparencyDetailPage({
                 >
                   {profile
                     ? `COA annual financial report${auditOpinion && auditOpinion.volume !== profile.volume ? `s (Volumes ${profile.volume} & ${auditOpinion.volume})` : `, Volume ${profile.volume}`}`
-                    : "Original official document"}
+                    : isArchivedDisclosure
+                      ? "Archived municipal statement"
+                      : "Original official document"}
                 </h2>
                 <div className="mt-3 flex flex-wrap items-center gap-3">
                   <a
@@ -193,7 +196,7 @@ export default async function TransparencyDetailPage({
                       : openDocumentLabel}
                     <ExternalLink className="size-4" aria-hidden />
                   </a>
-                  {source?.id === "pagsanjan-lgu-website" ? (
+                  {isArchivedDisclosure ? (
                     <Link
                       href="/government#municipal-hall"
                       className={buttonStyles({ variant: "secondary" })}

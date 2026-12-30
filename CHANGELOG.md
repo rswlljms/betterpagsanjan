@@ -16,10 +16,11 @@ internal mechanics.
 - Restored municipal PDFs for Appropriation Ordinance 04-2026, Municipal
   Ordinance 11-2026 and Resolution 128-2026. Supplemental budget pages now
   use the same document links as the ordinance directory.
+- Restored the archived municipal debt statement dated December 31, 2020,
+  and the Q4 2021 receipts and expenditures statement. Year filters now
+  use the reporting periods printed on the scans.
 - The Local Government Code and disaster risk reduction law now open at
-  the relevant pages in Official Gazette PDFs. Two financial disclosures
-  uploaded in 2022 now flag limited archive access and link to Municipal
-  Hall contact details for copies.
+  the relevant pages in Official Gazette PDFs.
 - The national emergency hotline now links to DILG CALABARZON’s Unified 911
   advisory. Project `25DH0012` links to the DPWH bidding documents hosted
   by InfraWatch.

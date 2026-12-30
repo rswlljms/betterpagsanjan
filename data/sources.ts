@@ -136,12 +136,13 @@ export const sources: SourceRecord[] = [
   },
   {
     id: "pagsanjan-lgu-website",
-    name: "Municipality of Pagsanjan — .gov.ph website (transparency archive)",
-    url: "https://pagsanjan.gov.ph",
+    name: "Pagsanjan Transparency Reports (Internet Archive)",
+    organization: "Municipality of Pagsanjan",
+    url: "https://web.archive.org/web/20221127151226/https://pagsanjan.gov.ph/?page_id=802",
     sourceType: "government",
     description:
-      "The earlier municipal website listed two financial disclosures uploaded in 2022. We could not open the archive or the original images on December 30, 2026. The current municipal portal is pagsanjanlaguna.com.",
-    accessedAt: "October 2026",
+      "The Internet Archive preserved the municipality’s Transparency Reports page on November 27, 2022. It lists Pagsanjan’s annual debt statement and its statement of receipts and expenditures.",
+    accessedAt: "December 2026",
   },
   {
     id: "pagsanjan-mdrrmo-fb",

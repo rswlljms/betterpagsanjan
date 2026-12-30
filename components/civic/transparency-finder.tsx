@@ -409,7 +409,10 @@ export function TransparencyFinder({
                           >
                             {record.municipalFinance
                               ? "COA report via BetterGov.PH"
-                              : "Original document"}
+                              : record.verification.sourceId ===
+                                  "pagsanjan-lgu-website"
+                                ? "Archived document"
+                                : "Original document"}
                             {record.documentFormat
                               ? ` (${record.documentFormat})`
                               : ""}

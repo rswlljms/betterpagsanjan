@@ -226,8 +226,8 @@ export default function TransparencyPage() {
     ...(legacyArchive?.url
       ? [
           {
-            label: "Legacy .gov.ph transparency archive",
-            href: "https://pagsanjan.gov.ph/?page_id=802",
+            label: "Archived municipal transparency reports",
+            href: legacyArchive.url,
             external: true,
           },
         ]

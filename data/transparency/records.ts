@@ -1,5 +1,5 @@
 import { getLegislativeBySlug } from "@/data/legislative/documents";
-import { LAST_CHECKED } from "@/data/sources";
+import { getSource } from "@/data/sources";
 import { coaReports } from "@/data/transparency/coa";
 import type { TransparencyCategory, TransparencyRecord } from "@/types/civic";
 
@@ -19,19 +19,17 @@ function budgetOrdinance(slug: string) {
   };
 }
 
+// Keep the original upload-year slugs. Each scan gives its own reporting period.
 const archivedDisclosure = {
   category: "financial",
-  year: "2022",
-  description:
-    "The municipal Transparency Reports page listed this image as a 2022 upload. We could not open it on December 30, 2026. Contact Municipal Hall for a copy.",
   verification: {
     status: "verified",
     sourceId: "pagsanjan-lgu-website",
-    sourceUrl: "https://pagsanjan.gov.ph/?page_id=802",
-    verifiedAt: "2026-09",
-    note: "Verification covers the archive listing only. We have not transcribed the financial figures.",
+    sourceUrl: getSource("pagsanjan-lgu-website")?.url,
+    verifiedAt: "2026-12-30",
+    note: "We checked the municipality, title and reporting period on the scan preserved by the Internet Archive on July 5, 2022.",
   },
-  lastChecked: LAST_CHECKED,
+  lastChecked: "December 30, 2026",
 } as const;
 
 /**
@@ -77,16 +75,24 @@ export const transparencyRecords: TransparencyRecord[] = [
     id: "sipb-2022",
     slug: "sipb-2022",
     title: "Annual Statement of Indebtedness, Payments and Balances",
+    year: "2020",
+    description:
+      "Pagsanjan’s debt statement reports payments and the outstanding loan balance as of December 31, 2020. The municipal treasurer issued it on March 14, 2022.",
+    keywords: ["SIPB"],
     documentUrl:
-      "https://pagsanjan.gov.ph/wp-content/uploads/2022/03/SIPB-scaled.jpg",
+      "https://web.archive.org/web/20220705053427if_/https://pagsanjan.gov.ph/wp-content/uploads/2022/03/SIPB-scaled.jpg",
   },
   {
     ...archivedDisclosure,
     id: "sre-2022",
     slug: "sre-2022",
     title: "Statement of Receipts and Expenditures",
+    year: "2021",
+    description:
+      "Pagsanjan’s statement for the fourth quarter of 2021 lists income, spending and closing cash balances.",
+    keywords: ["SRE", "Q4 2021"],
     documentUrl:
-      "https://pagsanjan.gov.ph/wp-content/uploads/2022/03/SRE-scaled.jpg",
+      "https://web.archive.org/web/20220705053432if_/https://pagsanjan.gov.ph/wp-content/uploads/2022/03/SRE-scaled.jpg",
   },
   {
     id: "citizens-charter",
@@ -158,7 +164,7 @@ export const transparencyCoverageNotes: Record<TransparencyCategory, string> = {
   budget:
     "Covers 2026 supplemental budget ordinances. A full annual municipal budget has not yet been verified online.",
   financial:
-    "COA annual reports cover municipal finances from 2002 to 2025, cash flows from 2003 to 2025, audit opinions and summarized findings from 2008 to 2025, and combined barangay finances for reporting years between 2011 and 2025 (excluding 2019 due to a COA table misalignment). Access to two municipal disclosure images uploaded in 2022 may be limited.",
+    "COA annual reports cover municipal finances from 2002 to 2025, cash flows from 2003 to 2025, audit opinions and summarized findings from 2008 to 2025, and combined barangay finances for reporting years between 2011 and 2025 (excluding 2019 due to a COA table misalignment). Archived municipal scans cover debt as of December 31, 2020 and receipts and expenditures for Q4 2021.",
   documents:
     "Links to the 2026 Citizen's Charter published on the official municipal portal.",
   procurement:
