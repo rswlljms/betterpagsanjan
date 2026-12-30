@@ -41,7 +41,7 @@ export default function ProjectsPage() {
               rel="noopener noreferrer"
               className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-link hover:underline"
             >
-              DPWH Transparency Portal{" "}
+              DPWH Projects Portal (PCMA-Web){" "}
               <ExternalLink className="size-4" aria-hidden />
             </a>
             <p className="text-muted">

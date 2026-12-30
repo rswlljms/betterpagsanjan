@@ -268,7 +268,7 @@ export default async function TransparencyDetailPage({
                   ) : null}
                   {profile && mirror?.url ? (
                     <p className="w-full text-sm leading-relaxed text-muted">
-                      PDFs hosted by{" "}
+                      COA report PDFs are hosted by{" "}
                       <a
                         href={mirror.url}
                         target="_blank"
@@ -277,7 +277,8 @@ export default async function TransparencyDetailPage({
                       >
                         BetterGov.PH
                       </a>
-                      . The official COA archive is linked below.
+                      . Pagsanjan’s 2002–2025 COA archive on BetterGov.PH is
+                      linked below.
                     </p>
                   ) : isArchivedDisclosure && record.sourceUrl ? (
                     <p className="w-full text-sm leading-relaxed text-muted">

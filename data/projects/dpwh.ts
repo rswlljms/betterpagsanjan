@@ -1,4 +1,3 @@
-import { getSource } from "@/data/sources";
 import { formatLongDate, formatPesos } from "@/lib/format";
 import type { DpwhContract, ProjectStatus, PublicProject } from "@/types/civic";
 import rows from "./dpwh-records.json";
@@ -6,6 +5,8 @@ import rows from "./dpwh-records.json";
 export const dpwhArchive = "January 2026";
 const archiveUrl =
   "https://huggingface.co/datasets/bettergovph/dpwh-transparency-data/tree/648ea96af4f7625d606fda0b78803917913a26b7";
+export const DPWH_PROJECT_RECORD_BASE =
+  "https://transparency.bettergov.ph/dpwh/projects";
 
 export const dpwhArchiveStatus = {
   archiveDate: dpwhArchive,
@@ -82,7 +83,7 @@ export const dpwhProjects: PublicProject[] = rows.map((row) => {
     ]
       .filter(Boolean)
       .join(" "),
-    sourceUrl: `${getSource("dpwh-transparency")?.url}?project=${contractId}`,
+    sourceUrl: `${DPWH_PROJECT_RECORD_BASE}/${contractId}`,
     verification: {
       status: "verified",
       sourceId: "bettergov-dpwh",

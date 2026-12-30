@@ -144,7 +144,7 @@ function ProjectGroup({
                   rel="noopener noreferrer"
                   className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-link hover:underline"
                 >
-                  DPWH Transparency Portal
+                  DPWH Projects Portal (PCMA-Web)
                   <ExternalLink className="size-3.5 shrink-0" aria-hidden />
                 </a>
               ) : null}

@@ -150,7 +150,8 @@ export default function StatisticsPage() {
     smallest: sortedByPop[sortedByPop.length - 1],
   };
 
-  const psaPsgc = getSource("psa-psgc");
+  const psaProclamation = getSource("psa");
+  const dofIncome = getSource("dof-income-class");
   const betterGovPsgc = getSource("bettergov-psgc-api");
   const dtiCmci = getSource("dti-cmci");
   const philAtlas = getSource("philatlas-pagsanjan");
@@ -187,12 +188,14 @@ export default function StatisticsPage() {
       label: "PSGC municipal code",
       value: "0403419000",
       context: "Region IV-A (CALABARZON) · Laguna · Pagsanjan",
-      year: "2026",
-      sourceId: "psa-psgc",
-      sourceName: psaPsgc?.name ?? "PSA PSGC",
-      sourceUrl: psaPsgc?.url,
-      sourceType: "government",
-      note: "16 barangay codes span 0403419001 through 0403419016 in the PSA PSGC listing.",
+      year: "2024",
+      sourceId: "bettergov-psgc-api",
+      sourceName:
+        betterGovPsgc?.name ?? "BetterGov.PH — PSA Classification API",
+      sourceUrl:
+        "https://statistics.bettergov.ph/api/classification/psgc/Q2_2024/municipalities?prv=34&page_size=50",
+      sourceType: "reference",
+      note: "16 barangay codes span 0403419001 through 0403419016 in the PSGC Q2_2024 mirror (PSA remains authoritative).",
       status: "verified",
     },
   ];
@@ -202,15 +205,17 @@ export default function StatisticsPage() {
       id: "income-class",
       title: "Income classification",
       summaryRange:
-        incomeStat?.value ?? "2nd class (PSA) · 3rd class (DTI CMCI)",
+        incomeStat?.value ?? "2nd class (DOF) · 3rd class (DTI CMCI)",
       entries: [
         {
           value: "2nd class",
-          sourceName: psaPsgc?.name ?? "PSA PSGC",
-          sourceUrl: psaPsgc?.url,
-          authority: "Government source · PSA",
+          sourceName:
+            dofIncome?.name ??
+            "DOF Department Order No. 074-2024 — LGU Income Classification",
+          sourceUrl: dofIncome?.url,
+          authority: "Government order · DOF / UP Law ONAR",
           detail:
-            "PSA PSGC municipal listing text for Pagsanjan (code 0403419000) indicates 2nd class.",
+            "DOF Department Order No. 074-2024 (effective January 1, 2025, Annex A p. 13 / PDF p. 17) reclassified Pagsanjan from 3rd class to 2nd class under RA No. 11964.",
         },
         {
           value: "3rd class",
@@ -218,7 +223,7 @@ export default function StatisticsPage() {
           sourceUrl: dtiCmci?.url,
           authority: "Government profile · LGU-supplied",
           detail:
-            "DTI Cities and Municipalities Competitiveness Index lists Pagsanjan as a Third Class Municipality.",
+            "DTI Cities and Municipalities Competitiveness Index still lists Pagsanjan as a Third Class Municipality (its prior class under DOF Order No. 23-08).",
         },
         {
           value: "3rd class",
@@ -228,11 +233,11 @@ export default function StatisticsPage() {
             "https://statistics.bettergov.ph/api/classification/psgc/Q2_2024/municipalities?prv=34&page_size=50",
           authority: "PSA Q2_2024 snapshot mirror",
           detail:
-            "The Q2_2024 PSGC classification snapshot mirror also lists 3rd class, matching the DTI CMCI profile.",
+            "The Q2_2024 PSGC snapshot predates the January 1, 2025 reclassification and still lists 3rd class.",
         },
       ],
       guidance:
-        "Verify Pagsanjan's current municipal income classification against official PSA or Bureau of Local Government Finance (BLGF) issuances before formal citation.",
+        "DOF Department Order No. 074-2024 took effect on January 1, 2025 under RA No. 11964, reclassifying Pagsanjan to 2nd class; older profiles still display the prior 3rd class.",
     },
     {
       id: "land-area",
@@ -319,16 +324,32 @@ export default function StatisticsPage() {
 
   const sourceEntries: StatisticsSourceEntry[] = [
     {
-      id: "psa-psgc",
-      name: psaPsgc?.name ?? "PSA PSGC — Pagsanjan, Laguna",
-      organization: psaPsgc?.organization,
-      url: psaPsgc?.url,
+      id: "psa",
+      name:
+        psaProclamation?.name ??
+        "Philippine Statistics Authority — 2024 Census of Population (Proclamation No. 973)",
+      organization: psaProclamation?.organization,
+      url: psaProclamation?.url,
       authorityLabel: "Government · Primary",
       authorityVariant: "success",
       covers:
-        "16 barangay names, 2024 per-barangay POPCEN counts, urban/rural tags, and municipal income class text",
-      note: "psa.gov.ph blocks automated access, so figures were confirmed via search-indexed PSA pages and cross-checked by summation: the 16 barangay counts total 45,602, matching the municipal 2024 census total.",
-      lastChecked: psaPsgc?.accessedAt ?? LAST_CHECKED,
+        "Official presidential declaration of the 2024 Census of Population (POPCEN) results conducted by PSA",
+      note: "Signed July 11, 2025 (Official Gazette certified PDF). Linked because psa.gov.ph blocks direct access.",
+      lastChecked: psaProclamation?.accessedAt ?? LAST_CHECKED,
+    },
+    {
+      id: "dof-income-class",
+      name:
+        dofIncome?.name ??
+        "DOF Department Order No. 074-2024 — LGU Income Classification",
+      organization: dofIncome?.organization,
+      url: dofIncome?.url,
+      authorityLabel: "Government · Primary",
+      authorityVariant: "success",
+      covers:
+        "Reclassification of Pagsanjan, Laguna from 3rd class to 2nd class effective January 1, 2025 (Annex A p. 13 / PDF p. 17)",
+      note: "Certified copy filed with the UP Law Center Office of the National Administrative Register (ONAR) under RA No. 11964.",
+      lastChecked: dofIncome?.accessedAt ?? LAST_CHECKED,
     },
     {
       id: "bettergov-psgc-api",
@@ -336,12 +357,12 @@ export default function StatisticsPage() {
         betterGovPsgc?.name ??
         "BetterGov.PH — PSA Classification API (PSGC mirror)",
       organization: betterGovPsgc?.organization,
-      url: "https://statistics.bettergov.ph/api/classification/psgc/Q2_2024/municipalities?prv=34&page_size=50",
+      url: "https://statistics.bettergov.ph/api/classification/psgc/Q2_2024/barangays?reg=4&prv=34&mun=19",
       authorityLabel: "PSA snapshot mirror",
       authorityVariant: "primary",
       covers:
-        "2015, 2020, and 2024 census populations; 10-digit barangay PSGC codes (0403419001–0403419016); Q2_2024 income class",
-      note: "PSGC Q2_2024 mirror of PSA classification data for Pagsanjan (0403419000). PSA remains the authoritative source — confirm against official PSA releases before formal citation.",
+        "2015, 2020, and 2024 census populations; 16 barangay PSGC codes (0403419001–0403419016), urban/rural tags, and prior Q2_2024 income class",
+      note: "PSGC Q2_2024 mirror of PSA classification data for Pagsanjan (0403419000); the 16 barangay 2024 counts sum to 45,602. PSA remains the authoritative source.",
       lastChecked: betterGovPsgc?.accessedAt ?? LAST_CHECKED,
     },
     {
@@ -405,11 +426,20 @@ export default function StatisticsPage() {
   ];
 
   const noticeLinks: CivicNoticeLink[] = [
-    ...(psaPsgc?.url
+    ...(psaProclamation?.url
       ? [
           {
-            label: "PSA PSGC — Pagsanjan",
-            href: psaPsgc.url,
+            label: "2024 Census Proclamation (PDF)",
+            href: psaProclamation.url,
+            external: true,
+          },
+        ]
+      : []),
+    ...(dofIncome?.url
+      ? [
+          {
+            label: "DOF DO 074-2024 (PDF p. 17)",
+            href: dofIncome.url,
             external: true,
           },
         ]
@@ -439,14 +469,14 @@ export default function StatisticsPage() {
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-x-4 gap-y-0.5 text-xs sm:text-sm lg:shrink-0 lg:flex-col lg:items-end">
-              {psaPsgc?.url ? (
+              {psaProclamation?.url ? (
                 <a
-                  href={psaPsgc.url}
+                  href={psaProclamation.url}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-link hover:underline"
                 >
-                  Official PSA PSGC listing
+                  2024 Census Proclamation (PDF)
                   <ExternalLink className="size-4 shrink-0" aria-hidden />
                 </a>
               ) : null}

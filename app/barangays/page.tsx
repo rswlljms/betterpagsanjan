@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 };
 
 export default function BarangaysPage() {
-  const psaListing = getSource("psa-psgc")!.url!;
+  const censusProclamation = getSource("psa")!.url!;
   const population = barangays.reduce(
     (sum, barangay) => sum + (barangay.population2024 ?? 0),
     0,
@@ -33,7 +33,12 @@ export default function BarangaysPage() {
             </h1>
             <p className="mt-2 text-sm leading-relaxed sm:text-base">
               The{" "}
-              <a href={psaListing} className="text-link hover:underline">
+              <a
+                href={censusProclamation}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-link hover:underline"
+              >
                 2024 census
               </a>{" "}
               counted {population.toLocaleString("en-PH")} residents across

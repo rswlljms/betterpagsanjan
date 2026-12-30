@@ -20,6 +20,7 @@ import {
   HGAB_METHODOLOGY_URL,
   proposalDatasets,
 } from "@/data/projects/proposals";
+import { getSource } from "@/data/sources";
 import { formatLongDate, formatPesos } from "@/lib/format";
 import { canonical } from "@/lib/metadata";
 import type { BudgetProposal, DpwhContract } from "@/types/civic";
@@ -401,10 +402,21 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
               className="mt-2 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-link hover:underline"
             >
               {dpwh
-                ? "Check the DPWH portal"
+                ? "View project record on BetterGov.PH"
                 : proposal
                   ? "Open BetterGov.PH project comparison"
                   : "Open the BetterGov.PH budget browser"}
+              <ExternalLink className="size-4" aria-hidden />
+            </a>
+          ) : null}
+          {dpwh && getSource("dpwh-transparency")?.url ? (
+            <a
+              href={getSource("dpwh-transparency")!.url!}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-1 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-link hover:underline"
+            >
+              Check official DPWH PCMA-Web
               <ExternalLink className="size-4" aria-hidden />
             </a>
           ) : null}

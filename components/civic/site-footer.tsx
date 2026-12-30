@@ -119,8 +119,8 @@ const citedPortals: { sourceId: string; label: string; role: string }[] = [
   },
   {
     sourceId: "psa",
-    label: "PSA",
-    role: "Census & PSGC",
+    label: "PSA Census",
+    role: "2024 Census (Proclamation No. 973)",
   },
   {
     sourceId: "philgeps",
@@ -129,8 +129,8 @@ const citedPortals: { sourceId: string; label: string; role: string }[] = [
   },
   {
     sourceId: "coa-lgu-financial-reports",
-    label: "COA",
-    role: "Financial Reports",
+    label: "COA Archive",
+    role: "Financial Reports via BetterGov.PH",
   },
   {
     sourceId: "openstreetmap",

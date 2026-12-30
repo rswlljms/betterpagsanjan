@@ -1,4 +1,5 @@
 import { CivicNotice } from "@/components/civic/civic-notice";
+import { BARANGAY_PSGC_SOURCE_URL } from "@/data/barangays/barangays";
 import { getSource } from "@/data/sources";
 import type { Verification } from "@/types/civic";
 
@@ -7,20 +8,21 @@ export function BarangaySources({
 }: {
   verification?: Verification;
 }) {
-  const psa = getSource("psa-psgc")!;
+  const mirror = getSource("bettergov-psgc-api")!;
+  const proclamation = getSource("psa")!;
   return (
     <CivicNotice
       className="mt-8"
       title={verification ? "Sources and notes" : "About the directory"}
       links={[
         {
-          label: "PSA barangay listing",
-          href: verification?.sourceUrl ?? psa.url!,
+          label: "PSA barangay counts via BetterGov.PH",
+          href: verification?.sourceUrl ?? BARANGAY_PSGC_SOURCE_URL,
           external: true,
         },
         {
-          label: "PSGC codes via BetterGov",
-          href: getSource("bettergov-psgc-api")!.url!,
+          label: "2024 Census Proclamation (Official Gazette PDF)",
+          href: proclamation.url!,
           external: true,
         },
         ...(verification
@@ -34,10 +36,11 @@ export function BarangaySources({
       ]}
     >
       <p>
-        In {psa.accessedAt}, we checked all 16 names, geographic codes, urban
-        and rural classifications, and 2024 census counts against the Philippine
-        Statistics Authority (PSA) listing. The PSA lists Barangay I and
-        Barangay II. We add “Poblacion” to identify the town center.
+        In {mirror.accessedAt}, we checked all 16 names, PSGC codes, urban and
+        rural classifications, and 2024 census counts against BetterGov.PH’s PSA
+        PSGC mirror (summing to 45,602; psa.gov.ph blocks direct access). The
+        PSA lists Barangay I and Barangay II. We add “Poblacion” to identify the
+        town center.
       </p>
       <p>
         OpenStreetMap labels the two town center areas Uno and Dos. We matched

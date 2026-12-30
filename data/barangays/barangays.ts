@@ -1,25 +1,19 @@
 import type { Barangay } from "@/types/civic";
 import { normalizeBarangayQuery } from "@/lib/format";
 
+export const BARANGAY_PSGC_SOURCE_URL =
+  "https://statistics.bettergov.ph/api/classification/psgc/Q2_2024/barangays?reg=4&prv=34&mun=19";
+
 /**
- * The 16 barangays of Pagsanjan. Count confirmed against the PSA Philippine
- * Standard Geographic Code; names cross-checked against two secondary
- * compilations (PhilAtlas, Wikipedia) that agree with the PSGC listing.
- *
- * 10-digit PSGC codes are per the PSGC Q2_2024 snapshot, retrieved via the
- * BetterGov PSA Classification API mirror of PSA data
- * (source: bettergov-psgc-api; PSA remains authoritative). Codes were
- * transcribed in September 2026 from a filtered barangay query
- * (reg=4, prv=34, mun=19).
+ * The 16 barangays of Pagsanjan. Names, 10-digit PSGC codes, urban/rural
+ * classifications, and 2024 POPCEN populations are verified against
+ * BetterGov.PH’s PSA Classification API mirror of the PSGC Q2_2024 snapshot
+ * (source: bettergov-psgc-api; PSA remains authoritative and psa.gov.ph blocks
+ * direct access). The 16 barangay populations sum to 45,602, matching the
+ * municipal 2024 census total.
  *
  * Barangay officials, offices, and contact details are deliberately absent
  * until verified from official sources (AGENTS.md §14, §20).
- *
- * 2024 POPCEN populations and urban/rural tags below are transcribed from
- * the PSA PSGC page for Pagsanjan (source: psa-psgc). psa.gov.ph blocks
- * automated access, so figures were read from the search-indexed PSA page
- * in September 2026 and cross-checked by summation: the 16 barangay
- * figures total exactly 45,602, matching the municipal 2024 census total.
  */
 export const barangays: Barangay[] = [
   {
@@ -31,10 +25,10 @@ export const barangays: Barangay[] = [
     urbanRural: "Rural",
     verification: {
       status: "verified",
-      sourceId: "psa-psgc",
-      sourceUrl: "https://psa.gov.ph/classification/psgc/barangays/0403419000",
-      verifiedAt: "2026-09-03",
-      note: "Barangay name per the PSA PSGC listing for Pagsanjan, cross-checked with secondary compilations. 10-digit code per the PSGC Q2_2024 snapshot via the BetterGov classification mirror (PSA data).",
+      sourceId: "bettergov-psgc-api",
+      sourceUrl: BARANGAY_PSGC_SOURCE_URL,
+      verifiedAt: "2026-12-30",
+      note: "Name, 10-digit PSGC code, rural classification, and 2024 POPCEN count checked against BetterGov.PH’s PSA PSGC Q2_2024 mirror (PSA remains authoritative).",
     },
   },
   {
@@ -48,10 +42,10 @@ export const barangays: Barangay[] = [
     urbanRural: "Rural",
     verification: {
       status: "verified",
-      sourceId: "psa-psgc",
-      sourceUrl: "https://psa.gov.ph/classification/psgc/barangays/0403419000",
+      sourceId: "bettergov-psgc-api",
+      sourceUrl: BARANGAY_PSGC_SOURCE_URL,
       verifiedAt: "2026-12-30",
-      note: "The PSA lists Barangay I (0403419012). BetterPagsanjan adds “Poblacion” to identify the town center. The DTI CMCI municipal profile lists Municipal Hall in Poblacion I.",
+      note: "The PSA PSGC listing via BetterGov.PH names Barangay I (0403419012). BetterPagsanjan adds “Poblacion” to identify the town center. The DTI CMCI municipal profile lists Municipal Hall in Poblacion I.",
     },
   },
   {
@@ -64,10 +58,10 @@ export const barangays: Barangay[] = [
     urbanRural: "Urban",
     verification: {
       status: "verified",
-      sourceId: "psa-psgc",
-      sourceUrl: "https://psa.gov.ph/classification/psgc/barangays/0403419000",
+      sourceId: "bettergov-psgc-api",
+      sourceUrl: BARANGAY_PSGC_SOURCE_URL,
       verifiedAt: "2026-12-30",
-      note: "The PSA lists Barangay II (0403419013). BetterPagsanjan adds “Poblacion” to identify the town center.",
+      note: "The PSA PSGC listing via BetterGov.PH names Barangay II (0403419013). BetterPagsanjan adds “Poblacion” to identify the town center.",
     },
   },
   {
@@ -79,10 +73,10 @@ export const barangays: Barangay[] = [
     urbanRural: "Urban",
     verification: {
       status: "verified",
-      sourceId: "psa-psgc",
-      sourceUrl: "https://psa.gov.ph/classification/psgc/barangays/0403419000",
-      verifiedAt: "2026-09-03",
-      note: "Barangay name per the PSA PSGC listing. 10-digit code per the PSGC Q2_2024 snapshot via the BetterGov classification mirror (PSA data).",
+      sourceId: "bettergov-psgc-api",
+      sourceUrl: BARANGAY_PSGC_SOURCE_URL,
+      verifiedAt: "2026-12-30",
+      note: "PSGC code, urban classification, and 2024 POPCEN count checked against BetterGov.PH’s PSA PSGC Q2_2024 mirror (the JSON feed encodes “ñ” as “Ã±”; PSA remains authoritative).",
     },
   },
   {
@@ -94,10 +88,10 @@ export const barangays: Barangay[] = [
     urbanRural: "Rural",
     verification: {
       status: "verified",
-      sourceId: "psa-psgc",
-      sourceUrl: "https://psa.gov.ph/classification/psgc/barangays/0403419000",
-      verifiedAt: "2026-09-03",
-      note: "Barangay name per the PSA PSGC listing. 10-digit code per the PSGC Q2_2024 snapshot via the BetterGov classification mirror (PSA data).",
+      sourceId: "bettergov-psgc-api",
+      sourceUrl: BARANGAY_PSGC_SOURCE_URL,
+      verifiedAt: "2026-12-30",
+      note: "Name, 10-digit PSGC code, rural classification, and 2024 POPCEN count checked against BetterGov.PH’s PSA PSGC Q2_2024 mirror (PSA remains authoritative).",
     },
   },
   {
@@ -109,10 +103,10 @@ export const barangays: Barangay[] = [
     urbanRural: "Urban",
     verification: {
       status: "verified",
-      sourceId: "psa-psgc",
-      sourceUrl: "https://psa.gov.ph/classification/psgc/barangays/0403419000",
-      verifiedAt: "2026-09-03",
-      note: "Barangay name per the PSA PSGC listing. 10-digit code per the PSGC Q2_2024 snapshot via the BetterGov classification mirror (PSA data).",
+      sourceId: "bettergov-psgc-api",
+      sourceUrl: BARANGAY_PSGC_SOURCE_URL,
+      verifiedAt: "2026-12-30",
+      note: "Name, 10-digit PSGC code, urban classification, and 2024 POPCEN count checked against BetterGov.PH’s PSA PSGC Q2_2024 mirror (PSA remains authoritative).",
     },
   },
   {
@@ -124,10 +118,10 @@ export const barangays: Barangay[] = [
     urbanRural: "Rural",
     verification: {
       status: "verified",
-      sourceId: "psa-psgc",
-      sourceUrl: "https://psa.gov.ph/classification/psgc/barangays/0403419000",
-      verifiedAt: "2026-09-03",
-      note: "Barangay name per the PSA PSGC listing. 10-digit code per the PSGC Q2_2024 snapshot via the BetterGov classification mirror (PSA data).",
+      sourceId: "bettergov-psgc-api",
+      sourceUrl: BARANGAY_PSGC_SOURCE_URL,
+      verifiedAt: "2026-12-30",
+      note: "Name, 10-digit PSGC code, rural classification, and 2024 POPCEN count checked against BetterGov.PH’s PSA PSGC Q2_2024 mirror (PSA remains authoritative).",
     },
   },
   {
@@ -139,10 +133,10 @@ export const barangays: Barangay[] = [
     urbanRural: "Rural",
     verification: {
       status: "verified",
-      sourceId: "psa-psgc",
-      sourceUrl: "https://psa.gov.ph/classification/psgc/barangays/0403419000",
-      verifiedAt: "2026-09-03",
-      note: "Barangay name per the PSA PSGC listing. 10-digit code per the PSGC Q2_2024 snapshot via the BetterGov classification mirror (PSA data).",
+      sourceId: "bettergov-psgc-api",
+      sourceUrl: BARANGAY_PSGC_SOURCE_URL,
+      verifiedAt: "2026-12-30",
+      note: "Name, 10-digit PSGC code, rural classification, and 2024 POPCEN count checked against BetterGov.PH’s PSA PSGC Q2_2024 mirror (PSA remains authoritative).",
     },
   },
   {
@@ -154,10 +148,10 @@ export const barangays: Barangay[] = [
     urbanRural: "Rural",
     verification: {
       status: "verified",
-      sourceId: "psa-psgc",
-      sourceUrl: "https://psa.gov.ph/classification/psgc/barangays/0403419000",
-      verifiedAt: "2026-09-03",
-      note: "Barangay name per the PSA PSGC listing. 10-digit code per the PSGC Q2_2024 snapshot via the BetterGov classification mirror (PSA data).",
+      sourceId: "bettergov-psgc-api",
+      sourceUrl: BARANGAY_PSGC_SOURCE_URL,
+      verifiedAt: "2026-12-30",
+      note: "Name, 10-digit PSGC code, rural classification, and 2024 POPCEN count checked against BetterGov.PH’s PSA PSGC Q2_2024 mirror (PSA remains authoritative).",
     },
   },
   {
@@ -169,10 +163,10 @@ export const barangays: Barangay[] = [
     urbanRural: "Rural",
     verification: {
       status: "verified",
-      sourceId: "psa-psgc",
-      sourceUrl: "https://psa.gov.ph/classification/psgc/barangays/0403419000",
-      verifiedAt: "2026-09-03",
-      note: "Barangay name per the PSA PSGC listing. 10-digit code per the PSGC Q2_2024 snapshot via the BetterGov classification mirror (PSA data).",
+      sourceId: "bettergov-psgc-api",
+      sourceUrl: BARANGAY_PSGC_SOURCE_URL,
+      verifiedAt: "2026-12-30",
+      note: "Name, 10-digit PSGC code, rural classification, and 2024 POPCEN count checked against BetterGov.PH’s PSA PSGC Q2_2024 mirror (PSA remains authoritative).",
     },
   },
   {
@@ -186,10 +180,10 @@ export const barangays: Barangay[] = [
     urbanRural: "Rural",
     verification: {
       status: "verified",
-      sourceId: "psa-psgc",
-      sourceUrl: "https://psa.gov.ph/classification/psgc/barangays/0403419000",
-      verifiedAt: "2026-09-03",
-      note: "Barangay name per the PSA PSGC listing. The falls name association is from secondary reference material. 10-digit code per the PSGC Q2_2024 snapshot via the BetterGov classification mirror (PSA data).",
+      sourceId: "bettergov-psgc-api",
+      sourceUrl: BARANGAY_PSGC_SOURCE_URL,
+      verifiedAt: "2026-12-30",
+      note: "Name, 10-digit PSGC code, rural classification, and 2024 POPCEN count checked against BetterGov.PH’s PSA PSGC Q2_2024 mirror (PSA remains authoritative). The falls name association is from secondary reference material.",
     },
   },
   {
@@ -201,10 +195,10 @@ export const barangays: Barangay[] = [
     urbanRural: "Rural",
     verification: {
       status: "verified",
-      sourceId: "psa-psgc",
-      sourceUrl: "https://psa.gov.ph/classification/psgc/barangays/0403419000",
-      verifiedAt: "2026-09-03",
-      note: "Barangay name per the PSA PSGC listing. 10-digit code per the PSGC Q2_2024 snapshot via the BetterGov classification mirror (PSA data).",
+      sourceId: "bettergov-psgc-api",
+      sourceUrl: BARANGAY_PSGC_SOURCE_URL,
+      verifiedAt: "2026-12-30",
+      note: "Name, 10-digit PSGC code, rural classification, and 2024 POPCEN count checked against BetterGov.PH’s PSA PSGC Q2_2024 mirror (PSA remains authoritative).",
     },
   },
   {
@@ -216,10 +210,10 @@ export const barangays: Barangay[] = [
     urbanRural: "Urban",
     verification: {
       status: "verified",
-      sourceId: "psa-psgc",
-      sourceUrl: "https://psa.gov.ph/classification/psgc/barangays/0403419000",
-      verifiedAt: "2026-09-03",
-      note: "Barangay name per the PSA PSGC listing. 10-digit code per the PSGC Q2_2024 snapshot via the BetterGov classification mirror (PSA data).",
+      sourceId: "bettergov-psgc-api",
+      sourceUrl: BARANGAY_PSGC_SOURCE_URL,
+      verifiedAt: "2026-12-30",
+      note: "Name, 10-digit PSGC code, urban classification, and 2024 POPCEN count checked against BetterGov.PH’s PSA PSGC Q2_2024 mirror (PSA remains authoritative).",
     },
   },
   {
@@ -231,10 +225,10 @@ export const barangays: Barangay[] = [
     urbanRural: "Rural",
     verification: {
       status: "verified",
-      sourceId: "psa-psgc",
-      sourceUrl: "https://psa.gov.ph/classification/psgc/barangays/0403419000",
-      verifiedAt: "2026-09-03",
-      note: "Barangay name per the PSA PSGC listing. 10-digit code per the PSGC Q2_2024 snapshot via the BetterGov classification mirror (PSA data).",
+      sourceId: "bettergov-psgc-api",
+      sourceUrl: BARANGAY_PSGC_SOURCE_URL,
+      verifiedAt: "2026-12-30",
+      note: "Name, 10-digit PSGC code, rural classification, and 2024 POPCEN count checked against BetterGov.PH’s PSA PSGC Q2_2024 mirror (PSA remains authoritative).",
     },
   },
   {
@@ -246,10 +240,10 @@ export const barangays: Barangay[] = [
     urbanRural: "Urban",
     verification: {
       status: "verified",
-      sourceId: "psa-psgc",
-      sourceUrl: "https://psa.gov.ph/classification/psgc/barangays/0403419000",
-      verifiedAt: "2026-09-03",
-      note: "Barangay name per the PSA PSGC listing. 10-digit code per the PSGC Q2_2024 snapshot via the BetterGov classification mirror (PSA data).",
+      sourceId: "bettergov-psgc-api",
+      sourceUrl: BARANGAY_PSGC_SOURCE_URL,
+      verifiedAt: "2026-12-30",
+      note: "Name, 10-digit PSGC code, urban classification, and 2024 POPCEN count checked against BetterGov.PH’s PSA PSGC Q2_2024 mirror (PSA remains authoritative).",
     },
   },
   {
@@ -261,10 +255,10 @@ export const barangays: Barangay[] = [
     urbanRural: "Rural",
     verification: {
       status: "verified",
-      sourceId: "psa-psgc",
-      sourceUrl: "https://psa.gov.ph/classification/psgc/barangays/0403419000",
-      verifiedAt: "2026-09-03",
-      note: "Barangay name per the PSA PSGC listing. 10-digit code per the PSGC Q2_2024 snapshot via the BetterGov classification mirror (PSA data).",
+      sourceId: "bettergov-psgc-api",
+      sourceUrl: BARANGAY_PSGC_SOURCE_URL,
+      verifiedAt: "2026-12-30",
+      note: "Name, 10-digit PSGC code, rural classification, and 2024 POPCEN count checked against BetterGov.PH’s PSA PSGC Q2_2024 mirror (PSA remains authoritative).",
     },
   },
 ];

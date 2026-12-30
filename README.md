@@ -191,7 +191,7 @@ To add a year to `data/transparency/coa.ts`, use
 Pagsanjan, Laguna (PSGC `0403419000`, LGU ID `458`). Check the municipality
 row, cash flow columns, Volume II audit opinion/findings, Barangay Financial
 Profile row, column headings, signs and units directly against the
-[Commission on Audit reports](https://www.coa.gov.ph/reports/annual-financial-reports/afr-local-government-units/).
+[Commission on Audit reports archived on BetterGov.PH](https://audits.bettergov.ph/lgu/mun-pagsanjan-laguna).
 The source PDF may be in thousands of pesos. Automated extracts may omit
 centavos, combine line items, miss audit opinion rows, or inherit COA PDF
 printing shifts. Preserve the PDF figures (including rounding differences)
@@ -264,7 +264,7 @@ The December 17, 2026 review used [BetterGov dataset 19](https://data.bettergov.
 and its [January 2026 files](https://huggingface.co/datasets/bettergovph/dpwh-transparency-data/tree/648ea96af4f7625d606fda0b78803917913a26b7).
 BetterGov.PH publishes this CC0 copy of DPWH data collected by csiiiv.
 Verification covers the archived record and its supporting DPWH document.
-Use the [DPWH portal](https://transparency.dpwh.gov.ph/) for updates.
+Use the [DPWH Projects Portal (PCMA-Web)](https://apps2.dpwh.gov.ph/infra_projects/) for updates.
 
 To refresh `data/projects/dpwh-records.json`, join the two Parquet files by
 `contractId`. Review the description, work components and document for each

@@ -13,6 +13,14 @@ internal mechanics.
 
 ### Fixed
 
+- Replaced 85 access-blocked government portal URLs across DPWH projects,
+  COA financial reports, barangays, and statistics with accessible verified
+  sources: DPWH PCMA-Web and BetterGov.PH project records for all 81 DPWH
+  contracts, Pagsanjan’s 2002–2025 COA archive on BetterGov.PH, Official
+  Gazette Proclamation No. 973 for the 2024 census, UP Law Center ONAR’s
+  certified copy of DOF Department Order No. 074-2024 (PDF page 17) for
+  Pagsanjan’s 2nd-class reclassification, and BetterGov.PH’s PSA PSGC mirror
+  for the 16 barangay records.
 - The barangay count now shows the date of the PSA listing. The directory
   clarifies that BetterPagsanjan adds “Poblacion” to Barangay I and II.
 

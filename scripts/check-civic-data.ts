@@ -904,7 +904,8 @@ for (const project of dpwhProjects) {
   }
   contractIds.add(contractId);
   if (
-    !project.sourceUrl?.endsWith(`?project=${contractId}`) ||
+    project.sourceUrl !==
+      `https://transparency.bettergov.ph/dpwh/projects/${contractId}` ||
     project.verification.sourceId !== "bettergov-dpwh" ||
     !project.location?.endsWith("Pagsanjan, Laguna")
   ) {

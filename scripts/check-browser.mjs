@@ -107,6 +107,38 @@ try {
   );
   assert.match(await biddingDocuments.innerText(), /\(ZIP\)/);
   await page.getByText(/Open 25DH0012\.pdf/).waitFor();
+  assert.equal(
+    await page
+      .getByRole("link", { name: "View project record on BetterGov.PH" })
+      .getAttribute("href"),
+    "https://transparency.bettergov.ph/dpwh/projects/25DH0012",
+  );
+  assert.equal(
+    await page
+      .getByRole("link", { name: "Check official DPWH PCMA-Web" })
+      .getAttribute("href"),
+    "https://apps2.dpwh.gov.ph/infra_projects/",
+  );
+  await page.goto("/transparency/coa-2025");
+  await page
+    .locator(
+      'main a[href="https://audits.bettergov.ph/lgu/mun-pagsanjan-laguna"]',
+    )
+    .first()
+    .waitFor();
+  await page.goto("/statistics");
+  await page
+    .locator(
+      'main a[href="https://www.officialgazette.gov.ph/downloads/2025/07jul/20250711-PROC-973-FRM.pdf"]',
+    )
+    .first()
+    .waitFor();
+  await page
+    .locator(
+      'main a[href="https://naro.law.upd.edu.ph/storage/01JWQ5QQV26SB6SMK05WX05VAR.pdf#page=17"]',
+    )
+    .first()
+    .waitFor();
   await page.goto("/resolutions?q=23-2026");
   await page.getByText("0 resolutions found").waitFor();
   await page.goto("/ordinances?q=09-2026");

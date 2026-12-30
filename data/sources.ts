@@ -75,12 +75,12 @@ export const sources: SourceRecord[] = [
   // ——— Government (primary) ———
   {
     id: "dpwh-transparency",
-    name: "DPWH Transparency Portal",
+    name: "DPWH Projects Portal (PCMA-Web)",
     organization: "Department of Public Works and Highways",
-    url: "https://transparency.dpwh.gov.ph/",
+    url: "https://apps2.dpwh.gov.ph/infra_projects/",
     sourceType: "government",
     description:
-      "Official portal for infrastructure projects. Look up a contract ID here for the latest DPWH record. Our directory displays a dated copy.",
+      "Official DPWH Project and Contract Management Application (PCMA-Web) status report for stakeholders. Select Region IV-A and Laguna 1st District Engineering Office to check contract updates. Our directory displays a dated January 2026 archive copy.",
     accessedAt: "December 2026",
   },
   {
@@ -95,32 +95,32 @@ export const sources: SourceRecord[] = [
   },
   {
     id: "coa-lgu-financial-reports",
-    name: "COA annual financial reports for local government units",
-    organization: "Commission on Audit",
-    url: "https://www.coa.gov.ph/reports/annual-financial-reports/afr-local-government-units/",
+    name: "COA annual financial reports — Pagsanjan archive (via BetterGov.PH)",
+    organization: "Commission on Audit (archived by BetterGov.PH)",
+    url: "https://audits.bettergov.ph/lgu/mun-pagsanjan-laguna",
     sourceType: "government",
     description:
-      "Annual financial profiles, cash flows, audit opinions and summarized findings, and combined barangay financial profiles for Pagsanjan, Laguna. Each year links directly to the cited pages in COA report copies hosted by BetterGov.PH.",
+      "Annual financial profiles, cash flows, audit opinions and summarized findings, and combined barangay financial profiles for Pagsanjan, Laguna (CY 2002–2025). Because coa.gov.ph blocks direct access, this links to Pagsanjan’s 24-year ledger on BetterGov.PH, and each year links directly to the cited pages in COA report copies hosted by BetterGov.PH.",
     accessedAt: "December 2026",
   },
   {
     id: "psa",
-    name: "Philippine Statistics Authority",
-    organization: "Republic of the Philippines",
-    url: "https://psa.gov.ph",
+    name: "Philippine Statistics Authority — 2024 Census of Population (Proclamation No. 973)",
+    organization: "Official Gazette / Philippine Statistics Authority",
+    url: "https://www.officialgazette.gov.ph/downloads/2025/07jul/20250711-PROC-973-FRM.pdf",
     sourceType: "government",
     description:
-      "Official statistics authority: censuses of population and geographic classifications.",
+      "Certified copy of Proclamation No. 973 (signed July 11, 2025), declaring official the results of the 2024 Census of Population conducted by the Philippine Statistics Authority. Linked via the Official Gazette because psa.gov.ph blocks direct access.",
     accessedAt: "December 2026",
   },
   {
-    id: "psa-psgc",
-    name: "PSA Philippine Standard Geographic Code — Pagsanjan, Laguna",
-    organization: "Philippine Statistics Authority",
-    url: "https://psa.gov.ph/classification/psgc/barangays/0403419000",
+    id: "dof-income-class",
+    name: "DOF Department Order No. 074-2024 — LGU Income Classification",
+    organization: "Department of Finance (via UP Law Center ONAR)",
+    url: "https://naro.law.upd.edu.ph/storage/01JWQ5QQV26SB6SMK05WX05VAR.pdf#page=17",
     sourceType: "government",
     description:
-      "Official geographic code listing for Pagsanjan: barangays and official census population counts.",
+      "Certified copy filed with the UP Law Center Office of the National Administrative Register (signed November 5, 2024; effective January 1, 2025). Annex A (page 13 of 32, PDF page 17) reclassifies Pagsanjan, Laguna from 3rd class to 2nd class under Republic Act No. 11964.",
     accessedAt: "December 2026",
   },
   unified911Source,
@@ -192,7 +192,7 @@ export const sources: SourceRecord[] = [
     url: "https://data.bettergov.ph/datasets/19",
     sourceType: "reference",
     description:
-      "January 2026 files of DPWH contracts and project components, collected by csiiiv and published by BetterGov.PH. We checked the Pagsanjan entries against DPWH documents, including copies hosted by InfraWatch. Status and progress reflect the archive.",
+      "January 2026 files of DPWH contracts and project components, collected by csiiiv and published by BetterGov.PH. We checked the Pagsanjan entries against DPWH documents, including copies hosted by InfraWatch, and link each contract to its BetterGov.PH project record (transparency.bettergov.ph). Status and progress reflect the archive.",
     accessedAt: "December 2026",
   },
   {
@@ -259,11 +259,11 @@ export const sources: SourceRecord[] = [
     id: "bettergov-psgc-api",
     name: "BetterGov.PH — PSA Classification API (PSGC mirror)",
     organization: "BetterGov.PH",
-    url: "https://statistics.bettergov.ph/api#classification",
+    url: "https://statistics.bettergov.ph/classification",
     sourceType: "reference",
     description:
-      "Independent civic-tech mirror of PSA classification snapshots (PSGC Q2_2024, with census populations and income classification per municipality/barangay). Free public read-only API, no key. Pagsanjan figures were transcribed in September 2026 from filtered queries. PSA remains the authoritative source — verify against official PSA releases before formal citation.",
-    accessedAt: LAST_CHECKED,
+      "Independent civic-tech mirror of PSA classification snapshots (PSGC Q2_2024 codes, urban/rural tags, and 2015, 2020, and 2024 POPCEN populations per municipality and barangay). Free public read-only API, no key. Verified for all 16 Pagsanjan barangays (summing to 45,602 in 2024). PSA remains the authoritative source; psa.gov.ph blocks direct access.",
+    accessedAt: "December 2026",
   },
   {
     id: "philatlas-pagsanjan",
