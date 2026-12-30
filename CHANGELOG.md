@@ -21,6 +21,12 @@ internal mechanics.
   Residents can see who reviews their suggestions and which details may
   appear in the guide. No GitHub account is needed.
 
+### Fixed
+
+- Fixed an intermittent loading error that could cause the browser to
+  replace page content when scripts arrived late. Emergency contacts and
+  directory links remain available with JavaScript turned off.
+
 ## [0.9.3] - 2026-12-30
 
 ### Changed

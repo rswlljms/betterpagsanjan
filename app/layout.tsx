@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
+import { Fragment } from "react";
 import "./globals.css";
 import { PwaRegister } from "@/components/civic/pwa-register";
 import { AskWidget } from "@/components/civic/ask-widget";
@@ -121,7 +122,8 @@ export default function RootLayout({
           tabIndex={-1}
           className="focus-visible:outline-offset-[-2px]"
         >
-          {children}
+          {/* A keyed fragment lets React retry the route without hydrating main twice. */}
+          <Fragment key="route">{children}</Fragment>
         </main>
         <SiteFooter />
         <AskWidget

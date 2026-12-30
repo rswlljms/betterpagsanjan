@@ -102,8 +102,18 @@ try {
   );
   assert.match(await budgetLink.innerText(), /BetterGov/i);
   await page.getByText(/All pins are approximate/).waitFor();
+  // A late route error bundle used to make React hydrate <main> twice.
+  await page.route(
+    "**/_next/static/chunks/app/error-*.js",
+    async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, 150));
+      await route.continue();
+    },
+    { times: 1 },
+  );
   await page.goto("/barangays/zonal-values?class=constructor");
-  await page.locator('select[name="class"]').waitFor();
+  assert.equal(await page.locator('select[name="class"]').inputValue(), "");
+  assert.deepEqual(errors, []);
   await page.goto("/services/barangay-clearance");
   const pendingCorrection = page
     .locator('[role="note"]')
@@ -221,6 +231,7 @@ try {
     javaScriptEnabled: false,
   });
   for (const [path, href] of [
+    ["/emergency", "tel:911"],
     ["/search?q=birth", "/services/birth-certificate"],
     ["/projects", "/projects/"],
     ["/ordinances", "/ordinances/"],
