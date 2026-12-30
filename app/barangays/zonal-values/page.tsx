@@ -6,7 +6,7 @@ import { Breadcrumbs } from "@/components/civic/breadcrumbs";
 import { CivicNotice } from "@/components/civic/civic-notice";
 import { ZonalValuesLookup } from "@/components/civic/zonal-values-lookup";
 import { Container } from "@/components/ui/container";
-import { LedgerSkeleton } from "@/components/ui/page-skeleton";
+import { DirectoryFallback } from "@/components/civic/directory-fallback";
 import { getSource } from "@/data/sources";
 import { birZonalDataset } from "@/data/zonal-values/pagsanjan";
 import { canonical } from "@/lib/metadata";
@@ -71,7 +71,22 @@ export default function ZonalValuesPage() {
       </header>
 
       <Container className="pt-6 pb-12 sm:pt-8 sm:pb-14">
-        <Suspense fallback={<LedgerSkeleton />}>
+        <Suspense
+          fallback={
+            <DirectoryFallback
+              links={[
+                {
+                  href: "/api/v1/zonal-values",
+                  label: "All zonal values (JSON)",
+                },
+                {
+                  href: birZonalDataset.sourceAttachmentUrl,
+                  label: "BIR schedule (ZIP)",
+                },
+              ]}
+            />
+          }
+        >
           <ZonalValuesLookup />
         </Suspense>
 

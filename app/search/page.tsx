@@ -5,7 +5,7 @@ import { ArrowRight } from "lucide-react";
 import { CivicNotice } from "@/components/civic/civic-notice";
 import { SiteSearch } from "@/components/civic/site-search";
 import { Container } from "@/components/ui/container";
-import { LedgerSkeleton } from "@/components/ui/page-skeleton";
+import { DirectoryFallback } from "@/components/civic/directory-fallback";
 import { searchIndex } from "@/lib/search";
 import { canonical } from "@/lib/metadata";
 
@@ -53,7 +53,18 @@ export default function SearchPage() {
       </header>
 
       <Container className="pt-5 pb-12 sm:pt-8 sm:pb-14">
-        <Suspense fallback={<LedgerSkeleton />}>
+        <Suspense
+          fallback={
+            <DirectoryFallback
+              links={searchIndex
+                .filter(
+                  (record) =>
+                    record.type === "service" || record.id.startsWith("page-"),
+                )
+                .map(({ href, title }) => ({ href, label: title }))}
+            />
+          }
+        >
           <SiteSearch records={searchIndex} />
         </Suspense>
 

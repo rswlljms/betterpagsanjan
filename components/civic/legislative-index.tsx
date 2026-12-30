@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { ExternalLink } from "lucide-react";
 import { LegislativeFinder } from "@/components/civic/legislative-finder";
 import { Container } from "@/components/ui/container";
-import { LedgerSkeleton } from "@/components/ui/page-skeleton";
+import { DirectoryFallback } from "@/components/civic/directory-fallback";
 import {
   getLegislativeTopics,
   getLegislativeYears,
@@ -48,7 +48,18 @@ export function LegislativeIndex({
       </header>
       <Container className="pt-6 pb-12">
         <h2 className="sr-only">{title} index</h2>
-        <Suspense fallback={<LedgerSkeleton />}>
+        <Suspense
+          fallback={
+            <DirectoryFallback
+              links={documents.map((doc) => ({
+                href: "/" + documentType + "s/" + doc.slug,
+                label: [doc.number, doc.shortTitle ?? doc.title]
+                  .filter(Boolean)
+                  .join(" · "),
+              }))}
+            />
+          }
+        >
           <LegislativeFinder
             documents={documents}
             years={getLegislativeYears(documents)}

@@ -17,7 +17,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
-import { LedgerSkeleton } from "@/components/ui/page-skeleton";
+import { DirectoryFallback } from "@/components/civic/directory-fallback";
 import {
   getLegislativeBySlug,
   getOrdinances,
@@ -328,7 +328,16 @@ export default function TransparencyPage() {
           >
             Public records
           </h2>
-          <Suspense fallback={<LedgerSkeleton />}>
+          <Suspense
+            fallback={
+              <DirectoryFallback
+                links={transparencyRecords.map(({ slug, title }) => ({
+                  href: "/transparency/" + slug,
+                  label: title,
+                }))}
+              />
+            }
+          >
             <TransparencyFinder
               areas={areas}
               records={enrichedRecords}

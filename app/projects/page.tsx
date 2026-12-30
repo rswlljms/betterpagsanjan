@@ -4,9 +4,9 @@ import { ExternalLink } from "lucide-react";
 import { CivicNotice } from "@/components/civic/civic-notice";
 import { ProjectFinder } from "@/components/civic/project-finder";
 import { Container } from "@/components/ui/container";
-import { CardGridSkeleton } from "@/components/ui/page-skeleton";
+import { DirectoryFallback } from "@/components/civic/directory-fallback";
 import { dpwhArchive, dpwhArchiveStatus } from "@/data/projects/dpwh";
-import { PROJECTS_FY2026_TOTAL } from "@/data/projects/projects";
+import { projects, PROJECTS_FY2026_TOTAL } from "@/data/projects/projects";
 import { HGAB_METHODOLOGY_NOTICE } from "@/data/projects/proposals";
 import { getSource } from "@/data/sources";
 import { formatPesos } from "@/lib/format";
@@ -51,7 +51,24 @@ export default function ProjectsPage() {
         </Container>
       </header>
       <Container className="pt-4 pb-10 sm:pt-6 sm:pb-14">
-        <Suspense fallback={<CardGridSkeleton />}>
+        <Suspense
+          fallback={
+            <DirectoryFallback
+              links={projects.map((project) => ({
+                href: "/projects/" + project.slug,
+                label: [
+                  project.year,
+                  project.proposal
+                    ? project.proposal.held
+                      ? "Proposal · Unconfirmed match"
+                      : "Proposal"
+                    : (project.dpwh?.contractId ?? "Appropriation"),
+                  project.displayName ?? project.name,
+                ].join(" · "),
+              }))}
+            />
+          }
+        >
           <ProjectFinder />
         </Suspense>
         <CivicNotice

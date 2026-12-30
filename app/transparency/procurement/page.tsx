@@ -5,7 +5,7 @@ import { Breadcrumbs } from "@/components/civic/breadcrumbs";
 import { CivicNotice } from "@/components/civic/civic-notice";
 import { ProcurementExplorer } from "@/components/civic/procurement-explorer";
 import { Container } from "@/components/ui/container";
-import { LedgerSkeleton } from "@/components/ui/page-skeleton";
+import { DirectoryFallback } from "@/components/civic/directory-fallback";
 import { procurementSnapshot } from "@/data/procurement";
 import { getSource } from "@/data/sources";
 import { canonical } from "@/lib/metadata";
@@ -59,7 +59,19 @@ export default function ProcurementPage() {
         </Container>
       </header>
       <Container className="pt-4 pb-10 sm:pt-6 sm:pb-14">
-        <Suspense fallback={<LedgerSkeleton />}>
+        <Suspense
+          fallback={
+            <DirectoryFallback
+              links={[
+                {
+                  href: "/api/v1/procurement",
+                  label: "All bid and award records (JSON)",
+                },
+                { href: official.url!, label: "PhilGEPS open data" },
+              ]}
+            />
+          }
+        >
           <ProcurementExplorer />
         </Suspense>
         <CivicNotice

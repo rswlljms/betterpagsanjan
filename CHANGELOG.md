@@ -13,6 +13,9 @@ internal mechanics.
 
 ### Fixed
 
+- Offline emergency pages keep their call links when scripts cannot load.
+  Search URLs are excluded from the offline cache.
+- Directory and record links remain available without JavaScript.
 - Project imports preserve reviewed records and leave unknown offices blank.
   The DPWH review reports a count only when it has contract records.
 

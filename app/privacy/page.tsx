@@ -63,7 +63,7 @@ const dataFlows: DataFlowItem[] = [
     badge: "Stored on your device",
     badgeVariant: "primary",
     icon: WifiOff,
-    body: "A service worker saves visited same-origin pages and offline emergency pages (/emergency and /offline) in your browser’s Cache Storage so hotlines remain readable without a signal. No personal identifiers are cached, and checklist ticks on service or emergency pages stay in your current tab only. You can clear site data in your browser settings at any time.",
+    body: "Your browser saves emergency pages, site assets and visited pages without query parameters for offline reading. The offline cache skips search URLs. Search terms can still appear in your browser history and hosting logs. Checklist selections stay in your current tab. You can clear site data in your browser settings at any time.",
     meta: [
       { label: "Storage", value: "Browser Cache Storage" },
       { label: "Control", value: "Clear site data anytime" },

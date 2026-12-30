@@ -9,7 +9,7 @@
  * Cached content can be stale. The /offline page says so explicitly, and
  * the /emergency page carries its own cached-copy notice.
  */
-const VERSION = "v6";
+const VERSION = "v7";
 const PRECACHE_NAME = `betterpagsanjan-precache-${VERSION}`;
 const RUNTIME_CACHE_NAME = `betterpagsanjan-runtime-${VERSION}`;
 const ACTIVE_CACHES = new Set([PRECACHE_NAME, RUNTIME_CACHE_NAME]);
@@ -36,7 +36,14 @@ self.addEventListener("install", (event) => {
   event.waitUntil(
     caches
       .open(PRECACHE_NAME)
-      .then((cache) => cache.addAll(PRECACHE))
+      .then(async (cache) => {
+        await cache.addAll(PRECACHE);
+        const page = await cache.match("/offline");
+        const css = (await page.text()).match(
+          /\/_next\/static\/css\/[\w.-]+\.css/g,
+        );
+        if (css) await cache.addAll([...new Set(css)]).catch(() => {});
+      })
       .then(() => self.skipWaiting()),
   );
 });
@@ -48,7 +55,10 @@ self.addEventListener("activate", (event) => {
       .then((keys) =>
         Promise.all(
           keys
-            .filter((key) => !ACTIVE_CACHES.has(key))
+            .filter(
+              (key) =>
+                key.startsWith("betterpagsanjan-") && !ACTIVE_CACHES.has(key),
+            )
             .map((key) => caches.delete(key)),
         ),
       )
@@ -89,7 +99,7 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(
       fetch(request)
         .then((response) => {
-          if (isCacheable(response)) {
+          if (!url.search && isCacheable(response)) {
             // Clone synchronously before returning response to respondWith().
             const copy = response.clone();
             event.waitUntil(putAndTrim(request, copy));
@@ -98,8 +108,21 @@ self.addEventListener("fetch", (event) => {
         })
         .catch(async () => {
           const cached =
-            (await matchCached(request)) ?? (await matchCached("/offline"));
-          if (cached) return cached;
+            (!url.search && (await matchCached(request))) ||
+            (await matchCached("/offline"));
+          if (cached) {
+            const path = new URL(cached.url).pathname;
+            if (path !== "/offline" && path !== "/emergency") return cached;
+            // A partial Next.js bundle can replace readable offline HTML with an error.
+            const html = (await cached.text())
+              .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "")
+              .replace(/<link\b[^>]*\bas="script"[^>]*>/gi, "");
+            const headers = new Headers(cached.headers);
+            headers.delete("Content-Encoding");
+            headers.delete("Content-Length");
+            headers.append("Content-Security-Policy", "script-src 'none'");
+            return new Response(html, { headers });
+          }
           return new Response(FALLBACK_OFFLINE_HTML, {
             status: 503,
             headers: { "Content-Type": "text/html; charset=utf-8" },
@@ -114,7 +137,7 @@ self.addEventListener("fetch", (event) => {
     url.pathname.startsWith("/_next/static") ||
     /\.(css|js|woff2?|svg|png|jpe?g|webp|ico)$/.test(url.pathname);
 
-  if (isStatic) {
+  if (isStatic && !url.searchParams.has("q")) {
     let cacheWrite;
     const network = fetch(request).then((response) => {
       if (isCacheable(response)) {
