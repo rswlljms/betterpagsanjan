@@ -3,6 +3,10 @@ import Link from "next/link";
 import { ArrowRight, Clock, PhoneCall, TriangleAlert } from "lucide-react";
 import { CivicMapExplorer } from "@/components/civic/civic-map-explorer";
 import { CivicNotice } from "@/components/civic/civic-notice";
+import {
+  CorrectionBanner,
+  CorrectionLink,
+} from "@/components/civic/correction-banner";
 import { Badge } from "@/components/ui/badge";
 import { buttonStyles } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
@@ -118,6 +122,13 @@ export default function MapPage() {
                   <PhoneCall className="size-4 shrink-0" aria-hidden />
                   Call {nationalHotline.number}
                 </a>
+                <CorrectionLink
+                  subject="Evacuation centers"
+                  path="/map#evacuation-heading"
+                  kind="verification"
+                  label="Suggest official list"
+                  variant="amber"
+                />
                 <Link
                   href="/emergency"
                   className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-link hover:underline"
@@ -242,6 +253,7 @@ export default function MapPage() {
           </CivicNotice>
         </Container>
       </section>
+      <CorrectionBanner subject="Civic map" path="/map" />
     </div>
   );
 }

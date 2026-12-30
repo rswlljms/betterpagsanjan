@@ -66,17 +66,21 @@ On `/sources`, search by name, publisher, or topic and narrow results by source 
 Copy `.env.example` to `.env.local` and fill in what you need. Real values are
 never committed — only the documentation copy (`.env.example`) is tracked.
 
-| Variable               | Required           | Purpose                                                                                                                                    |
-| ---------------------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| `NEXT_PUBLIC_SITE_URL` | Yes, in production | Base URL used by metadata, the sitemap, and robots.txt. Unset builds fall back to an unregistered placeholder domain.                      |
-| `LLM_API_KEY`          | Optional           | Google AI Studio key for Ask BetterPagsanjan. Without it the assistant answers from the civic index and never calls a model.               |
-| `LLM_MODEL`            | Optional           | Defaults to `gemini-3.5-flash-lite`. On Vercel the old `gemini-3.6-flash` setting also selects this default.                               |
-| `SITE_LAUNCHED`        | Optional           | Set to `true` only when the site should be indexed. While unset, `robots.txt` disallows everything and responses carry a `noindex` header. |
+| Variable                        | Required           | Purpose                                                                                                                                                    |
+| ------------------------------- | ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_SITE_URL`          | Yes, in production | Base URL used by metadata, the sitemap, and robots.txt. Unset builds fall back to an unregistered placeholder domain.                                      |
+| `LLM_API_KEY`                   | Optional           | Google AI Studio key for Ask BetterPagsanjan. Without it the assistant answers from the civic index and never calls a model.                               |
+| `LLM_MODEL`                     | Optional           | Defaults to `gemini-3.5-flash-lite`. On Vercel the old `gemini-3.6-flash` setting also selects this default.                                               |
+| `SITE_LAUNCHED`                 | Optional           | Set to `true` only when the site should be indexed. While unset, `robots.txt` disallows everything and responses carry a `noindex` header.                 |
+| `GITHUB_CORRECTIONS_TOKEN`      | Optional           | Fine-grained GitHub token (`Issues: Read and write`) used server-side by `POST /api/corrections` so `/suggest` submissions never send residents to GitHub. |
+| `GITHUB_CORRECTIONS_REPO`       | Optional           | Target `owner/repo` for `/suggest` submissions (defaults to `rswlljms/betterpagsanjan`; can point at a private intake repo).                               |
+| `NEXT_PUBLIC_CORRECTIONS_EMAIL` | Optional           | Optional public email alias (e.g. Cloudflare Email Routing) displayed alongside the form on `/suggest`.                                                    |
 
 ## Deployment
 
 The intended target is **Vercel** (AGENTS.md §9). Pages and read-only
-`/api/v1/*` resources are prerendered. Only `/api/ask` runs on demand.
+`/api/v1/*` resources are prerendered. Only `/api/ask`, `/api/corrections`, and
+`/suggest` run on demand.
 The Next.js preset and its defaults are correct — no build or output directory
 overrides are needed.
 

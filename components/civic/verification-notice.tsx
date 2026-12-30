@@ -1,9 +1,13 @@
 import { TriangleAlert } from "lucide-react";
 import type { ReactNode } from "react";
+import { CorrectionLink } from "@/components/civic/correction-banner";
+import type { CorrectionTarget } from "@/lib/corrections";
 
 interface VerificationNoticeProps {
   title?: string;
   children?: ReactNode;
+  correction?: CorrectionTarget;
+  correctionLabel?: string;
 }
 
 /**
@@ -13,6 +17,8 @@ interface VerificationNoticeProps {
 export function VerificationNotice({
   title = "Verification pending",
   children,
+  correction,
+  correctionLabel,
 }: VerificationNoticeProps) {
   return (
     <div
@@ -26,6 +32,16 @@ export function VerificationNotice({
       <div className="mt-1 text-sm leading-relaxed text-amber-900">
         {children}
       </div>
+      {correction ? (
+        <div className="mt-3 print:hidden">
+          <CorrectionLink
+            kind="verification"
+            {...correction}
+            label={correctionLabel ?? "Suggest a correction"}
+            variant="amber"
+          />
+        </div>
+      ) : null}
     </div>
   );
 }

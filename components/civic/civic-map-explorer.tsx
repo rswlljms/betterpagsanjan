@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { revealRecord } from "./reveal-record";
 import { SourceLink } from "./contact-links";
+import { CorrectionLink } from "@/components/civic/correction-banner";
 import { EmptyState } from "@/components/civic/empty-state";
 import { FullCivicMapLoader } from "@/components/civic/full-civic-map-loader";
 import { VerificationBadge } from "@/components/civic/verification-badge";
@@ -200,6 +201,14 @@ function LocationLedgerRow({
             <span className="inline-flex min-h-11 items-center">
               Last checked {location.lastChecked}
             </span>
+          ) : null}
+          {location.verification.status === "pending" ? (
+            <CorrectionLink
+              subject={location.name}
+              path={`/map#location-${location.id}`}
+              kind="verification"
+              label="Suggest verified source"
+            />
           ) : null}
           {location.verification.note ? (
             <details className="group min-w-0 flex-[1_1_12rem]">

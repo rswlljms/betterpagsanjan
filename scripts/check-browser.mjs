@@ -101,6 +101,65 @@ try {
   await page.getByText(/All pins are approximate/).waitFor();
   await page.goto("/barangays/zonal-values?class=constructor");
   await page.locator('select[name="class"]').waitFor();
+  await page.goto("/services/barangay-clearance");
+  const pendingCorrection = page
+    .locator('[role="note"]')
+    .getByRole("link", { name: /Suggest a correction/ });
+  assert.equal(
+    await pendingCorrection.getAttribute("href"),
+    "/suggest?subject=Barangay+Clearance&path=%2Fservices%2Fbarangay-clearance&kind=verification",
+  );
+  const bannerCorrection = page
+    .locator('section[aria-label="Suggest a correction"]')
+    .getByRole("link", { name: /Suggest a correction/ });
+  assert.equal(
+    await bannerCorrection.getAttribute("href"),
+    "/suggest?subject=Barangay+Clearance&path=%2Fservices%2Fbarangay-clearance",
+  );
+  await pendingCorrection.click();
+  await page.waitForURL(/\/suggest\?.*subject=Barangay\+Clearance/);
+  assert.equal(
+    await page.locator("#suggest-subject").inputValue(),
+    "Barangay Clearance",
+  );
+  assert.equal(
+    await page.locator("#suggest-path").inputValue(),
+    "/services/barangay-clearance",
+  );
+  assert.equal(
+    await page.locator('input[name="kind"][value="verification"]').isChecked(),
+    true,
+  );
+  await page.getByRole("button", { name: "Send suggestion" }).click();
+  await page
+    .locator('[role="alert"]')
+    .getByText(/at least 10 characters/)
+    .waitFor();
+  await page.route("**/api/corrections", (route) =>
+    route.fulfill({
+      status: 201,
+      contentType: "application/json",
+      body: JSON.stringify({ ok: true, reference: "BP-99" }),
+    }),
+  );
+  await page
+    .locator("#suggest-details")
+    .fill("Barangay office posted updated schedule at the hall entrance.");
+  await page.getByRole("button", { name: "Send suggestion" }).click();
+  await page
+    .locator('[role="status"]')
+    .getByText("Thank you — your suggestion was received.")
+    .waitFor();
+  await page.locator('[role="status"]').getByText("Reference: BP-99").waitFor();
+  await page.unroute("**/api/corrections");
+  await page.goto("/emergency");
+  const emergencyCorrection = page
+    .getByRole("link", { name: /Suggest verified source/ })
+    .first();
+  assert.match(
+    await emergencyCorrection.getAttribute("href"),
+    /^\/suggest\?.*kind=verification/,
+  );
   await page.goto("/projects/dpwh-25dh0012");
   const cancellationResolution = page.locator(
     'main a[href$="/notice_of_award/cancelled_25dh0012.pdf"]',
@@ -190,6 +249,27 @@ try {
     assert.equal(response.status(), 200);
     assert.equal(response.headers()["content-type"], "image/jpeg");
   }
+
+  await staticPage.goto(
+    "/suggest?subject=Barangay+Clearance&path=%2Fservices%2Fbarangay-clearance&kind=verification",
+  );
+  assert.equal(
+    await staticPage
+      .locator('form[method="POST"][action="/api/corrections"]')
+      .count(),
+    1,
+  );
+  assert.equal(
+    await staticPage.locator("#suggest-subject").getAttribute("value"),
+    "Barangay Clearance",
+  );
+  await staticPage.goto(
+    "/suggest?status=submitted&ref=BP-12&subject=Barangay+Clearance&path=%2Fservices%2Fbarangay-clearance",
+  );
+  await staticPage
+    .locator('[role="status"]')
+    .getByText("Reference: BP-12")
+    .waitFor();
 
   const offline = await browser.newPage({ baseURL, viewport });
   offline.on("pageerror", (error) => errors.push(error.message));

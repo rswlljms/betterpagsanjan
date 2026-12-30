@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { CivicNotice } from "@/components/civic/civic-notice";
 import { ConsultationStatusBadge } from "@/components/civic/consultation-status-badge";
+import { CorrectionBanner } from "@/components/civic/correction-banner";
 import { buttonStyles } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { consultations } from "@/data/consultations";
@@ -316,6 +317,7 @@ export default function ConsultationsPage() {
           </CivicNotice>
         </Container>
       </section>
+      <CorrectionBanner subject="Public consultations" path="/consultations" />
     </div>
   );
 }

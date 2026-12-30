@@ -13,6 +13,7 @@
 
 import assert from "node:assert/strict";
 import { POST as askPost } from "../app/api/ask/route";
+import { POST as correctionsPost } from "../app/api/corrections/route";
 import { services } from "../data/services";
 import { canSummarize } from "../lib/ask";
 import { summarizeService } from "../lib/ask-summary";
@@ -550,6 +551,213 @@ async function main() {
         reply = filipino;
         const recovered = await ask(request, "203.0.113.46");
         assert.equal((await recovered.json()).reply, filipino);
+      },
+    );
+
+    await check(
+      "POST /api/corrections validates origins, sizes, honeypot, delivery, and rate limits",
+      async () => {
+        const prevToken = process.env.GITHUB_CORRECTIONS_TOKEN;
+        const prevRepo = process.env.GITHUB_CORRECTIONS_REPO;
+        const githubCalls: { url: string; init?: RequestInit }[] = [];
+        let issueNumber = 77;
+        globalThis.fetch = async (url, init) => {
+          githubCalls.push({ url: String(url), init });
+          return Response.json(
+            {
+              number: issueNumber++,
+              html_url: "https://github.com/rswlljms/betterpagsanjan/issues/77",
+            },
+            { status: 201 },
+          );
+        };
+
+        try {
+          const crossOrigin = await correctionsPost(
+            new Request("https://betterpagsanjan.test/api/corrections", {
+              method: "POST",
+              headers: {
+                "content-type": "application/json",
+                origin: "https://evil.example",
+                "sec-fetch-site": "cross-site",
+              },
+              body: JSON.stringify({
+                subject: "Barangay Clearance",
+                details: "Updated fee posted on the hall bulletin board.",
+              }),
+            }),
+          );
+          assert.equal(crossOrigin.status, 403);
+
+          const forgedForm = await correctionsPost(
+            new Request("https://betterpagsanjan.test/api/corrections", {
+              method: "POST",
+              headers: {
+                "content-type": "application/x-www-form-urlencoded",
+              },
+              body: "subject=Test&details=Cross+site+form+forged+without+origin",
+            }),
+          );
+          assert.equal(forgedForm.status, 403);
+
+          const badMedia = await correctionsPost(
+            new Request("https://betterpagsanjan.test/api/corrections", {
+              method: "POST",
+              headers: { "content-type": "text/plain" },
+              body: "hello",
+            }),
+          );
+          assert.equal(badMedia.status, 415);
+
+          const oversized = await correctionsPost(
+            new Request("https://betterpagsanjan.test/api/corrections", {
+              method: "POST",
+              headers: {
+                "content-type": "application/json",
+                origin: "https://betterpagsanjan.test",
+                "x-forwarded-for": "203.0.113.80",
+              },
+              body: JSON.stringify({
+                subject: "Barangay Clearance",
+                details: "a".repeat(9_000),
+              }),
+            }),
+          );
+          assert.equal(oversized.status, 413);
+
+          delete process.env.GITHUB_CORRECTIONS_TOKEN;
+          const unconfigured = await correctionsPost(
+            new Request("https://betterpagsanjan.test/api/corrections", {
+              method: "POST",
+              headers: {
+                "content-type": "application/json",
+                origin: "https://betterpagsanjan.test",
+                "x-forwarded-for": "203.0.113.81",
+              },
+              body: JSON.stringify({
+                subject: "Barangay Clearance",
+                details: "Official notice lists updated office hours.",
+              }),
+            }),
+          );
+          assert.equal(unconfigured.status, 503);
+
+          process.env.GITHUB_CORRECTIONS_TOKEN = "test-github-token";
+          process.env.GITHUB_CORRECTIONS_REPO = "rswlljms/betterpagsanjan";
+
+          const honeypot = await correctionsPost(
+            new Request("https://betterpagsanjan.test/api/corrections", {
+              method: "POST",
+              headers: {
+                "content-type": "application/json",
+                origin: "https://betterpagsanjan.test",
+                "x-forwarded-for": "203.0.113.82",
+              },
+              body: JSON.stringify({
+                subject: "Spam",
+                details: "Spam payload filled honeypot.",
+                website: "https://spam.example",
+              }),
+            }),
+          );
+          assert.equal(honeypot.status, 200);
+          assert.equal(githubCalls.length, 0);
+
+          const jsonOk = await correctionsPost(
+            new Request("https://betterpagsanjan.test/api/corrections", {
+              method: "POST",
+              headers: {
+                "content-type": "application/json",
+                origin: "https://betterpagsanjan.test",
+                "sec-fetch-site": "same-origin",
+                "x-forwarded-for": "203.0.113.83",
+              },
+              body: JSON.stringify({
+                kind: "verification",
+                subject: "Barangay Clearance",
+                pagePath: "/services/barangay-clearance",
+                details:
+                  "Verified office schedule posted at the barangay hall.",
+                sourceUrl: "https://www.pagsanjanlaguna.com/citizenscharter",
+              }),
+            }),
+          );
+          assert.equal(jsonOk.status, 201);
+          const jsonBody = await jsonOk.json();
+          assert.deepEqual(jsonBody, { ok: true, reference: "BP-77" });
+          assert.equal(githubCalls.length, 1);
+          assert.equal(
+            githubCalls[0].url,
+            "https://api.github.com/repos/rswlljms/betterpagsanjan/issues",
+          );
+
+          const formOk = await correctionsPost(
+            new Request("https://betterpagsanjan.test/api/corrections", {
+              method: "POST",
+              headers: {
+                "content-type": "application/x-www-form-urlencoded",
+                origin: "https://betterpagsanjan.test",
+                "sec-fetch-site": "same-origin",
+                "x-forwarded-for": "203.0.113.84",
+              },
+              body: new URLSearchParams({
+                kind: "correction",
+                subject: "Municipal Treasurer",
+                pagePath: "/government#office-municipal-treasurer",
+                details: "Office phone number updated in posted charter.",
+              }).toString(),
+            }),
+          );
+          assert.equal(formOk.status, 303);
+          assert.match(
+            formOk.headers.get("location") ?? "",
+            /^\/suggest\?.*status=submitted.*ref=BP-78/,
+          );
+
+          // Five requests allowed per IP in 10 minutes; the sixth returns 429.
+          for (let i = 0; i < 5; i++) {
+            const res = await correctionsPost(
+              new Request("https://betterpagsanjan.test/api/corrections", {
+                method: "POST",
+                headers: {
+                  "content-type": "application/json",
+                  origin: "https://betterpagsanjan.test",
+                  "x-forwarded-for": "203.0.113.85",
+                },
+                body: JSON.stringify({
+                  subject: "Test rate limit",
+                  details:
+                    "Checking sliding window enforcement on corrections.",
+                }),
+              }),
+            );
+            assert.equal(res.status, 201);
+          }
+          const throttled = await correctionsPost(
+            new Request("https://betterpagsanjan.test/api/corrections", {
+              method: "POST",
+              headers: {
+                "content-type": "application/json",
+                origin: "https://betterpagsanjan.test",
+                "x-forwarded-for": "203.0.113.85",
+              },
+              body: JSON.stringify({
+                subject: "Test rate limit",
+                details: "Sixth submission should be rate limited.",
+              }),
+            }),
+          );
+          assert.equal(throttled.status, 429);
+          assert.ok(Number(throttled.headers.get("retry-after")) >= 1);
+        } finally {
+          globalThis.fetch = provider;
+          if (prevToken === undefined)
+            delete process.env.GITHUB_CORRECTIONS_TOKEN;
+          else process.env.GITHUB_CORRECTIONS_TOKEN = prevToken;
+          if (prevRepo === undefined)
+            delete process.env.GITHUB_CORRECTIONS_REPO;
+          else process.env.GITHUB_CORRECTIONS_REPO = prevRepo;
+        }
       },
     );
   } finally {

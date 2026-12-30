@@ -306,6 +306,26 @@ const pageRecords: SearchRecord[] = [
     keywords: ["map", "locations", "facilities", "evacuation centers"],
   },
   {
+    id: "page-suggest",
+    title: "Suggest a correction",
+    type: "page",
+    description:
+      "Submit outdated civic details, official sources for pending pages, or improvement suggestions to BetterPagsanjan without an account.",
+    href: "/suggest",
+    keywords: [
+      "suggest",
+      "suggestion",
+      "correction",
+      "feedback",
+      "fix",
+      "update",
+      "wrong info",
+      "outdated",
+      "pending verification",
+      "submit source",
+    ],
+  },
+  {
     id: "page-about",
     title: "About",
     type: "page",

@@ -28,6 +28,7 @@ const staticRoutes = [
   "/map",
   "/search",
   "/ask",
+  "/suggest",
   "/about",
   "/privacy",
   "/sources",

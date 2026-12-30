@@ -5,6 +5,7 @@ import {
   Bot,
   ExternalLink,
   Globe,
+  MessageSquarePlus,
   Server,
   WifiOff,
   type LucideIcon,
@@ -43,6 +44,18 @@ const dataFlows: DataFlowItem[] = [
     meta: [
       { label: "Optional summaries", value: "Google Gemini API" },
       { label: "Rate limit window", value: "60 seconds" },
+    ],
+  },
+  {
+    id: "correction-form",
+    title: "Suggest a correction form",
+    badge: "Do not enter personal info",
+    badgeVariant: "warning",
+    icon: MessageSquarePlus,
+    body: "The /suggest form collects only the topic, page path, correction details, and optional official source you type — no name, email, or account is requested. When server delivery is enabled, BetterPagsanjan submits that text to its GitHub review queue so volunteers can verify it against official documents before editing any page. Because the default queue is public, never include personal details, phone numbers, or private complaints. The server uses your IP address in memory to limit submissions to five every ten minutes and never includes your IP in the review record.",
+    meta: [
+      { label: "Review queue", value: "GitHub Issues API (server-side)" },
+      { label: "Rate limit window", value: "10 minutes (5 max)" },
     ],
   },
   {
@@ -241,9 +254,12 @@ export default function PrivacyPage() {
               keeps no database of visitor personal information.
             </p>
             <p className="mt-2 text-graphite">
-              For privacy questions, content corrections, or removal of personal
-              contact details published in error, open an issue on the project
-              repository.
+              For content corrections or source tips, use the{" "}
+              <Link href="/suggest" className="font-semibold text-link">
+                suggestion and correction form
+              </Link>
+              . For privacy questions or removal of personal contact details
+              published in error, open an issue on the project repository.
             </p>
             <a
               href={`${site.repository}/issues`}

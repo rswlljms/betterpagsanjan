@@ -9,6 +9,7 @@ import {
   MapPin,
   Phone,
 } from "lucide-react";
+import { CorrectionBanner } from "@/components/civic/correction-banner";
 import { GovernmentDirectory } from "@/components/civic/government-directory";
 import { buttonStyles } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
@@ -199,6 +200,7 @@ export default function GovernmentPage() {
           </a>
         </div>
       </Container>
+      <CorrectionBanner subject="Government directory" path="/government" />
     </div>
   );
 }

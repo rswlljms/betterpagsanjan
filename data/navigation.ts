@@ -122,6 +122,7 @@ export const mobileNav: NavItem[] = [
   // desktop dropdowns above, so the mobile list only adds the pages that
   // have no other home in the header.
   { title: "Ask BetterPagsanjan", href: "/ask" },
+  { title: "Suggest a correction", href: "/suggest" },
   { title: "About", href: "/about" },
   { title: "Sources", href: "/sources" },
 ];
@@ -164,6 +165,7 @@ export const footerNavGroups: { heading: string; items: NavItem[] }[] = [
       { title: "Ask BetterPagsanjan", href: "/ask" },
       { title: "Site Search", href: "/search" },
       { title: "Report an Issue", href: "/report" },
+      { title: "Suggest a Correction", href: "/suggest" },
       { title: "About BetterPagsanjan", href: "/about" },
       { title: "Privacy", href: "/privacy" },
       { title: "Verified Sources", href: "/sources" },

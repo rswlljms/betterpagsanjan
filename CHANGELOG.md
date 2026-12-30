@@ -11,6 +11,15 @@ internal mechanics.
 
 ## [Unreleased]
 
+### Added
+
+- Added an on-site suggestion and correction form at `/suggest` (backed by
+  server-side `POST /api/corrections` delivery) and linked it from
+  pending-verification notices and a full-width correction section on service
+  guides, emergency contacts, the government directory, civic map, reporting
+  guide, barangay profiles, and public consultations. Residents stay on
+  BetterPagsanjan and never need a GitHub account.
+
 ## [0.9.3] - 2026-12-30
 
 ### Changed

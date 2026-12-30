@@ -18,6 +18,7 @@ import {
   X,
 } from "lucide-react";
 import { revealRecord } from "./reveal-record";
+import { CorrectionLink } from "@/components/civic/correction-banner";
 import { EmptyState } from "@/components/civic/empty-state";
 import { VerificationBadge } from "@/components/civic/verification-badge";
 import { Button } from "@/components/ui/button";
@@ -139,6 +140,14 @@ function OfficeRow({
               Contact Municipal Hall{" "}
               <ArrowRight aria-hidden className="size-4" />
             </a>
+            {!verified && (
+              <CorrectionLink
+                subject={office.name}
+                path={`/government#office-${office.id}`}
+                kind="verification"
+                label="Suggest verified contact"
+              />
+            )}
           </>
         )}
       </div>

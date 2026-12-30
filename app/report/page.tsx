@@ -24,6 +24,10 @@ import {
   SourceLink,
   phoneHref,
 } from "@/components/civic/contact-links";
+import {
+  CorrectionBanner,
+  CorrectionLink,
+} from "@/components/civic/correction-banner";
 import { VerificationBadge } from "@/components/civic/verification-badge";
 import { buttonStyles } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
@@ -288,6 +292,14 @@ function IssueGuide({ category }: { category: ReportingCategory }) {
           {category.lastChecked && (
             <span>Last checked {category.lastChecked}</span>
           )}
+          {pending && (
+            <CorrectionLink
+              subject={`${category.title} reporting office`}
+              path="/report"
+              kind="verification"
+              label="Suggest official office"
+            />
+          )}
         </div>
       </div>
     </details>
@@ -418,6 +430,7 @@ export default function ReportPage() {
           </section>
         </div>
       </Container>
+      <CorrectionBanner subject="Report a community issue" path="/report" />
     </div>
   );
 }

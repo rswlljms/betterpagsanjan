@@ -18,6 +18,10 @@ import {
   SourceLink,
   phoneHref,
 } from "@/components/civic/contact-links";
+import {
+  CorrectionBanner,
+  CorrectionLink,
+} from "@/components/civic/correction-banner";
 import { VerificationBadge } from "@/components/civic/verification-badge";
 import { buttonStyles } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
@@ -192,6 +196,15 @@ function ContactRow({ contact }: { contact: EmergencyContact }) {
               Last checked {lastChecked}
             </span>
           )}
+          {!verified && (
+            <CorrectionLink
+              subject={contact.name}
+              path="/emergency"
+              kind="verification"
+              label="Suggest verified source"
+              className="print:hidden"
+            />
+          )}
           {previouslyPosted?.length ? (
             <details className="group min-w-0 flex-[1_1_11rem] print:hidden">
               <summary className="flex min-h-11 w-fit list-none items-center gap-1.5 font-medium hover:text-link [&::-webkit-details-marker]:hidden">
@@ -359,6 +372,10 @@ export default function EmergencyPage() {
           </section>
         </div>
       </Container>
+      <CorrectionBanner
+        subject="Emergency & disaster contacts"
+        path="/emergency"
+      />
     </div>
   );
 }

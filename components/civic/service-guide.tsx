@@ -121,7 +121,12 @@ function MatchedServicePanel({
 
         {!isVerified ? (
           <div className="mt-5">
-            <VerificationNotice>
+            <VerificationNotice
+              correction={{
+                subject: service.title,
+                path: `/services/${service.slug}`,
+              }}
+            >
               Some details still need verification. Confirm requirements and
               fees with the responsible office.
             </VerificationNotice>

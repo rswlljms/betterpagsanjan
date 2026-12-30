@@ -33,6 +33,13 @@ import {
   searchSources,
 } from "../lib/search-match";
 import { formatLongDate, formatMonthYear, formatPesos } from "../lib/format";
+import {
+  formatCorrectionIssue,
+  getSuggestionHref,
+  resolveCorrectionsEmail,
+  resolveCorrectionsRepo,
+  validateCorrectionSubmission,
+} from "../lib/corrections";
 import { findDirectoryEntries } from "../lib/government-directory";
 import { findNotices } from "../lib/procurement";
 import { findProjects } from "../lib/project-finder";
@@ -360,6 +367,62 @@ assert.equal(formatLongDate("2026-02-31"), "2026-02-31");
 assert.equal(formatMonthYear("2026-02-31"), "2026-02-31");
 assert.equal(formatPesos(100), "₱100");
 assert.equal(formatPesos(100.5), "₱100.50");
+
+// Suggestion/correction helpers stay on-site, sanitize inputs, and neutralize mentions/fences.
+assert.equal(resolveCorrectionsEmail(" not-an-email "), undefined);
+assert.equal(
+  resolveCorrectionsEmail(" corrections@example.org "),
+  "corrections@example.org",
+);
+assert.equal(resolveCorrectionsRepo("custom/inbox"), "custom/inbox");
+assert.equal(
+  resolveCorrectionsRepo("../evil/path"),
+  "rswlljms/betterpagsanjan",
+);
+assert.equal(
+  getSuggestionHref({
+    subject: "Barangay Clearance",
+    path: "/services/barangay-clearance",
+    kind: "verification",
+  }),
+  "/suggest?subject=Barangay+Clearance&path=%2Fservices%2Fbarangay-clearance&kind=verification",
+);
+assert.equal(
+  getSuggestionHref({
+    subject: "Barangay Clearance",
+    path: "//evil.example/phish",
+  }),
+  "/suggest?subject=Barangay+Clearance",
+);
+assert.equal(
+  searchRecords(searchIndex, "suggest a correction")[0]?.href,
+  "/suggest",
+);
+const spamCheck = validateCorrectionSubmission({
+  subject: "Spam",
+  details: "Buy cheap links now!!",
+  website: "https://spam.example",
+});
+assert.deepEqual(spamCheck, { ok: true, spam: true });
+const badUrlCheck = validateCorrectionSubmission({
+  subject: "Barangay Clearance",
+  details: "Official notice lists fee as PHP 50.",
+  sourceUrl: "javascript:alert(1)",
+});
+assert.equal(badUrlCheck.ok, false);
+const validCheck = validateCorrectionSubmission({
+  kind: "verification",
+  subject: "Barangay Clearance @admin",
+  pagePath: "/services/barangay-clearance",
+  details: "Posted at hall ```\n@everyone check #1",
+  sourceName: "Barangay `Notice`",
+  sourceUrl: "https://www.pagsanjanlaguna.com/citizenscharter",
+});
+assert.ok(validCheck.ok && !validCheck.spam);
+const formattedIssue = formatCorrectionIssue(validCheck.data);
+assert.doesNotMatch(formattedIssue.title, /@admin/);
+assert.doesNotMatch(formattedIssue.body, /@everyone/);
+assert.equal(formattedIssue.body.split("```").length, 3);
 
 // Bid and award publication years can differ, even on a single purchase.
 const procurement = (query: string) => findNotices(new URLSearchParams(query));

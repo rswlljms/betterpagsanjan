@@ -14,6 +14,7 @@ import {
 import { BarangayMap } from "@/components/civic/barangay-map";
 import { BarangaySources } from "@/components/civic/barangay-sources";
 import { Breadcrumbs } from "@/components/civic/breadcrumbs";
+import { CorrectionBanner } from "@/components/civic/correction-banner";
 import { VerificationBadge } from "@/components/civic/verification-badge";
 import { ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
@@ -217,6 +218,11 @@ export default async function BarangayPage({ params }: BarangayPageProps) {
 
         <BarangaySources verification={verification} />
       </Container>
+      <CorrectionBanner
+        subject={formatBarangayName(name)}
+        path={`/barangays/${barangay.slug}`}
+        description="Barangay hall addresses, phone numbers, and officials are still pending verification. Share an official source or tell us if anything on this page needs correcting."
+      />
     </div>
   );
 }
