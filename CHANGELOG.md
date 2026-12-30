@@ -11,6 +11,8 @@ internal mechanics.
 
 ## [Unreleased]
 
+## [0.9.2] - 2026-12-30
+
 ### Fixed
 
 - Restored municipal PDFs for Appropriation Ordinance 04-2026, Municipal
@@ -19,7 +21,8 @@ internal mechanics.
 - The municipal debt statement dated December 31, 2020, and the Q4 2021
   receipts and expenditures statement now open directly on BetterPagsanjan.
   Each record links to its archived source. Year filters use the reporting
-  periods printed on the scans.
+  periods printed on the scans. For these two records, resolve `documentUrl`
+  against the API origin. `sourceUrl` points to the archived scan.
 - The Local Government Code and disaster risk reduction law now open at
   the relevant pages in Official Gazette PDFs.
 - The national emergency hotline now links to DILG CALABARZON’s Unified 911
@@ -434,7 +437,8 @@ internal mechanics.
 - PWA foundation (web manifest, service worker, offline page)
 - SEO baseline (sitemap, robots, canonical URLs, Open Graph metadata)
 
-[Unreleased]: https://github.com/rswlljms/betterpagsanjan/compare/v0.9.1...HEAD
+[Unreleased]: https://github.com/rswlljms/betterpagsanjan/compare/v0.9.2...HEAD
+[0.9.2]: https://github.com/rswlljms/betterpagsanjan/compare/v0.9.1...v0.9.2
 [0.9.1]: https://github.com/rswlljms/betterpagsanjan/compare/v0.9.0...v0.9.1
 [0.9.0]: https://github.com/rswlljms/betterpagsanjan/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/rswlljms/betterpagsanjan/compare/v0.7.0...v0.8.0
