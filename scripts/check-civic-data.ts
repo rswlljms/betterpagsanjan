@@ -911,14 +911,15 @@ for (const project of dpwhProjects) {
   }
   requireString(row.documentLabel, "projects", context, "documentLabel");
   checkUrl(documentUrl, "projects", context);
-  if (
-    !/\.pdf(?:#page=\d+)?$/i.test(documentUrl) ||
-    !(
-      documentUrl?.startsWith("https://www.dpwh.gov.ph/") ||
+  const isSupportingPdf =
+    /\.pdf(?:#page=\d+)?$/i.test(documentUrl) &&
+    (documentUrl?.startsWith("https://www.dpwh.gov.ph/") ||
       (documentUrl?.startsWith("https://dcs.infrawatch.ph/") &&
-        documentUrl.includes(`/${contractId}/`))
-    )
-  ) {
+        documentUrl.includes(`/${contractId}/`)));
+  const isBidPackage =
+    documentUrl ===
+    `https://dcs.infrawatch.ph/advertisement/${contractId}/${contractId.toLowerCase()}.zip`;
+  if (!isSupportingPdf && !isBidPackage) {
     error("projects", `${context}: check supporting document ID`);
   }
   if (

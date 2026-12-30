@@ -1,4 +1,5 @@
-import { LAST_CHECKED } from "@/data/sources";
+import { unified911Source } from "@/data/sources";
+import { formatLongDate } from "@/lib/format";
 import type { Verification } from "@/types/civic";
 
 export interface EmergencyContact {
@@ -19,19 +20,17 @@ export interface EmergencyContact {
   lastChecked?: string;
 }
 
-/**
- * National emergency hotline. Verified from the DILG announcement of the
- * nationwide Unified 911 launch. This is always the primary instruction.
- */
+export const nationalHotlineReviewedOn = "2026-12-30";
+
+/** The national hotline is always the primary emergency contact. */
 export const nationalHotline = {
   number: "911",
   name: "National emergency hotline",
   description:
     "The nationwide emergency number of the Philippines. Call 911 for police, fire, or medical emergencies.",
-  sourceId: "dilg-911",
-  sourceUrl:
-    "https://dilg.gov.ph/news/One-Number-for-All-Emergencies-Unified-911-to-Launch-Nationwide/NC-2025-1177",
-  lastChecked: LAST_CHECKED,
+  sourceId: unified911Source.id,
+  sourceUrl: unified911Source.url,
+  lastChecked: formatLongDate(nationalHotlineReviewedOn),
 } as const;
 
 /**

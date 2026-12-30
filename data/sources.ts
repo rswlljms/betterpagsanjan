@@ -3,6 +3,17 @@ import type { SourceRecord } from "@/types/civic";
 /** Global freshness label for the initial dataset. */
 export const LAST_CHECKED = "September 2026";
 
+export const unified911Source = {
+  id: "dilg-911",
+  name: "DILG CALABARZON — Unified 911 emergency hotline",
+  organization: "Department of the Interior and Local Government, Region IV-A",
+  url: "https://calabarzon.dilg.gov.ph/maagap-para-panatag-dilg-urges-filipinos-to-make-unified-911-part-of-disaster-preparedness/",
+  sourceType: "government",
+  description:
+    "The July 21, 2026 advisory confirms that 911 connects callers across the Philippines to police, fire, medical and rescue services.",
+  accessedAt: "December 2026",
+} as const satisfies SourceRecord;
+
 /**
  * Favicon set (AGENTS.md §45). All favicon assets live in the dedicated
  * `/public/images/favicon` folder, generated from the BetterPagsanjan
@@ -112,16 +123,7 @@ export const sources: SourceRecord[] = [
       "Official geographic code listing for Pagsanjan: barangays and official census population counts.",
     accessedAt: LAST_CHECKED,
   },
-  {
-    id: "dilg-911",
-    name: "DILG — Unified 911 emergency hotline (nationwide launch)",
-    organization: "Department of the Interior and Local Government",
-    url: "https://dilg.gov.ph/news/One-Number-for-All-Emergencies-Unified-911-to-Launch-Nationwide/NC-2025-1177",
-    sourceType: "government",
-    description:
-      "Confirms 911 as the nationwide emergency number in the Philippines.",
-    accessedAt: LAST_CHECKED,
-  },
+  unified911Source,
   {
     id: "dti-cmci",
     name: "DTI CMCI — Pagsanjan LGU profile",

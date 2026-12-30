@@ -272,7 +272,8 @@ original flood-control URLs. Set the review date for each checked record.
 
 `/api/v1/projects` keeps `appropriations` and `implementations` separate.
 The `dpwh` object holds the source status, progress percentage, contractor,
-funding source and supporting PDF. The fields `budgetPhp`, `approvedBudgetPhp`
+funding source and supporting document. For `25DH0012`, open `25DH0012.pdf`
+inside the linked DPWH bidding package (ZIP). The fields `budgetPhp`, `approvedBudgetPhp`
 and `awardAmountPhp` correspond to `budget`, `abc` and `awardAmount`.
 They are separate figures and cannot establish payments. For `25DH0012`
 the archive lists a zero project budget and no award. We use null for those

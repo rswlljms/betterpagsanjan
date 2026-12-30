@@ -51,10 +51,10 @@
     "awardAmountPhp": null,
     "contractor": null,
     "sourceOfFunds": null,
-    "documentLabel": "Bid Bulletin No. 13",
-    "documentUrl": "https://www.dpwh.gov.ph/dpwh/sites/default/files/webform/civil_works/bid_bulletin/2024_bid_bulletin_2024_no._13.pdf#page=1",
-    "note": "The DPWH bulletin and archive use “Sampalocan”. The barangay directory lists Sampaloc. We have kept the published name and have not assigned a barangay code. The archive shows zero in its budget field and lists no contractor or award. The approved budget is a separate figure.",
-    "reviewedOn": "2026-12-17"
+    "documentLabel": "Bidding documents",
+    "documentUrl": "https://dcs.infrawatch.ph/advertisement/25DH0012/25dh0012.zip",
+    "note": "Open 25DH0012.pdf in the ZIP to see the contract name and location on page 1. The bidding documents and archive use “Sampalocan”. The barangay directory lists Sampaloc. We have kept the published name and have not assigned a barangay code. The archive shows zero in its budget field and lists no contractor or award. The approved budget is a separate figure.",
+    "reviewedOn": "2026-12-30"
   },
   {
     "contractId": "25DH0017",

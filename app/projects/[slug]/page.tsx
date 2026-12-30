@@ -360,7 +360,8 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
                 })}
               >
                 <FileText className="size-4 shrink-0" aria-hidden />
-                {dpwh.documentLabel} (PDF)
+                {dpwh.documentLabel} (
+                {dpwh.documentUrl.endsWith(".zip") ? "ZIP" : "PDF"})
                 <ExternalLink className="size-4 shrink-0" aria-hidden />
               </a>
               <p className="mt-2 text-xs leading-relaxed text-muted">

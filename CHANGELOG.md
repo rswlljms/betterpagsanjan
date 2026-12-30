@@ -11,6 +11,12 @@ internal mechanics.
 
 ## [Unreleased]
 
+### Fixed
+
+- The national emergency hotline now links to DILG CALABARZON’s Unified 911
+  advisory. Project `25DH0012` links to the DPWH bidding documents hosted
+  by InfraWatch.
+
 ## [0.9.1] - 2026-12-30
 
 ### Fixed

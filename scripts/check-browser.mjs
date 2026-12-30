@@ -101,6 +101,12 @@ try {
   await page.getByText(/All pins are approximate/).waitFor();
   await page.goto("/barangays/zonal-values?class=constructor");
   await page.locator('select[name="class"]').waitFor();
+  await page.goto("/projects/dpwh-25dh0012");
+  const biddingDocuments = page.locator(
+    'main a[href$="/25DH0012/25dh0012.zip"]',
+  );
+  assert.match(await biddingDocuments.innerText(), /\(ZIP\)/);
+  await page.getByText(/Open 25DH0012\.pdf/).waitFor();
   await page.goto("/resolutions?q=23-2026");
   await page.getByText("0 resolutions found").waitFor();
   await page.goto("/ordinances?q=09-2026");
@@ -148,6 +154,9 @@ try {
   await offline.waitForFunction(
     () => navigator.serviceWorker.controller !== null,
   );
+  const {
+    data: { nationalHotline },
+  } = await (await offline.request.get("/api/v1/emergency")).json();
   await offline.goto("/search?q=cache-regression");
   await offline.locator("#site-search").waitFor();
   await offline.goto("/services/birth-certificate");
@@ -167,6 +176,14 @@ try {
     // Check after scripts have had a chance to replace the fallback HTML.
     await offline.waitForLoadState("networkidle");
     assert.equal(await offline.locator("script").count(), 0);
+    if (path === "/emergency") {
+      assert.equal(
+        await offline
+          .getByRole("link", { name: /DILG Unified 911/ })
+          .getAttribute("href"),
+        nationalHotline.sourceUrl,
+      );
+    }
     assert.ok(
       await offline.locator('main a[href="tel:911"]').isVisible(),
       path,

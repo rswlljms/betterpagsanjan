@@ -9,7 +9,7 @@
  * Cached content can be stale. The /offline page says so explicitly, and
  * the /emergency page carries its own cached-copy notice.
  */
-const VERSION = "v7";
+const VERSION = "v8";
 const PRECACHE_NAME = `betterpagsanjan-precache-${VERSION}`;
 const RUNTIME_CACHE_NAME = `betterpagsanjan-runtime-${VERSION}`;
 const ACTIVE_CACHES = new Set([PRECACHE_NAME, RUNTIME_CACHE_NAME]);
