@@ -18,6 +18,8 @@ import {
   X,
   type LucideIcon,
 } from "lucide-react";
+import { revealRecord } from "./reveal-record";
+import { SourceLink } from "./contact-links";
 import { EmptyState } from "@/components/civic/empty-state";
 import { FullCivicMapLoader } from "@/components/civic/full-civic-map-loader";
 import { VerificationBadge } from "@/components/civic/verification-badge";
@@ -57,7 +59,10 @@ const validCategories = new Set<string>(counts.keys());
 function UrlFilterSync({
   onSync,
 }: {
-  onSync: (next: { q: string; category: string; status: string }) => void;
+  onSync: (
+    next: { q: string; category: string; status: string },
+    target?: CivicLocation,
+  ) => void;
 }) {
   const params = useSearchParams();
   const q = params.get("q") ?? "";
@@ -68,7 +73,21 @@ function UrlFilterSync({
     rawStatus === "verified" || rawStatus === "pending" ? rawStatus : "";
 
   useEffect(() => {
-    onSync({ q, category, status });
+    function syncLocations() {
+      const id = window.location.hash.slice(1);
+      const target = locations.find((item) => "location-" + item.id === id);
+      const hidden =
+        target &&
+        !findCivicLocations([target], q, category, status).results.length;
+      onSync(
+        hidden ? { q: "", category: "", status: "" } : { q, category, status },
+        target,
+      );
+      if (target) revealRecord(id, hidden ? ["q", "category", "status"] : []);
+    }
+    syncLocations();
+    window.addEventListener("hashchange", syncLocations);
+    return () => window.removeEventListener("hashchange", syncLocations);
   }, [q, category, status, onSync]);
 
   return null;
@@ -140,7 +159,7 @@ function LocationLedgerRow({
               className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-link hover:underline"
             >
               <Crosshair className="size-4 shrink-0" aria-hidden />
-              Show on map
+              Show approximate pin
             </button>
           ) : (
             <span className="inline-flex min-h-11 items-center text-xs text-muted">
@@ -172,6 +191,11 @@ function LocationLedgerRow({
               <ExternalLink className="size-3.5 shrink-0" aria-hidden />
             </a>
           ) : null}
+          {location.pinSourceUrl && (
+            <SourceLink href={location.pinSourceUrl}>
+              Contributor pin
+            </SourceLink>
+          )}
           {location.lastChecked ? (
             <span className="inline-flex min-h-11 items-center">
               Last checked {location.lastChecked}
@@ -210,38 +234,18 @@ export function CivicMapExplorer() {
   const [focusRequest, setFocusRequest] = useState(0);
 
   const syncFromUrl = useMemo(
-    () => (next: { q: string; category: string; status: string }) => {
-      setQuery(next.q);
-      setCategory(next.category);
-      setStatus(next.status);
-    },
+    () =>
+      (
+        next: { q: string; category: string; status: string },
+        target?: CivicLocation,
+      ) => {
+        if (target && isMappableLocation(target)) setSelectedId(target.id);
+        setQuery(next.q);
+        setCategory(next.category);
+        setStatus(next.status);
+      },
     [],
   );
-
-  // Sync deep-linked location anchors (#location-<id>) from search, footer, or government directory.
-  useEffect(() => {
-    function revealHashTarget() {
-      const hash = window.location.hash;
-      if (!hash.startsWith("#location-")) return;
-      const targetId = hash.slice("#location-".length);
-      const match = locations.find((item) => item.id === targetId);
-      if (!match) return;
-      setQuery("");
-      setCategory("");
-      setStatus("");
-      if (isMappableLocation(match)) {
-        setSelectedId(match.id);
-      }
-      requestAnimationFrame(() => {
-        const element = document.getElementById(hash.slice(1));
-        element?.scrollIntoView({ block: "start" });
-      });
-    }
-
-    revealHashTarget();
-    window.addEventListener("hashchange", revealHashTarget);
-    return () => window.removeEventListener("hashchange", revealHashTarget);
-  }, []);
 
   function updateFilters(
     next: Partial<{ q: string; category: string; status: string }>,
@@ -376,8 +380,10 @@ export function CivicMapExplorer() {
           className="w-full"
         >
           <option value="">All statuses</option>
-          <option value="verified">Verified only ({verifiedTotal})</option>
-          <option value="pending">Pending ({pendingTotal})</option>
+          <option value="verified">
+            Verified facilities ({verifiedTotal})
+          </option>
+          <option value="pending">Pending facilities ({pendingTotal})</option>
         </FilterSelect>
       </div>
 
@@ -397,8 +403,9 @@ export function CivicMapExplorer() {
                 {totalMappable.length} pinned{" "}
                 {totalMappable.length === 1 ? "location" : "locations"}
               </span>{" "}
-              ({filteredVerifiedMapped} verified · {filteredPendingMapped}{" "}
-              pending) · {locations.length} total in directory
+              ({filteredVerifiedMapped} verified facilities ·{" "}
+              {filteredPendingMapped} pending) · {locations.length} total in
+              directory
             </>
           )}
         </p>
@@ -445,9 +452,9 @@ export function CivicMapExplorer() {
             />
             <p className="mt-3 max-w-[74ch] text-xs leading-relaxed text-muted">
               Map tiles and barangay boundaries © OpenStreetMap contributors
-              (ODbL — community-mapped and approximate, not a legal survey).
-              Verified pins carry the blue-ringed BetterPagsanjan mark; amber
-              markers are candidate leads not yet confirmed.
+              (ODbL — community-mapped and approximate, not a legal survey). All
+              pins are approximate. Blue markers identify verified facilities.
+              Amber markers identify facilities awaiting verification.
             </p>
           </>
         ) : (

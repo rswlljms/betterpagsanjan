@@ -7,15 +7,8 @@ import type { CivicLocation, CivicLocationCategory } from "@/types/civic";
  * Verified records come from an authoritative source. Candidate leads
  * (e.g. Google Maps pins supplied by contributors) may be listed with
  * status "pending", approximate coordinates, and an explicit caution —
- * never as verified facts. A record without confirmed coordinates is
- * shown as an address listing with a link to the source, not as a map
- * pin; pending pins carry a "Verification pending" badge and must be
- * confirmed on site or against an LGU / PNP / BFP / DOH source.
- *
- * Appropriation records (e.g. GAA project names with survey chainage like
- * "Sta. 0+000") never supply coordinates: chainage is a position along a
- * route, not latitude/longitude, so those locations stay pending until
- * confirmed on site or against an LGU source.
+ * never as verified facts. Facility verification does not verify coordinates.
+ * All pins are approximate and should be confirmed on site.
  *
  * Private clinics and laboratories are not civic-map pins — listing them
  * risks implying endorsement. Public health coverage lives in the
@@ -33,12 +26,13 @@ export const civicLocations: CivicLocation[] = [
       "2F Municipal Hall, J. Rizal St., Brgy. Poblacion I, Pagsanjan, Laguna 4008",
     latitude: 14.2724675,
     longitude: 121.4557503,
+    pinSourceUrl: "https://maps.app.goo.gl/xJqERHMhmjjqGjTr7",
     verification: {
       status: "verified",
       sourceId: "dti-cmci",
       sourceUrl: "https://cmci.dti.gov.ph/lgu-profile.php?lgu=Pagsanjan",
       verifiedAt: "2026-09-03",
-      note: "Address as listed on the DTI CMCI LGU profile (LGU-supplied data). Coordinates transcribed from a contributor map pin for Pagsanjan Municipal Hall, General Taino Street (https://maps.app.goo.gl/xJqERHMhmjjqGjTr7) — approximate, and the street name conflicts with the CMCI listing, so confirm on site.",
+      note: "Address as listed on the DTI CMCI LGU profile (LGU-supplied data). Coordinates transcribed from a contributor map pin for Pagsanjan Municipal Hall, General Taino Street — approximate, and the street name conflicts with the CMCI listing, so confirm on site.",
     },
     lastChecked: LAST_CHECKED,
   },
@@ -54,7 +48,7 @@ export const civicLocations: CivicLocation[] = [
     longitude: 121.45749,
     verification: {
       status: "pending",
-      sourceId: "google-maps-pin",
+      sourceId: "bettergov-budget-api",
       sourceUrl: "https://budget.bettergov.ph/gaa/2026",
       note: "Candidate lead: funding and project name as published in the FY2026 GAA via the BetterGov.PH Budget Data API (DBM data) — but GAA chainage is not coordinates. Pin coordinates are approximate and not yet confirmed against an LGU source; construction status unverified.",
     },
@@ -72,7 +66,7 @@ export const civicLocations: CivicLocation[] = [
     longitude: 121.442423,
     verification: {
       status: "pending",
-      sourceId: "google-maps-pin",
+      sourceId: "bettergov-budget-api",
       sourceUrl: "https://budget.bettergov.ph/gaa/2026",
       note: "Candidate lead: funding and project name as published in the FY2026 GAA via the BetterGov.PH Budget Data API (DBM data) — but GAA chainage is not coordinates. Pin coordinates are approximate and not yet confirmed against an LGU source; construction status unverified.",
     },
@@ -90,7 +84,7 @@ export const civicLocations: CivicLocation[] = [
     longitude: 121.431241,
     verification: {
       status: "pending",
-      sourceId: "google-maps-pin",
+      sourceId: "bettergov-budget-api",
       sourceUrl: "https://budget.bettergov.ph/gaa/2026",
       note: "Candidate lead: funding and project name as published in the FY2026 GAA via the BetterGov.PH Budget Data API (DBM data) — but GAA chainage is not coordinates. Pin coordinates are approximate and not yet confirmed against an LGU source; construction status unverified.",
     },
@@ -107,13 +101,14 @@ export const civicLocations: CivicLocation[] = [
       "Lot 898-C, Provincial Road to Lumban, Barangay San Isidro, Pagsanjan, Laguna",
     latitude: 14.2825492,
     longitude: 121.4575131,
+    pinSourceUrl: "https://maps.app.goo.gl/gjPeneDDX8hvi7ieA",
     verification: {
       status: "verified",
       sourceId: "pagsanjan-legislative-portal",
       sourceUrl:
         "https://www.pagsanjanlaguna.com/uploads/documents/649a42e6f2bc6MUNICIPAL%20ORDINANCE%20NO.%2008-2023.pdf",
       verifiedAt: "2026-12-14",
-      note: "Site in Barangay San Isidro (Lot 898-C, Tax Declaration No. AC-19016-00254, bounded on the east by the Provincial Road to Lumban) confirmed by Municipal Ordinance No. 08-2023 (June 20, 2023) and Sangguniang Bayan Resolution No. 060-2024 (July 8, 2024). Map pin coordinates are transcribed from a contributor Google Maps pin (https://maps.app.goo.gl/gjPeneDDX8hvi7ieA) and fall within Barangay San Isidro — approximate, so confirm on site. Station hours and direct local phone numbers remain unverified; call 911 first.",
+      note: "Site in Barangay San Isidro (Lot 898-C, Tax Declaration No. AC-19016-00254, bounded on the east by the Provincial Road to Lumban) confirmed by Municipal Ordinance No. 08-2023 (June 20, 2023) and Sangguniang Bayan Resolution No. 060-2024 (July 8, 2024). Map pin coordinates are transcribed from a contributor Google Maps pin and fall within Barangay San Isidro — approximate, so confirm on site. Station hours and direct local phone numbers remain unverified; call 911 first.",
     },
     lastChecked: "December 14, 2026",
   },
@@ -127,13 +122,14 @@ export const civicLocations: CivicLocation[] = [
     address: "Lot 898-B, Barangay San Isidro, Pagsanjan, Laguna",
     latitude: 14.2826748,
     longitude: 121.4574761,
+    pinSourceUrl: "https://maps.app.goo.gl/jqUqrUfhstuM1iUx7",
     verification: {
       status: "verified",
       sourceId: "pagsanjan-legislative-portal",
       sourceUrl:
         "https://www.pagsanjanlaguna.com/uploads/documents/650be4770ebcdRESOLUTION%20NO.%2084-2023.pdf",
       verifiedAt: "2026-12-14",
-      note: "Site in Barangay San Isidro (Lot 898-B, Tax Declaration No. AC-19016-00254) confirmed by Sangguniang Bayan Resolution No. 84-2023 (September 12, 2023) and earlier usufruct Resolution No. 53-2019 (July 17, 2019). Map pin coordinates are transcribed from a contributor Google Maps pin (https://maps.app.goo.gl/jqUqrUfhstuM1iUx7) and fall within Barangay San Isidro — approximate, so confirm on site. Station office hours remain unverified.",
+      note: "Site in Barangay San Isidro (Lot 898-B, Tax Declaration No. AC-19016-00254) confirmed by Sangguniang Bayan Resolution No. 84-2023 (September 12, 2023) and earlier usufruct Resolution No. 53-2019 (July 17, 2019). Map pin coordinates are transcribed from a contributor Google Maps pin and fall within Barangay San Isidro — approximate, so confirm on site. Station office hours remain unverified.",
     },
     lastChecked: "December 14, 2026",
   },

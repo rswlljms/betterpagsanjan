@@ -15,7 +15,18 @@ internal mechanics.
 
 - Offline emergency pages keep their call links when scripts cannot load.
   Search URLs are excluded from the offline cache.
+- Ask recognizes more English and Filipino distress messages. Related
+  procedures no longer show another service’s fees or requirements.
+  Conditional checklists keep the original wording.
+- Search finds officials, distinguishes Barangay I and II, and prioritizes
+  exact document numbers. Arrow keys move keyboard focus to result links.
+- Shared links reveal the requested office, official, post or location even
+  when saved filters conflict.
 - Directory and record links remain available without JavaScript.
+- The map distinguishes facility verification from approximate coordinates.
+  Unconfirmed proposals carry a warning and stay out of verified-only search.
+- Older weather observations show their date. Unknown weather codes no
+  longer appear as cloudy skies. Invalid zonal filters leave the lookup usable.
 - Project imports preserve reviewed records and leave unknown offices blank.
   The DPWH review reports a count only when it has contract records.
 

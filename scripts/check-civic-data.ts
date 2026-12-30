@@ -404,6 +404,13 @@ for (const service of services) {
   );
   requireStringArray(service.aliases, "services", context, "aliases", false);
   requireStringArray(
+    service.relatedSearches,
+    "services",
+    context,
+    "relatedSearches",
+    false,
+  );
+  requireStringArray(
     service.eligibility,
     "services",
     context,
@@ -1686,6 +1693,12 @@ for (const location of civicLocations) {
       "verification.sourceUrl (coordinates need provenance)",
     );
   }
+  checkUrl(location.pinSourceUrl, "locations", context + " pin");
+  if (
+    location.verification.sourceId === "google-maps-pin" &&
+    !location.verification.sourceUrl?.startsWith("https://maps.app.goo.gl/")
+  )
+    error("locations", context + ": expected a Google Maps pin URL");
   checkUrl(location.osmUrl, "locations", context);
   checkVerification(location, "locations", context);
   checkDisplayDate(location.lastChecked, "locations", context, "lastChecked");

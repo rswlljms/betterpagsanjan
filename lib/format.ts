@@ -1,3 +1,5 @@
+import type { GovernmentService } from "@/types/civic";
+
 const MONTH_YEAR = new Intl.DateTimeFormat("en-PH", {
   month: "long",
   year: "numeric",
@@ -27,8 +29,30 @@ export function formatBarangayName(name: string): string {
   return name.startsWith("Barangay ") ? name : `Barangay ${name}`;
 }
 
+/** Keep the numeral in a Poblacion name together with its label during search. */
+export function normalizeBarangayQuery(query: string): string {
+  return query.replace(
+    /\b(?:brgy\.?|poblacion|barangay)\s+(ii?)\b/g,
+    "barangay-$1",
+  );
+}
+
 export function formatPesos(amount: number): string {
   return (Number.isInteger(amount) ? PESOS : WITH_CENTAVOS).format(amount);
+}
+
+export function serviceFeeLabel(service: GovernmentService): string | null {
+  if (service.verification.status !== "verified" || !service.fees?.length) {
+    return null;
+  }
+  const amounts = service.fees
+    .map((fee) => fee.amount)
+    .filter((amount): amount is number => typeof amount === "number");
+  if (amounts.length === service.fees.length) {
+    const total = amounts.reduce((sum, value) => sum + value, 0);
+    return total === 0 ? "No fee (per charter)" : formatPesos(total);
+  }
+  return "Assessed fee";
 }
 
 /**

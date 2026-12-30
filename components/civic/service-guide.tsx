@@ -5,17 +5,10 @@ import { useEffect, useRef, useState } from "react";
 import {
   ArrowLeft,
   ArrowRight,
-  BadgeCheck,
-  BriefcaseBusiness,
   Building2,
   ClipboardList,
-  HandHeart,
-  HeartPulse,
-  House,
-  ReceiptText,
   RotateCcw,
   Wallet,
-  type LucideIcon,
 } from "lucide-react";
 import { SourceLink } from "@/components/civic/contact-links";
 import { VerificationBadge } from "@/components/civic/verification-badge";
@@ -25,31 +18,9 @@ import { Button, ButtonLink } from "@/components/ui/button";
 import { getServiceBySlug, getServiceCategory } from "@/data/services";
 import { serviceGuideNeeds } from "@/data/services/guide";
 import { getSource } from "@/data/sources";
-import { formatPesos } from "@/lib/format";
+import { serviceFeeLabel } from "@/lib/format";
+import { categoryIcons } from "./service-icons";
 import type { GovernmentService } from "@/types/civic";
-
-const categoryIcons: Record<string, LucideIcon> = {
-  business: BriefcaseBusiness,
-  "civil-registry": BadgeCheck,
-  taxation: ReceiptText,
-  health: HeartPulse,
-  social: HandHeart,
-  barangay: House,
-};
-
-function serviceFeeLabel(service: GovernmentService): string | null {
-  if (service.verification.status !== "verified" || !service.fees?.length) {
-    return null;
-  }
-  const amounts = service.fees
-    .map((fee) => fee.amount)
-    .filter((amount): amount is number => typeof amount === "number");
-  if (amounts.length === service.fees.length) {
-    const total = amounts.reduce((sum, value) => sum + value, 0);
-    return total === 0 ? "No fee (per charter)" : formatPesos(total);
-  }
-  return "Assessed fee";
-}
 
 function MatchedServicePanel({
   service,

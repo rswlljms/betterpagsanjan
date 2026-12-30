@@ -8,7 +8,7 @@ import {
   searchRecordsRanked,
   type SearchRecord,
 } from "./search";
-import { searchTerms } from "./search-match";
+import { isRelatedSearch, searchTerms } from "./search-match";
 
 export function askService(
   record: SearchRecord,
@@ -88,9 +88,21 @@ export function findAskMatches(query: string) {
     ? searchRecords(searchIndex, searchTerms(query).join(" "))
     : undefined;
   const candidates = numeric ?? searchIndex;
+  const terms = serviceTerms(query);
+  const related = candidates.filter((record) => {
+    const service = askService(record);
+    return service && isRelatedSearch(service, terms);
+  });
+  if (related.length) {
+    return {
+      emergency: false,
+      matches: related,
+      possible: true,
+      outOfScope: true,
+    };
+  }
   let matches = searchRecordsRanked(candidates, query, 4, 30);
   if (!matches.length || matches[0].type === "service") {
-    const terms = serviceTerms(query);
     const guides = namedServices(candidates, terms);
     if (guides.length) {
       matches = guides;

@@ -45,6 +45,7 @@ import { cn } from "@/lib/utils";
 const typeBadgeVariant: Record<SearchResultType, BadgeVariant> = {
   service: "primary",
   office: "accent",
+  official: "accent",
   barangay: "success",
   legislative: "primary",
   project: "warning",
@@ -57,6 +58,7 @@ const typeBadgeVariant: Record<SearchResultType, BadgeVariant> = {
 const typeLabel: Record<SearchResultType, string> = {
   service: "Service",
   office: "Office",
+  official: "Public official",
   barangay: "Barangay",
   legislative: "Legislative",
   project: "Project",
@@ -165,7 +167,7 @@ function EmergencyNumbers({ compact }: { compact: boolean }) {
 }
 
 function MatchingPages({
-  answer: { emergency, matches, possible },
+  answer: { emergency, matches, possible, outOfScope },
   compact,
 }: {
   answer: Extract<AskAnswer, { kind: "pages" }>;
@@ -179,10 +181,19 @@ function MatchingPages({
           <h2 tabIndex={-1} className="text-xl">
             {emergency
               ? "Related pages"
-              : possible
-                ? "Possible match from site search"
-                : "Matching pages"}
+              : outOfScope
+                ? "This guide covers a different service"
+                : possible
+                  ? "Possible match from site search"
+                  : "Matching pages"}
           </h2>
+          {outOfScope && (
+            <p>
+              We couldn’t verify the procedure you requested. Confirm
+              requirements and fees with the responsible office. The related
+              guide below has a different scope.
+            </p>
+          )}
           <ul className="divide-y divide-line border-y border-line">
             {matches.map((record) => (
               <li key={record.id}>
@@ -195,17 +206,33 @@ function MatchingPages({
                     <Badge variant={typeBadgeVariant[record.type]}>
                       {record.badge ?? typeLabel[record.type]}
                     </Badge>
-                    {record.verification && (
-                      <VerificationBadge verification={record.verification} />
+                    {record.held ? (
+                      <Badge variant="warning">
+                        Possible match, unconfirmed
+                      </Badge>
+                    ) : (
+                      record.verification && (
+                        <VerificationBadge verification={record.verification} />
+                      )
                     )}
                   </span>
                   <span className="mt-1 flex items-center gap-2 font-semibold text-link group-hover:underline">
                     {record.title}
                     <ArrowRight className="size-4 shrink-0" aria-hidden />
                   </span>
-                  <span className="mt-1 line-clamp-2 text-sm text-graphite">
+                  <span
+                    className={cn(
+                      "mt-1 block text-sm text-graphite",
+                      !outOfScope && "line-clamp-2",
+                    )}
+                  >
                     {record.description}
                   </span>
+                  {record.type === "official" && record.meta && (
+                    <span className="block text-sm text-muted">
+                      {record.meta}
+                    </span>
+                  )}
                 </Link>
               </li>
             ))}

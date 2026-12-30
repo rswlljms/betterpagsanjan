@@ -48,20 +48,23 @@ type Status =
   | { state: "error" }
   | { state: "ready"; current: CurrentWeather };
 
-function describe(code: number): { label: string; Icon: LucideIcon } {
+function describe(code: number): { label: string; Icon: LucideIcon } | null {
   if (code === 0) return { label: "Clear sky", Icon: Sun };
   if (code === 1) return { label: "Mainly clear", Icon: Sun };
   if (code === 2) return { label: "Partly cloudy", Icon: CloudSun };
   if (code === 3) return { label: "Overcast", Icon: Cloud };
   if (code === 45 || code === 48) return { label: "Fog", Icon: CloudFog };
-  if (code >= 51 && code <= 57) return { label: "Drizzle", Icon: CloudDrizzle };
-  if (code >= 61 && code <= 67) return { label: "Rain", Icon: CloudRain };
-  if (code >= 71 && code <= 77) return { label: "Snow", Icon: CloudSnow };
+  if ([51, 53, 55, 56, 57].includes(code))
+    return { label: "Drizzle", Icon: CloudDrizzle };
+  if ([61, 63, 65, 66, 67].includes(code))
+    return { label: "Rain", Icon: CloudRain };
+  if ([71, 73, 75, 77].includes(code))
+    return { label: "Snow", Icon: CloudSnow };
   if (code >= 80 && code <= 82)
     return { label: "Rain showers", Icon: CloudRain };
   if (code === 95 || code === 96 || code === 99)
     return { label: "Thunderstorm", Icon: CloudLightning };
-  return { label: "Cloudy", Icon: Cloud };
+  return null;
 }
 
 function compass(degrees: number): string {
@@ -87,26 +90,30 @@ function compass(degrees: number): string {
   return points[index];
 }
 
-export function observedAt(iso: string): string {
+function observationTime(iso: string) {
   // Open-Meteo returns offsetless Asia/Manila wall time when timezone is set.
   // Append +08:00 so browsers outside the Philippines do not parse it in their
   // own local time zone before converting back to Asia/Manila.
   const withOffset = /(?:[zZ]|[+-]\d{2}:\d{2})$/.test(iso)
     ? iso
     : `${iso}+08:00`;
-  const date = new Date(withOffset);
-  if (Number.isNaN(date.getTime())) return iso;
-  try {
-    return (
-      new Intl.DateTimeFormat("en-PH", {
-        hour: "numeric",
-        minute: "2-digit",
-        timeZone: "Asia/Manila",
-      }).format(date) + " PHT"
-    );
-  } catch {
-    return iso;
-  }
+  return Date.parse(withOffset);
+}
+
+const hour = 60 * 60 * 1000;
+
+export function observedAt(iso: string, now = Date.now()): string {
+  const time = observationTime(iso);
+  if (!Number.isFinite(time) || time > now + 15 * 60_000)
+    return "Observation time unavailable";
+  const stale = now - time >= hour;
+  const label = new Intl.DateTimeFormat("en-PH", {
+    ...(stale && { year: "numeric", month: "short", day: "numeric" }),
+    hour: "numeric",
+    minute: "2-digit",
+    timeZone: "Asia/Manila",
+  }).format(time);
+  return `${stale ? "Older observation" : "Live · as of"} ${label} PHT`;
 }
 
 function isCurrentWeather(value: unknown): value is CurrentWeather {
@@ -114,7 +121,8 @@ function isCurrentWeather(value: unknown): value is CurrentWeather {
   const candidate = value as Record<string, unknown>;
   return (
     typeof candidate.time === "string" &&
-    candidate.time.length > 0 &&
+    Number.isFinite(observationTime(candidate.time)) &&
+    observationTime(candidate.time) <= Date.now() + 15 * 60_000 &&
     typeof candidate.temperature_2m === "number" &&
     Number.isFinite(candidate.temperature_2m) &&
     typeof candidate.relative_humidity_2m === "number" &&
@@ -122,7 +130,8 @@ function isCurrentWeather(value: unknown): value is CurrentWeather {
     typeof candidate.apparent_temperature === "number" &&
     Number.isFinite(candidate.apparent_temperature) &&
     typeof candidate.weather_code === "number" &&
-    Number.isFinite(candidate.weather_code) &&
+    Number.isInteger(candidate.weather_code) &&
+    describe(candidate.weather_code) !== null &&
     typeof candidate.wind_speed_10m === "number" &&
     Number.isFinite(candidate.wind_speed_10m) &&
     typeof candidate.wind_direction_10m === "number" &&
@@ -142,6 +151,7 @@ const weatherSource = "mt-auto min-h-12 pt-4 text-xs text-muted tabular-nums";
 
 export function WeatherCard() {
   const [status, setStatus] = useState<Status>({ state: "loading" });
+  const [now, setNow] = useState(0);
 
   const load = useCallback(async (signal?: AbortSignal) => {
     setStatus({ state: "loading" });
@@ -152,6 +162,7 @@ export function WeatherCard() {
       if (!isCurrentWeather(data.current)) {
         throw new Error("Unexpected response");
       }
+      setNow(Date.now());
       setStatus({ state: "ready", current: data.current });
     } catch (error) {
       if (error instanceof DOMException && error.name === "AbortError") return;
@@ -164,6 +175,17 @@ export function WeatherCard() {
     void load(controller.signal);
     return () => controller.abort();
   }, [load]);
+
+  useEffect(() => {
+    if (status.state !== "ready") return;
+    const remaining = observationTime(status.current.time) + hour - Date.now();
+    if (remaining <= 0) return;
+    const timer = window.setTimeout(() => setNow(Date.now()), remaining);
+    return () => window.clearTimeout(timer);
+  }, [status]);
+
+  const condition =
+    status.state === "ready" ? describe(status.current.weather_code) : null;
 
   return (
     <Card className="h-full">
@@ -193,7 +215,7 @@ export function WeatherCard() {
               <div className="h-4 w-48 max-w-full rounded bg-surface" />
             </div>
           </div>
-        ) : status.state === "error" ? (
+        ) : status.state === "error" || !condition ? (
           <div
             key="error"
             className={`${weatherBody} items-start justify-center gap-3 py-6`}
@@ -218,17 +240,14 @@ export function WeatherCard() {
                 aria-hidden
                 className="flex size-14 shrink-0 items-center justify-center rounded-xl bg-ink text-white"
               >
-                {(() => {
-                  const { Icon } = describe(status.current.weather_code);
-                  return <Icon className="size-7" />;
-                })()}
+                <condition.Icon className="size-7" />
               </span>
               <div>
                 <p className="text-4xl font-semibold tracking-tight text-ink tabular-nums">
                   {Math.round(status.current.temperature_2m)}°C
                 </p>
                 <p className="mt-0.5 text-sm font-medium text-ink">
-                  {describe(status.current.weather_code).label}
+                  {condition.label}
                 </p>
                 <p className="text-sm text-muted tabular-nums">
                   Feels like {Math.round(status.current.apparent_temperature)}
@@ -274,7 +293,7 @@ export function WeatherCard() {
             </dl>
 
             <p className={weatherSource}>
-              Live · as of {observedAt(status.current.time)} · Weather via{" "}
+              {observedAt(status.current.time, now)} · Weather via{" "}
               <a
                 href="https://open-meteo.com"
                 target="_blank"

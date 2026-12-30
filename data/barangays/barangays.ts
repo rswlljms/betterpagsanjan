@@ -1,4 +1,5 @@
 import type { Barangay } from "@/types/civic";
+import { normalizeBarangayQuery } from "@/lib/format";
 
 /**
  * The 16 barangays of Pagsanjan. Count confirmed against the PSA Philippine
@@ -273,11 +274,13 @@ export function getBarangayBySlug(slug: string): Barangay | undefined {
 }
 
 export function findBarangays(query: string, area: string) {
-  const words = query.trim().toLowerCase().split(/\s+/);
+  const words = normalizeBarangayQuery(query.trim().toLowerCase()).split(/\s+/);
   const matches = barangays.filter(({ name, slug, psgcCode }) => {
     // The slug also matches unaccented spellings such as "Binan".
     const text = [name.toLowerCase(), slug, psgcCode].join(" ");
-    return words.every((word) => text.includes(word));
+    return words.every((word) =>
+      /^barangay-ii?$/.test(word) ? slug === word : text.includes(word),
+    );
   });
   const results = area
     ? matches.filter((item) => item.urbanRural === area)

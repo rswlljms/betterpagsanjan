@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ChevronDown, ExternalLink, Search, SearchX } from "lucide-react";
+import { revealRecord } from "./reveal-record";
 import { EmptyState } from "@/components/civic/empty-state";
 import { FilterSelect } from "@/components/ui/filter-select";
 import { formatMonthYear } from "@/lib/format";
@@ -18,6 +19,18 @@ const monthDay = new Intl.DateTimeFormat("en-PH", {
 
 function searchable(text: string) {
   return text.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
+}
+
+function matchesPost(item: Post, query: string, topic: string, month: string) {
+  if (topic && item.category !== topic) return false;
+  if (!item.date.startsWith(month)) return false;
+  const text = searchable(
+    [item.title, item.category, item.summary, item.kind].join(" "),
+  );
+  return searchable(query)
+    .trim()
+    .split(/\s+/)
+    .every((word) => text.includes(word));
 }
 
 function AnnouncementRow({ item }: { item: Post }) {
@@ -83,20 +96,26 @@ export function AnnouncementList({ items }: { items: Post[] }) {
   const months = [...new Set(items.map((item) => item.date.slice(0, 7)))];
 
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const qParam = params.get("q") ?? "";
-    const topicParam = params.get("topic") ?? "";
-    const monthParam = params.get("month") ?? "";
-    if (qParam) setQuery(qParam);
-    if (topicParam && items.some((item) => item.category === topicParam)) {
-      setTopic(topicParam);
+    function syncPosts() {
+      const params = new URLSearchParams(window.location.search);
+      const q = params.get("q") ?? "";
+      const t = params.get("topic") ?? "";
+      const m = params.get("month") ?? "";
+      const topic = items.some((item) => item.category === t) ? t : "";
+      const month = items.some((item) => item.date.slice(0, 7) === m) ? m : "";
+      const target = items.find(
+        (item) => item.id === window.location.hash.slice(1),
+      );
+      const hidden = target && !matchesPost(target, q, topic, month);
+      setQuery(hidden ? "" : q);
+      setTopic(hidden ? "" : topic);
+      setMonth(hidden ? "" : month);
+      if (target)
+        revealRecord(target.id, hidden ? ["q", "topic", "month"] : []);
     }
-    if (
-      monthParam &&
-      items.some((item) => item.date.slice(0, 7) === monthParam)
-    ) {
-      setMonth(monthParam);
-    }
+    syncPosts();
+    window.addEventListener("hashchange", syncPosts);
+    return () => window.removeEventListener("hashchange", syncPosts);
   }, [items]);
 
   function updateFilters(next: {
@@ -121,17 +140,11 @@ export function AnnouncementList({ items }: { items: Post[] }) {
     window.history.replaceState(null, "", url);
   }
 
-  const words = searchable(query).trim().split(/\s+/);
   const groups = new Map<string, Post[]>();
   let count = 0;
 
   for (const item of items) {
-    if (topic && item.category !== topic) continue;
-    if (!item.date.startsWith(month)) continue;
-    const text = searchable(
-      [item.title, item.category, item.summary, item.kind].join(" "),
-    );
-    if (!words.every((word) => text.includes(word))) continue;
+    if (!matchesPost(item, query, topic, month)) continue;
     const group = groups.get(item.date) ?? [];
     group.push(item);
     groups.set(item.date, group);
@@ -141,30 +154,6 @@ export function AnnouncementList({ items }: { items: Post[] }) {
   function reset() {
     updateFilters({ query: "", topic: "", month: "" });
   }
-
-  // Homepage and site search links point directly to a summary.
-  useEffect(() => {
-    function revealPost() {
-      const id = window.location.hash.slice(1);
-      if (!items.some((item) => item.id === id)) return;
-      if (!document.getElementById(id)) {
-        setQuery("");
-        setTopic("");
-        setMonth("");
-      }
-      requestAnimationFrame(() => {
-        const post = document.getElementById(id);
-        if (post instanceof HTMLDetailsElement) {
-          post.open = true;
-          post.scrollIntoView({ block: "start" });
-        }
-      });
-    }
-
-    revealPost();
-    window.addEventListener("hashchange", revealPost);
-    return () => window.removeEventListener("hashchange", revealPost);
-  }, [items]);
 
   return (
     <>

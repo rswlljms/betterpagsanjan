@@ -1,4 +1,5 @@
 import { isEmergencyQuery } from "./ask";
+import { normalizeBarangayQuery } from "./format";
 import type { GovernmentService, SourceRecord } from "@/types/civic";
 import type { SearchRecord } from "./search";
 
@@ -83,7 +84,7 @@ const stopwords = new Set([
 
 type Matchable = Pick<
   SearchRecord,
-  "id" | "title" | "description" | "keywords"
+  "id" | "title" | "description" | "keywords" | "documentNumber"
 >;
 
 export function foldAccents(value: string): string {
@@ -171,16 +172,32 @@ export function highlightSegments(
 
 function tokens(query: string) {
   // Keep internal separators so ordinance numbers and project IDs stay precise.
+  const normalized = normalizeBarangayQuery(foldAccents(query));
   return [
     ...new Set(
-      foldAccents(query).match(/[\p{L}\p{N}]+(?:[.\-/'’+][\p{L}\p{N}]+)*/gu) ??
-        [],
+      normalized.match(/[\p{L}\p{N}]+(?:[.\-/'’+][\p{L}\p{N}]+)*/gu) ?? [],
     ),
   ];
 }
 
 export function searchTerms(query: string) {
   return tokens(query).filter((term) => !stopwords.has(term));
+}
+
+export function isRelatedSearch(service: GovernmentService, terms: string[]) {
+  return (
+    service.relatedSearches?.some((phrase) =>
+      searchTerms(phrase).every((term) => terms.includes(term)),
+    ) ?? false
+  );
+}
+
+export function isDocumentNumber(term: string) {
+  return /^\d+-\d{4}$/.test(term);
+}
+
+export function matchesDocumentNumber(text: string, term: string) {
+  return text.match(/\b\d+-\d{4}\b/g)?.includes(term) ?? false;
 }
 
 function rank<T extends Matchable>(
@@ -197,7 +214,28 @@ function rank<T extends Matchable>(
     const description = foldAccents(record.description);
     let score = 0;
     for (const term of terms) {
-      if (title.startsWith(term)) score += 40;
+      if (isDocumentNumber(term)) {
+        if (
+          record.documentNumber &&
+          matchesDocumentNumber(record.documentNumber, term)
+        )
+          score += 100;
+        else if (
+          matchesDocumentNumber(`${title} ${keywords} ${description}`, term)
+        )
+          score += 20;
+        else {
+          score = 0;
+          break;
+        }
+      } else if (/^barangay-ii?$/.test(term)) {
+        if (title.startsWith(term.replace("-", " ") + " ")) score += 100;
+        else {
+          score = 0;
+          break;
+        }
+      } else if (title === term || title.startsWith(term + " ")) score += 50;
+      else if (title.startsWith(term)) score += 40;
       else if (title.includes(term)) score += 30;
       else if (keywords.includes(term)) score += 20;
       else if (description.includes(term)) score += 10;
@@ -248,7 +286,11 @@ export function searchServices(services: GovernmentService[], query: string) {
   if (!query.trim()) return services;
   const records = services.map((service) => ({
     ...service,
-    keywords: [...(service.aliases ?? []), service.office?.name ?? ""],
+    keywords: [
+      ...(service.aliases ?? []),
+      ...(service.relatedSearches ?? []),
+      service.office?.name ?? "",
+    ],
   }));
   return searchRecords(records, query);
 }

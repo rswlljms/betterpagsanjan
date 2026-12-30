@@ -94,8 +94,8 @@ function markerTooltipHtml(location: CivicLocation): string {
   const category = locationCategoryLabels[location.category];
   const status =
     location.verification.status === "verified"
-      ? "Verified"
-      : "Pending verification";
+      ? "Verified facility · Approximate pin"
+      : "Pending verification · Approximate pin";
   return `<div class="bp-tip-title">${escapeHtml(location.name)}</div><div class="bp-tip-sub">${escapeHtml(category)} · ${status}</div>`;
 }
 
@@ -370,7 +370,7 @@ export function FullCivicMap({
       if (markers.has(location.id)) continue;
       const marker = L.marker([location.latitude, location.longitude], {
         icon: markerIcon(location.verification.status),
-        title: location.name,
+        title: location.name + " · Approximate pin",
         keyboard: true,
         zIndexOffset: location.verification.status === "verified" ? 300 : 100,
       });
@@ -561,14 +561,14 @@ export function FullCivicMap({
                   className="size-full object-contain"
                 />
               </span>
-              Verified
+              Verified facility
             </span>
             {hasPendingPins ? (
               <span className="inline-flex items-center gap-1.5">
                 <span className="inline-flex size-3 items-center justify-center rounded-full border border-ink bg-bp-google-yellow ring-1 ring-white">
                   <span className="size-1 rounded-full bg-ink" />
                 </span>
-                Pending
+                Pending facility
               </span>
             ) : null}
           </div>
@@ -643,6 +643,7 @@ export function FullCivicMap({
                   {locationCategoryLabels[selected.category]}
                 </Badge>
                 <VerificationBadge verification={selected.verification} />
+                <Badge variant="outline">Approximate pin</Badge>
               </div>
               <h3 className="mt-2.5 text-lg leading-snug tracking-tight text-ink sm:text-xl">
                 {selected.name}

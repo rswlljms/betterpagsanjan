@@ -108,7 +108,6 @@ export async function summarizeService(
 
   const mentionsPayment =
     section === "fees" || paymentTerms.test(JSON.stringify(content));
-  const requiredPhrases: string[] = [];
   const instructions = [
     SYSTEM_PROMPT,
     `Write in ${language === "fil" ? "Filipino" : "English"}.`,
@@ -121,19 +120,6 @@ export async function summarizeService(
     instructions.push(
       "List only the required and conditional documents in one sentence. Do not discuss payment, fees or next steps.",
     );
-    // A missing qualifier can turn optional paperwork into a requirement.
-    const qualifiers = {
-      "if applicable": "kung naaangkop",
-      "if available": "kung mayroon",
-    };
-    for (const [phrase, translation] of Object.entries(qualifiers)) {
-      if (!prompt.toLowerCase().includes(phrase)) continue;
-      const required = language === "fil" ? translation : phrase;
-      requiredPhrases.push(required);
-      instructions.push(
-        `Keep "${phrase}" attached to its item. Use the exact phrase "${required}".`,
-      );
-    }
   }
 
   const controller = new AbortController();
@@ -160,8 +146,7 @@ export async function summarizeService(
     .then(({ text, finishReason, response }) => {
       const reply = text.trim();
       return finishReason === "stop" &&
-        isDisplayableSummary(reply, mentionsPayment) &&
-        requiredPhrases.every((phrase) => reply.toLowerCase().includes(phrase))
+        isDisplayableSummary(reply, mentionsPayment)
         ? { reply, modelVersion: modelVersion(response.body) }
         : null;
     })

@@ -8,7 +8,11 @@ import { Search, SearchX, X } from "lucide-react";
 import { EmptyState } from "@/components/civic/empty-state";
 import { LegislativeCard } from "@/components/civic/legislative-card";
 import { Button } from "@/components/ui/button";
-import { foldAccents } from "@/lib/search-match";
+import {
+  foldAccents,
+  isDocumentNumber,
+  matchesDocumentNumber,
+} from "@/lib/search-match";
 import type {
   LegislativeDocument,
   LegislativeDocumentType,
@@ -79,7 +83,8 @@ export function LegislativeFinder({
 
   const filtered = useMemo(() => {
     const terms = foldAccents(query).trim().split(/\s+/).filter(Boolean);
-    return documents.filter((doc) => {
+    const number = terms.find(isDocumentNumber);
+    const matches = documents.filter((doc) => {
       if (year && doc.year !== year) return false;
       if (topic && !(doc.topics ?? []).includes(topic)) return false;
       if (terms.length === 0) return true;
@@ -92,8 +97,19 @@ export function LegislativeFinder({
           ...(doc.topics ?? []),
         ].join(" "),
       );
-      return terms.every((term) => haystack.includes(term));
+      return terms.every((term) =>
+        isDocumentNumber(term)
+          ? matchesDocumentNumber(haystack, term)
+          : haystack.includes(term),
+      );
     });
+    if (number)
+      matches.sort(
+        (a, b) =>
+          Number(matchesDocumentNumber(b.number ?? "", number)) -
+          Number(matchesDocumentNumber(a.number ?? "", number)),
+      );
+    return matches;
   }, [documents, query, year, topic]);
 
   const label = `${documentType}s`;

@@ -13,101 +13,59 @@ import type {
   BirZonalEntry,
 } from "@/types/civic";
 
-export const ZONAL_CLASS_ORDER: BirLandClassCode[] = [
-  "RR",
-  "CR",
-  "I",
-  "A1",
-  "A50",
-  "GP",
-];
-
-export const zonalClassificationOptions: {
+const classFilters: {
   value: string;
   label: string;
   codes: BirLandClassCode[];
+  aliases: string[];
 }[] = [
-  { value: "RR", label: "Residential (RR)", codes: ["RR"] },
-  { value: "CR", label: "Commercial (CR)", codes: ["CR"] },
-  { value: "I", label: "Industrial (I)", codes: ["I"] },
+  {
+    value: "RR",
+    label: "Residential (RR)",
+    codes: ["RR"],
+    aliases: ["residential"],
+  },
+  {
+    value: "CR",
+    label: "Commercial (CR)",
+    codes: ["CR"],
+    aliases: ["commercial"],
+  },
+  {
+    value: "I",
+    label: "Industrial (I)",
+    codes: ["I"],
+    aliases: ["industrial"],
+  },
   {
     value: "agricultural",
     label: "Agricultural (A1, A50)",
     codes: ["A1", "A50"],
+    aliases: ["a1,a50", "a1-a50"],
   },
-  { value: "GP", label: "General Purpose (GP)", codes: ["GP"] },
-];
-
-const CLASS_FILTERS: Record<
-  string,
-  { value: string; label: string; predicate: (entry: BirZonalEntry) => boolean }
-> = {
-  rr: {
-    value: "RR",
-    label: "Residential (RR)",
-    predicate: (entry) => entry.classification === "RR",
+  {
+    value: "GP",
+    label: "General Purpose (GP)",
+    codes: ["GP"],
+    aliases: ["general-purpose"],
   },
-  residential: {
-    value: "RR",
-    label: "Residential (RR)",
-    predicate: (entry) => entry.classification === "RR",
-  },
-  cr: {
-    value: "CR",
-    label: "Commercial (CR)",
-    predicate: (entry) => entry.classification === "CR",
-  },
-  commercial: {
-    value: "CR",
-    label: "Commercial (CR)",
-    predicate: (entry) => entry.classification === "CR",
-  },
-  i: {
-    value: "I",
-    label: "Industrial (I)",
-    predicate: (entry) => entry.classification === "I",
-  },
-  industrial: {
-    value: "I",
-    label: "Industrial (I)",
-    predicate: (entry) => entry.classification === "I",
-  },
-  agricultural: {
-    value: "agricultural",
-    label: "Agricultural (A1, A50)",
-    predicate: (entry) => entry.landGroup === "agricultural",
-  },
-  "a1,a50": {
-    value: "agricultural",
-    label: "Agricultural (A1, A50)",
-    predicate: (entry) => entry.landGroup === "agricultural",
-  },
-  "a1-a50": {
-    value: "agricultural",
-    label: "Agricultural (A1, A50)",
-    predicate: (entry) => entry.landGroup === "agricultural",
-  },
-  a1: {
+  {
     value: "A1",
-    label: "Agricultural (A1)",
-    predicate: (entry) => entry.classification === "A1",
+    label: BIR_CLASSIFICATION_LABELS.A1,
+    codes: ["A1"],
+    aliases: [],
   },
-  a50: {
+  {
     value: "A50",
-    label: "Agricultural (A50)",
-    predicate: (entry) => entry.classification === "A50",
+    label: BIR_CLASSIFICATION_LABELS.A50,
+    codes: ["A50"],
+    aliases: [],
   },
-  gp: {
-    value: "GP",
-    label: "General Purpose (GP)",
-    predicate: (entry) => entry.classification === "GP",
-  },
-  "general-purpose": {
-    value: "GP",
-    label: "General Purpose (GP)",
-    predicate: (entry) => entry.classification === "GP",
-  },
-};
+];
+// Keep individual agricultural codes available in shared links.
+export const zonalClassificationOptions = classFilters.filter(
+  ({ value }) => value !== "A1" && value !== "A50",
+);
 
 export const sortedZonalBarangays: Barangay[] = [...barangays].sort((a, b) =>
   a.name.localeCompare(b.name, "en"),
@@ -118,9 +76,7 @@ const BARANGAY_NAME_BY_SLUG = new Map(barangays.map((b) => [b.slug, b.name]));
 export interface BarangayZonalSummary {
   barangay: Barangay;
   matchStatus: "matched" | "unsplit-poblacion";
-  zoneLabel: string;
   entryCount: number;
-  classifications: BirLandClassCode[];
   minPhpPerSqm: number | null;
   maxPhpPerSqm: number | null;
 }
@@ -129,25 +85,18 @@ export function getZonalCoverageSummary(): {
   totalEntries: number;
   matchedBarangays: number;
   matchedEntries: number;
-  unsplitBarangays: number;
   poblacionEntries: number;
   barangays: BarangayZonalSummary[];
 } {
   const summaries: BarangayZonalSummary[] = [];
   let matchedBarangays = 0;
   let matchedEntries = 0;
-  let unsplitBarangays = 0;
   let poblacionEntries = 0;
 
   for (const barangay of sortedZonalBarangays) {
     const info = getBarangayZonalInfo(barangay.slug);
     if (!info) continue;
-    const classSet = new Set(info.entries.map((entry) => entry.classification));
-    const classifications = ZONAL_CLASS_ORDER.filter((code) =>
-      classSet.has(code),
-    );
     if (info.matchStatus === "unsplit-poblacion") {
-      unsplitBarangays += 1;
       poblacionEntries = info.entries.length;
     } else {
       matchedBarangays += 1;
@@ -156,9 +105,7 @@ export function getZonalCoverageSummary(): {
     summaries.push({
       barangay: info.barangay,
       matchStatus: info.matchStatus,
-      zoneLabel: info.zoneLabel,
       entryCount: info.entries.length,
-      classifications,
       minPhpPerSqm: info.minPhpPerSqm,
       maxPhpPerSqm: info.maxPhpPerSqm,
     });
@@ -168,7 +115,6 @@ export function getZonalCoverageSummary(): {
     totalEntries: birZonalDataset.entries.length,
     matchedBarangays,
     matchedEntries,
-    unsplitBarangays,
     poblacionEntries,
     barangays: summaries,
   };
@@ -205,7 +151,10 @@ export function findZonalEntries(params: URLSearchParams): ZonalSearchResult {
   const barangay = barangayInfo?.barangay.slug ?? "";
 
   const rawClass = (params.get("class") ?? "").trim().toLowerCase();
-  const classSpec = rawClass ? CLASS_FILTERS[rawClass] : undefined;
+  const classSpec = classFilters.find(
+    ({ value, aliases }) =>
+      value.toLowerCase() === rawClass || aliases.includes(rawClass),
+  );
 
   const baseEntries = barangayInfo
     ? barangayInfo.entries
@@ -214,7 +163,8 @@ export function findZonalEntries(params: URLSearchParams): ZonalSearchResult {
   const terms = normalize(q).split(/\s+/).filter(Boolean);
 
   const entries = baseEntries.filter((entry) => {
-    if (classSpec && !classSpec.predicate(entry)) return false;
+    if (classSpec && !classSpec.codes.includes(entry.classification))
+      return false;
     if (!terms.length) return true;
 
     const barangayName = entry.barangaySlug

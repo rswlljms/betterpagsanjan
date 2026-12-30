@@ -198,7 +198,7 @@ async function main() {
     },
   );
 
-  const service = services.find((item) => item.id === "birth-certificate");
+  const service = services.find((item) => item.id === "senior-citizen-id");
   assert.ok(service);
   await check("summaries require a verified, sourced, dated section", () => {
     assert.ok(canSummarize(service, "requirements"));
@@ -226,10 +226,8 @@ async function main() {
     section: "requirements",
     language: "fil",
   };
-  const filipino =
-    "Ihanda ang form at ID, liham ng pahintulot kung naaangkop, at kopya ng dokumento kung mayroon.";
-  const english =
-    "Bring the form, ID, authorization if applicable, and a copy if available.";
+  const filipino = "Ihanda ang mga dokumentong nakalista sa gabay.";
+  const english = "Prepare the documents listed in the guide.";
   let reply = filipino;
   let finishReason = "STOP";
   // Exercise the real SDK serialization without sending questions or using an API key.
@@ -281,6 +279,31 @@ async function main() {
       },
     );
 
+    await check(
+      "conditional checklists stay local even if a model swaps qualifiers",
+      async () => {
+        reply = "Bring authorization if available and a copy if applicable.";
+        for (const serviceId of [
+          "birth-certificate",
+          "death-certificate",
+          "marriage-certificate",
+          "business-permit-new",
+          "business-permit-renewal",
+          "building-permit",
+          "real-property-tax",
+          "health-services",
+        ]) {
+          const response = await ask(
+            { ...summary, serviceId, language: "en" },
+            "203.0.113.47",
+          );
+          assert.equal(response.status, 200);
+          assert.equal((await response.json()).mode, "fallback");
+        }
+        assert.equal(calls.length, 0);
+        reply = filipino;
+      },
+    );
     await check(
       "Gemini receives only the selected public section and title",
       async () => {
@@ -489,7 +512,11 @@ async function main() {
     await check(
       "truncated or unsafe output and provider failures fall back to the guide",
       async () => {
-        const request = { ...summary, serviceId: "death-certificate" };
+        const request = {
+          ...summary,
+          serviceId: "death-certificate",
+          section: "overview",
+        };
         const send = async () => {
           const response = await ask(request, "203.0.113.45");
           const result = await response.json();
@@ -506,8 +533,7 @@ async function main() {
         await send();
         finishReason = "STOP";
         for (reply of [
-          "Ihanda ang kopya ng dokumento at ang liham ng pahintulot kung naaangkop.",
-          "Ihanda ang liham ng pahintulot at kopya ng dokumento kung mayroon.",
+          " ",
           `${filipino} Ihanda rin ang bayarin.`,
           "NO_SUMMARY",
           `${filipino} ₱123`,

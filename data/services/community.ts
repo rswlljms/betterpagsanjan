@@ -83,10 +83,14 @@ export const communityServices: GovernmentService[] = [
       "rhu",
       "medical consultation",
       "check up",
+      "health center",
+    ],
+    relatedSearches: [
       "immunization",
       "vaccination",
+      "vaccinations",
+      "maternal care",
       "free medicine",
-      "health center",
     ],
     office: {
       name: "Municipal Health Office",
@@ -143,14 +147,15 @@ export const communityServices: GovernmentService[] = [
     category: "social",
     description:
       "Pagsanjan's Office for Senior Citizens Affairs (OSCA) issues senior citizen IDs to qualified Filipino residents aged 60 and above. The requirements below cover a first-time ID application; replacement IDs and assistance programs have separate procedures.",
-    aliases: [
+    aliases: ["osca", "senior id", "ra 9994"],
+    relatedSearches: [
       "senior citizen assistance",
+      "senior assistance",
       "tulong sa nakatatanda",
-      "osca",
-      "senior id",
       "senior citizen discount",
       "seniors assistance",
-      "ra 9994",
+      "replacement senior id",
+      "replace senior id",
     ],
     office: {
       name: "Office for Senior Citizens Affairs (OSCA) — MSWDO",

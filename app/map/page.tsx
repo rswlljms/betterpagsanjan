@@ -74,7 +74,7 @@ export default function MapPage() {
             </Link>
             <p className="text-muted tabular-nums">
               {civicLocations.length} locations · {mappable.length} pinned ·{" "}
-              {verifiedTotal} verified
+              {verifiedTotal} verified facilities · All pins approximate
             </p>
           </div>
         </Container>

@@ -19,6 +19,7 @@ export type AskAnswer =
       kind: "pages";
       matches: SearchRecord[];
       possible: boolean;
+      outOfScope?: boolean;
       emergency: boolean;
     };
 
@@ -74,7 +75,8 @@ function requestedSection(query: string): AskSection {
 
 export function answerQuestion(query: string, previous?: AskAnswer): AskAnswer {
   const result = findAskMatches(query);
-  if (result.emergency) return { kind: "pages", ...result };
+  if (result.emergency || result.outOfScope)
+    return { kind: "pages", ...result };
 
   const feeOnly = isAskFeeQuestion(query);
   let section = feeOnly ? "fees" : requestedSection(query);

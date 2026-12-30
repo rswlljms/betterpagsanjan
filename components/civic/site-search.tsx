@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowRight,
   ChevronDown,
@@ -23,7 +23,8 @@ import {
 } from "@/data/emergency/contacts";
 import { isEmergencyQuery } from "@/lib/ask";
 import type { SearchRecord, SearchResultType } from "@/lib/search";
-import { highlightSegments, searchRecords } from "@/lib/search-match";
+import { HighlightedText } from "./highlighted-text";
+import { searchRecords } from "@/lib/search-match";
 import { cn } from "@/lib/utils";
 
 interface SiteSearchProps {
@@ -51,6 +52,13 @@ const typeConfigs: TypeConfig[] = [
     label: "Offices",
     singular: "Office",
     description: "Municipal departments, functions and office contacts.",
+    badgeVariant: "accent",
+  },
+  {
+    id: "official",
+    label: "Public officials",
+    singular: "Public official",
+    description: "Names, positions and sources in the government directory.",
     badgeVariant: "accent",
   },
   {
@@ -137,31 +145,14 @@ const exampleQuestions = [
 
 const BATCH_SIZE = 15;
 
+function isVerified(record: SearchRecord) {
+  return !record.held && record.verification?.status === "verified";
+}
+
 const emergencyHotlines = [
   verifiedEmergencyContacts.find((contact) => contact.id === "mdrrmo-opcen"),
   verifiedEmergencyContacts.find((contact) => contact.id === "bfp-pagsanjan"),
 ].filter((contact): contact is NonNullable<typeof contact> => Boolean(contact));
-
-function HighlightedText({ text, query }: { text: string; query: string }) {
-  if (!query.trim()) return <>{text}</>;
-  const segments = highlightSegments(text, query);
-  return (
-    <>
-      {segments.map((segment, index) =>
-        segment.match ? (
-          <mark
-            key={index}
-            className="rounded-[3px] bg-[#ffdf83]/75 px-0.5 text-ink"
-          >
-            {segment.text}
-          </mark>
-        ) : (
-          <span key={index}>{segment.text}</span>
-        ),
-      )}
-    </>
-  );
-}
 
 /**
  * URL-synced site-wide civic search aligned with BetterPagsanjan's editorial
@@ -170,7 +161,6 @@ function HighlightedText({ text, query }: { text: string; query: string }) {
  * pointer press and hover micro-interactions use `--ease-out` under 180ms.
  */
 export function SiteSearch({ records }: SiteSearchProps) {
-  const router = useRouter();
   const params = useSearchParams();
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
@@ -184,7 +174,6 @@ export function SiteSearch({ records }: SiteSearchProps) {
   const [type, setType] = useState(typeParam);
   const [status, setStatus] = useState(statusParam);
   const [shown, setShown] = useState(BATCH_SIZE);
-  const [activeIndex, setActiveIndex] = useState(-1);
   const [inputFocused, setInputFocused] = useState(false);
 
   useEffect(() => {
@@ -192,7 +181,6 @@ export function SiteSearch({ records }: SiteSearchProps) {
     setType(typeParam);
     setStatus(statusParam);
     setShown(BATCH_SIZE);
-    setActiveIndex(-1);
   }, [queryParam, typeParam, statusParam]);
 
   function update(next: { q?: string; type?: string; status?: string }) {
@@ -205,7 +193,6 @@ export function SiteSearch({ records }: SiteSearchProps) {
     setType(merged.type);
     setStatus(merged.status);
     setShown(BATCH_SIZE);
-    setActiveIndex(-1);
 
     const url = new URL(window.location.href);
     if (merged.q) url.searchParams.set("q", merged.q);
@@ -244,12 +231,7 @@ export function SiteSearch({ records }: SiteSearchProps) {
 
   // Pool narrowed only by verification status (used for per-type counts & recovery).
   const statusPool = useMemo(
-    () =>
-      status === "verified"
-        ? queryPool.filter(
-            (record) => record.verification?.status === "verified",
-          )
-        : queryPool,
+    () => (status === "verified" ? queryPool.filter(isVerified) : queryPool),
     [queryPool, status],
   );
 
@@ -265,8 +247,7 @@ export function SiteSearch({ records }: SiteSearchProps) {
     const scoped = type
       ? queryPool.filter((record) => record.type === type)
       : queryPool;
-    return scoped.filter((record) => record.verification?.status === "verified")
-      .length;
+    return scoped.filter(isVerified).length;
   }, [queryPool, type]);
 
   const results = useMemo(
@@ -313,7 +294,7 @@ export function SiteSearch({ records }: SiteSearchProps) {
     ? typeById.get(type as SearchResultType)
     : undefined;
 
-  // Global `/` shortcut to focus search and 0ms keyboard list navigation.
+  // Keep the search shortcut out of editable controls.
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
       const target = event.target as HTMLElement | null;
@@ -335,48 +316,15 @@ export function SiteSearch({ records }: SiteSearchProps) {
         inputRef.current?.select();
         return;
       }
-
-      if (
-        !filtering ||
-        visibleResults.length === 0 ||
-        target !== inputRef.current ||
-        event.defaultPrevented ||
-        event.isComposing ||
-        event.metaKey ||
-        event.ctrlKey ||
-        event.altKey ||
-        event.shiftKey
-      )
-        return;
-
-      if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-        event.preventDefault();
-        const count = visibleResults.length;
-        const down = event.key === "ArrowDown";
-        setActiveIndex((prev) =>
-          down ? (prev + 1) % count : prev <= 0 ? count - 1 : prev - 1,
-        );
-      } else if (event.key === "Enter" && activeIndex >= 0) {
-        const chosen = visibleResults[activeIndex];
-        if (chosen) {
-          event.preventDefault();
-          router.push(chosen.href);
-        }
-      }
     }
-
     document.addEventListener("keydown", onKeyDown);
     return () => document.removeEventListener("keydown", onKeyDown);
-  }, [filtering, visibleResults, activeIndex, router]);
+  }, []);
 
-  useLayoutEffect(() => {
-    if (activeIndex < 0 || document.activeElement !== inputRef.current) return;
-    listRef.current?.children[activeIndex]?.scrollIntoView({
-      block: "nearest",
-      inline: "nearest",
-      behavior: "instant",
-    });
-  }, [activeIndex]);
+  function focusResult(index: number) {
+    if (index < 0) inputRef.current?.focus();
+    else listRef.current?.children[index]?.querySelector("a")?.focus();
+  }
 
   return (
     <div>
@@ -408,7 +356,20 @@ export function SiteSearch({ records }: SiteSearchProps) {
             onFocus={() => setInputFocused(true)}
             onBlur={() => setInputFocused(false)}
             onKeyDown={(event) => {
-              if (event.key === "Escape") {
+              if (
+                visibleResults.length &&
+                !event.nativeEvent.isComposing &&
+                !event.altKey &&
+                !event.ctrlKey &&
+                !event.metaKey &&
+                !event.shiftKey &&
+                (event.key === "ArrowDown" || event.key === "ArrowUp")
+              ) {
+                event.preventDefault();
+                focusResult(
+                  event.key === "ArrowDown" ? 0 : visibleResults.length - 1,
+                );
+              } else if (event.key === "Escape") {
                 if (query) {
                   event.preventDefault();
                   update({ q: "" });
@@ -731,7 +692,6 @@ export function SiteSearch({ records }: SiteSearchProps) {
           >
             {visibleResults.map((record, index) => {
               const config = typeById.get(record.type);
-              const isKbActive = index === activeIndex;
               return (
                 <li
                   key={record.id}
@@ -740,18 +700,40 @@ export function SiteSearch({ records }: SiteSearchProps) {
                   <Link
                     href={record.href}
                     prefetch={false}
-                    className={cn(
-                      "group -mx-2 grid gap-2 rounded-lg px-2 py-4 sm:grid-cols-[13rem_minmax(0,1fr)] sm:gap-8 sm:py-5 lg:grid-cols-[16rem_minmax(0,1fr)]",
-                      isKbActive
-                        ? "bg-primary-50/75 ring-2 ring-inset ring-link/30 transition-none"
-                        : "transition-[background-color,scale] duration-150 ease-[var(--ease-out)] hover:bg-surface/80 active:bg-surface motion-safe:active:opacity-100 motion-safe:active:scale-[0.995]",
-                    )}
+                    onKeyDown={(event) => {
+                      if (
+                        event.altKey ||
+                        event.ctrlKey ||
+                        event.metaKey ||
+                        event.shiftKey
+                      )
+                        return;
+                      if (
+                        event.key === "Escape" ||
+                        event.key === "ArrowUp" ||
+                        event.key === "ArrowDown"
+                      ) {
+                        event.preventDefault();
+                        focusResult(
+                          event.key === "Escape"
+                            ? -1
+                            : event.key === "ArrowUp"
+                              ? index - 1
+                              : (index + 1) % visibleResults.length,
+                        );
+                      }
+                    }}
+                    className="group -mx-2 grid gap-2 rounded-lg px-2 py-4 transition-[background-color,scale] duration-150 ease-[var(--ease-out)] hover:bg-surface/80 focus-visible:bg-primary-50 active:bg-surface motion-safe:active:scale-[0.995] sm:grid-cols-[13rem_minmax(0,1fr)] sm:gap-8 sm:py-5 lg:grid-cols-[16rem_minmax(0,1fr)]"
                   >
                     <div className="flex flex-wrap items-center gap-2 sm:flex-col sm:items-start sm:gap-2">
                       <Badge variant={config?.badgeVariant ?? "neutral"}>
                         {record.badge ?? config?.singular ?? record.type}
                       </Badge>
-                      {record.verification ? (
+                      {record.held ? (
+                        <Badge variant="warning">
+                          Possible match, unconfirmed
+                        </Badge>
+                      ) : record.verification ? (
                         <VerificationBadge verification={record.verification} />
                       ) : null}
                     </div>

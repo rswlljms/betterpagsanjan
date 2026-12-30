@@ -24,6 +24,17 @@ export const emergencyKeywords = [
   "rescue",
   "ambulance",
   "ambulansya",
+  "ambulansiya",
+  "accident",
+  "accidents",
+  "aksidente",
+  "naaksidente",
+  "saklolo",
+  "sagip",
+  "drowning",
+  "nalulunod",
+  "nabangga",
+  "nasagasaan",
   "sunog",
   "pulis",
   "bumbero",
@@ -62,7 +73,13 @@ export function resolveLlmModel(
 export function isEmergencyQuery(query: string): boolean {
   // Match whole words so "bahay" (house) doesn't trigger "baha" (flood).
   const words = query.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
-  return words.some((word) => emergencyKeywords.includes(word));
+  return (
+    words.some((word) => emergencyKeywords.includes(word)) ||
+    /^(?:tulong(?: po)?|help me)(?: please)?$/.test(words.join(" ")) ||
+    /\b(?:can(?:not|['’]?t) breathe|hirap huminga|walang malay|burning (?:house|building))\b/i.test(
+      query,
+    )
+  );
 }
 
 export type AskSection = "overview" | "requirements" | "steps" | "fees";
@@ -83,6 +100,16 @@ export function canSummarize(
   ) {
     return false;
   }
+  // Keep conditions attached to their original items in the local checklist.
+  if (
+    section === "requirements" &&
+    service.requirements?.some((item) =>
+      /\b(if|when|depending|applicable|for children|for buildings)\b/i.test(
+        item,
+      ),
+    )
+  )
+    return false;
   if (section === "overview") return Boolean(service.description.trim());
   return (
     service[section]?.some((item) =>

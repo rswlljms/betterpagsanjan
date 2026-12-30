@@ -5,38 +5,28 @@ import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowRight,
-  BadgeCheck,
-  BriefcaseBusiness,
   Building2,
   ClipboardList,
   Compass,
-  HandHeart,
-  HeartPulse,
-  House,
-  ReceiptText,
   Search,
   SearchX,
   Wallet,
   X,
-  type LucideIcon,
 } from "lucide-react";
 import { EmptyState } from "@/components/civic/empty-state";
 import { VerificationBadge } from "@/components/civic/verification-badge";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { FilterSelect } from "@/components/ui/filter-select";
-import { formatPesos } from "@/lib/format";
-import { highlightSegments, searchServices } from "@/lib/search-match";
+import { serviceFeeLabel } from "@/lib/format";
+import { categoryIcons } from "./service-icons";
+import { HighlightedText } from "./highlighted-text";
+import {
+  searchServices,
+  searchTerms,
+  isRelatedSearch,
+} from "@/lib/search-match";
 import type { GovernmentService, ServiceCategory } from "@/types/civic";
-
-const categoryIcons: Record<string, LucideIcon> = {
-  business: BriefcaseBusiness,
-  "civil-registry": BadgeCheck,
-  taxation: ReceiptText,
-  health: HeartPulse,
-  social: HandHeart,
-  barangay: House,
-};
 
 interface ServiceFinderProps {
   services: GovernmentService[];
@@ -65,41 +55,6 @@ function UrlFilterSync({
   return null;
 }
 
-function HighlightedText({ text, query }: { text: string; query: string }) {
-  if (!query.trim()) return <>{text}</>;
-  const segments = highlightSegments(text, query);
-  return (
-    <>
-      {segments.map((segment, index) =>
-        segment.match ? (
-          <mark
-            key={index}
-            className="rounded-[3px] bg-[#ffdf83]/75 px-0.5 text-ink"
-          >
-            {segment.text}
-          </mark>
-        ) : (
-          <span key={index}>{segment.text}</span>
-        ),
-      )}
-    </>
-  );
-}
-
-function serviceFeeLabel(service: GovernmentService): string | null {
-  if (service.verification.status !== "verified" || !service.fees?.length) {
-    return null;
-  }
-  const amounts = service.fees
-    .map((fee) => fee.amount)
-    .filter((amount): amount is number => typeof amount === "number");
-  if (amounts.length === service.fees.length) {
-    const total = amounts.reduce((sum, value) => sum + value, 0);
-    return total === 0 ? "No fee (per charter)" : `Fee: ${formatPesos(total)}`;
-  }
-  return "Assessed fee";
-}
-
 function ServiceLedgerRow({
   service,
   categoryName,
@@ -110,8 +65,9 @@ function ServiceLedgerRow({
   query: string;
 }) {
   const Icon = categoryIcons[service.category] ?? ClipboardList;
-  const feeLabel = serviceFeeLabel(service);
-  const requirementCount = service.requirements?.length ?? 0;
+  const related = isRelatedSearch(service, searchTerms(query));
+  const feeLabel = !related && serviceFeeLabel(service);
+  const requirementCount = related ? 0 : (service.requirements?.length ?? 0);
 
   return (
     <li>
@@ -150,6 +106,7 @@ function ServiceLedgerRow({
           </p>
 
           <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs text-muted sm:text-sm">
+            {related && <Badge variant="warning">Related guide only</Badge>}
             {service.office ? (
               <span className="inline-flex items-center gap-1.5 text-ink">
                 <Building2 className="size-4 shrink-0 text-link" aria-hidden />

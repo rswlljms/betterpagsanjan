@@ -14,6 +14,7 @@ import {
 import { getBarangayZonalInfo } from "../data/zonal-values/pagsanjan";
 import { getConsultationStatus } from "../data/consultations";
 import { services } from "../data/services";
+import { officials } from "../data/government/officials";
 import { sources } from "../data/sources";
 import {
   emergencyContacts,
@@ -44,7 +45,6 @@ const questions = [
   ["I need a birth certificate.", "birth-certificate"],
   ["Where can I pay real property tax?", "real-property-tax"],
   ["What documents do I need for a barangay clearance?", "barangay-clearance"],
-  ["How can I apply for senior citizen assistance?", "senior-citizen-id"],
   ["Paano kumuha ng birth certificate?", "birth-certificate"],
   ["Saan magbabayad ng amilyar?", "real-property-tax"],
   ["Sertipiko ng kapanganakan", "birth-certificate"],
@@ -74,6 +74,12 @@ assert.equal(findBarangays("  BINAN ", "Urban").results[0]?.name, "Biñan");
 assert.equal(findBarangays("Biñan", "Rural").hiddenByFilter, true);
 assert.equal(findBarangays("0403419002", "").results[0]?.slug, "binan");
 assert.equal(findBarangays("Poblacion II", "").results[0]?.slug, "barangay-ii");
+for (const query of ["Barangay I", "Brgy. I", "Poblacion I"]) {
+  assert.deepEqual(
+    findBarangays(query, "").results.map((row) => row.slug),
+    ["barangay-i"],
+  );
+}
 assert.deepEqual(findBarangays("0403419999", ""), {
   results: [],
   hiddenByFilter: false,
@@ -120,6 +126,44 @@ for (const [query, slug] of questions) {
   assert.equal(guide.slug, slug, query);
 }
 
+for (const [query, slug] of [
+  ["Magkano ang CENOMAR", "marriage-certificate"],
+  ["How much is a PSA birth certificate?", "birth-certificate"],
+  ["PSA sertipiko ng kapanganakan", "birth-certificate"],
+  ["marriage registration requirements", "marriage-certificate"],
+  ["death registration requirements", "death-certificate"],
+  ["Vaccination requirements", "health-services"],
+  ["How can I apply for senior citizen assistance?", "senior-citizen-id"],
+]) {
+  const answer = answerQuestion(query);
+  assert.ok(
+    answer.kind === "pages" && answer.outOfScope && answer.possible,
+    query,
+  );
+  assert.equal(answer.matches[0].href, `/services/${slug}`);
+  assert.equal(searchServices(services, query)[0]?.slug, slug, query);
+}
+for (const person of officials) {
+  const expected = `/government#official-${person.id}`;
+  assert.equal(searchRecords(searchIndex, person.name)[0]?.href, expected);
+  assert.equal(findAskMatches(person.name).matches[0]?.href, expected);
+}
+for (const [query, expected] of [
+  ["BIR", "/barangays/zonal-values"],
+  ["Barangay I", "/barangays/barangay-i"],
+  ["Barangay II", "/barangays/barangay-ii"],
+  ["Poblacion II", "/barangays/barangay-ii"],
+  ["09-2026", "/ordinances/municipal-ordinance-no-09-2026"],
+]) {
+  assert.equal(searchRecords(searchIndex, query)[0]?.href, expected, query);
+  assert.equal(findAskMatches(query).matches[0]?.href, expected, query);
+}
+assert.deepEqual(searchRecords(searchIndex, "resolution 23-2026"), []);
+assert.deepEqual(findAskMatches("resolution 23-2026").matches, []);
+assert.equal(
+  searchRecords(searchIndex, "Layugan Multi-Purpose 2027")[0]?.held,
+  true,
+);
 // The widget and full page use the same local lookup and guided follow-ups.
 const permits = answerQuestion("business permit");
 assert.ok(permits.kind === "choices");
@@ -265,8 +309,20 @@ assert.equal(resolveLlmModel("gemini-3.6-flash", false), "gemini-3.6-flash");
 assert.equal(resolveLlmModel("gemini-2.5-flash", true), "gemini-2.5-flash");
 
 // Weather observation time is always interpreted in Asia/Manila even on non-PHT hosts.
-assert.equal(observedAt("2026-12-21T14:00"), "2:00 PM PHT");
-assert.equal(observedAt("2026-12-21T06:00:00Z"), "2:00 PM PHT");
+const observation = Date.parse("2026-12-21T06:00:00Z");
+assert.equal(
+  observedAt("2026-12-21T14:00", observation),
+  "Live · as of 2:00 PM PHT",
+);
+assert.equal(
+  observedAt("2026-12-21T06:00:00Z", observation),
+  "Live · as of 2:00 PM PHT",
+);
+assert.match(
+  observedAt("2026-12-21T14:00", observation + 3_600_000),
+  /^Older observation .*2026/,
+);
+assert.doesNotMatch(observedAt("invalid", observation), /Live/);
 
 // Consultation windows follow Asia/Manila (+08:00) calendar days.
 const sampleConsultation = { opensAt: "2026-10-10", closesAt: "2026-10-15" };
@@ -419,6 +475,33 @@ assert.equal(matchedZonalEntries, 80);
 assert.equal(unsplitPoblacionBarangays, 2);
 
 assert.equal(findZonalEntries(new URLSearchParams()).entries.length, 113);
+for (const [key, value] of [
+  ["residential", "RR"],
+  ["commercial", "CR"],
+  ["industrial", "I"],
+  ["general-purpose", "GP"],
+  ["a1,a50", "agricultural"],
+  ["a1-a50", "agricultural"],
+  ["a1", "A1"],
+  ["a50", "A50"],
+]) {
+  const result = findZonalEntries(new URLSearchParams({ class: key }));
+  assert.equal(result.filters.classFilter, value);
+  assert.ok(result.entries.length > 0);
+  assert.ok(
+    result.entries.every((entry) =>
+      value === "agricultural"
+        ? entry.landGroup === "agricultural"
+        : entry.classification === value,
+    ),
+  );
+}
+for (const key of ["constructor", "__proto__", "unknown"]) {
+  assert.equal(
+    findZonalEntries(new URLSearchParams({ class: key })).entries.length,
+    113,
+  );
+}
 assert.equal(
   findZonalEntries(new URLSearchParams("barangay=anibong&class=CR")).entries
     .length,
@@ -491,8 +574,15 @@ for (const query of [
   "Binaha",
   "Emergency911",
   "Lindol",
+  "Saklolo!",
+  "Tulong po!",
+  "Tulong po, may aksidente",
+  "May aksidente po",
+  "Car accident",
+  "Hirap huminga",
 ]) {
   assert.equal(searchRecords(searchIndex, query)[0]?.href, "/emergency");
+  assert.equal(findAskMatches(query).emergency, true);
 }
 
 const mixed = emergencyMatches("Fire safety fee for business permit");
@@ -502,6 +592,8 @@ assert.ok(
   mixed.slice(1).every((record) => record.verification?.status === "verified"),
 );
 assert.equal(isEmergencyQuery("Building permit para sa bahay"), false);
+assert.equal(isEmergencyQuery("Tulong sa nakatatanda"), false);
+assert.equal(isEmergencyQuery("Help me find a certificate"), false);
 assert.equal(isEmergencyQuery("Baha! Emergency?"), true);
 assert.equal(isEmergencyQuery("Tumawag sa 911."), true);
 

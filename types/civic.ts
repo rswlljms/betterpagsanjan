@@ -66,6 +66,8 @@ export interface GovernmentService {
   description: string;
   /** Plain-language synonyms used by search. */
   aliases?: string[];
+  /** Related procedures outside this guide's verified scope. */
+  relatedSearches?: string[];
   office?: OfficeInfo;
   eligibility?: string[];
   requirements?: string[];
@@ -455,9 +457,11 @@ export interface CivicLocation {
   category: CivicLocationCategory;
   description?: string;
   address?: string;
-  /** Coordinates only when confirmed from an authoritative source. Never guessed. */
+  /** Approximate coordinates. Verification describes the facility, not the pin. */
   latitude?: number;
   longitude?: number;
+  /** Contributor pin when different from the facility source. */
+  pinSourceUrl?: string;
   /** OpenStreetMap link, built from coordinates when available. */
   osmUrl?: string;
   verification: Verification;

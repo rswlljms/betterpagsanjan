@@ -1,7 +1,9 @@
+import { proposalDatasets } from "@/data/projects/proposals";
 import { barangays } from "@/data/barangays/barangays";
 import { announcements } from "@/data/announcements";
 import { consultations } from "@/data/consultations";
 import { offices } from "@/data/government/offices";
+import { officials } from "@/data/government/officials";
 import { reportingCategories } from "@/data/reporting";
 import { legislativeDocuments } from "@/data/legislative/documents";
 import { civicLocations } from "@/data/locations/locations";
@@ -22,6 +24,7 @@ export {
 export type SearchResultType =
   | "service"
   | "office"
+  | "official"
   | "barangay"
   | "legislative"
   | "project"
@@ -38,6 +41,8 @@ export interface SearchRecord {
   href: string;
   keywords: string[];
   badge?: string;
+  documentNumber?: string;
+  held?: boolean;
   /** Quiet factual context line shown under the snippet (e.g. office, ordinance no.). */
   meta?: string;
   verification?: Pick<Verification, "status" | "verifiedAt">;
@@ -385,6 +390,7 @@ export const searchIndex: SearchRecord[] = [
       href: `/services/${service.slug}`,
       keywords: [
         ...(service.aliases ?? []),
+        ...(service.relatedSearches ?? []),
         category?.name ?? "",
         service.office?.name ?? "",
       ].filter(Boolean),
@@ -410,6 +416,19 @@ export const searchIndex: SearchRecord[] = [
     keywords: [office.group.replace("-", " "), ...(office.services ?? [])],
     badge: "Government office",
   })),
+  ...officials.map((person): SearchRecord => ({
+    id: `official-${person.id}`,
+    title: person.name,
+    type: "official",
+    href: `/government#official-${person.id}`,
+    description: person.position,
+    keywords: [person.position, person.id],
+    verification: { status: "verified", verifiedAt: person.verifiedAt },
+    meta:
+      person.id === "mayor" && person.note
+        ? "Sources differ. Check the directory note."
+        : undefined,
+  })),
   ...barangays.map((barangay): SearchRecord => ({
     id: `barangay-${barangay.id}`,
     title: formatBarangayName(barangay.name),
@@ -431,6 +450,7 @@ export const searchIndex: SearchRecord[] = [
       doc.shortTitle ??
       (doc.number ? `${doc.number} — ${doc.title}` : doc.title),
     type: "legislative",
+    documentNumber: doc.number,
     description: doc.summary,
     href:
       doc.documentType === "ordinance"
@@ -458,7 +478,7 @@ export const searchIndex: SearchRecord[] = [
         type: "project",
         description: project.description,
         href: `/projects/${project.slug}`,
-        meta: `FY2027 · ${project.proposal.office ?? "DA FMR annex"}`,
+        meta: `FY2027 · ${project.proposal.office ?? proposalDatasets[project.proposal.dataset].short}`,
         verification: {
           status: project.verification.status,
           verifiedAt: project.verification.verifiedAt,
@@ -470,6 +490,7 @@ export const searchIndex: SearchRecord[] = [
           "NEP",
           "House Bill",
           "HB 10858",
+          proposalDatasets[project.proposal.dataset].short,
           project.proposal.program,
           project.proposal.pap ?? "",
           project.proposal.groupLabel,
@@ -479,6 +500,7 @@ export const searchIndex: SearchRecord[] = [
           project.implementingOffice ?? "",
         ].filter(Boolean),
         badge: "FY2027 proposal",
+        held: project.proposal.held,
       };
     }
 

@@ -17,11 +17,13 @@ import {
   SearchX,
   X,
 } from "lucide-react";
+import { revealRecord } from "./reveal-record";
 import { EmptyState } from "@/components/civic/empty-state";
 import { VerificationBadge } from "@/components/civic/verification-badge";
 import { Button } from "@/components/ui/button";
 import { FilterSelect } from "@/components/ui/filter-select";
 import { getOffice } from "@/data/government/offices";
+import { officials as roster } from "@/data/government/officials";
 import { site } from "@/data/site";
 import { getSource } from "@/data/sources";
 import { formatLongDate } from "@/lib/format";
@@ -150,18 +152,38 @@ export function GovernmentDirectory({ guides }: { guides: DirectoryGuide[] }) {
   const input = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const qParam = params.get("q") ?? "";
-    const filterParam = params.get("filter") ?? "";
-    if (qParam) setQuery(qParam);
-    if (
-      filterParam === "offices" ||
-      filterParam === "officials" ||
-      filterParam in officeGroups
-    ) {
-      setFilter(filterParam);
+    function syncDirectory() {
+      const { hash, search } = window.location;
+      const params = new URLSearchParams(search);
+      const q = params.get("q") ?? "";
+      const raw = params.get("filter") ?? "";
+      const filter =
+        raw === "offices" ||
+        raw === "officials" ||
+        Object.hasOwn(officeGroups, raw)
+          ? raw
+          : "";
+      const id = hash.slice(1);
+      const office = id.startsWith("office-") && getOffice(id.slice(7));
+      const official =
+        id.startsWith("official-") &&
+        roster.find((person) => person.id === id.slice(9));
+      let hidden = false;
+      if (office || official) {
+        const visible = findDirectoryEntries(q, filter, guides);
+        hidden = office
+          ? !visible.offices.some((row) => row.id === office.id)
+          : !!official &&
+            !visible.officials.some((row) => row.id === official.id);
+        revealRecord(id, hidden ? ["q", "filter"] : []);
+      }
+      setQuery(hidden ? "" : q);
+      setFilter(hidden ? "" : filter);
     }
-  }, []);
+    syncDirectory();
+    window.addEventListener("hashchange", syncDirectory);
+    return () => window.removeEventListener("hashchange", syncDirectory);
+  }, [guides]);
 
   function updateFilters(next: { query?: string; filter?: string }) {
     const nextQuery = next.query ?? query;
@@ -182,27 +204,6 @@ export function GovernmentDirectory({ guides }: { guides: DirectoryGuide[] }) {
     filter,
     guides,
   );
-
-  // Search and reporting links must reveal the office even after filtering.
-  useEffect(() => {
-    function revealOffice() {
-      const id = window.location.hash.slice(1);
-      if (!id.startsWith("office-") || !getOffice(id.slice(7))) return;
-      if (!document.getElementById(id)) {
-        setQuery("");
-        setFilter("");
-      }
-      requestAnimationFrame(() => {
-        const row = document.getElementById(id);
-        const details = row?.querySelector("details");
-        if (details) details.open = true;
-        row?.scrollIntoView({ block: "start" });
-      });
-    }
-    revealOffice();
-    window.addEventListener("hashchange", revealOffice);
-    return () => window.removeEventListener("hashchange", revealOffice);
-  }, []);
 
   return (
     <div className="min-w-0">
@@ -379,7 +380,12 @@ export function GovernmentDirectory({ guides }: { guides: DirectoryGuide[] }) {
           </div>
           <ul className="divide-y divide-line">
             {officials.map((official) => (
-              <li key={official.id} className="py-2">
+              <li
+                key={official.id}
+                id={"official-" + official.id}
+                tabIndex={-1}
+                className="py-2 target:bg-primary-50"
+              >
                 <details className="group">
                   <summary className={summaryStyle}>
                     <span>

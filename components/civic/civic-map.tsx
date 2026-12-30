@@ -69,7 +69,7 @@ export function CivicMap({
       ? {
           point: pin,
           title: pin.name,
-          subtitle: `${pin.category} · ${pin.verified ? "Verified" : "Pending verification"}`,
+          subtitle: `${pin.category} · ${pin.verified ? "Verified facility" : "Pending verification"} · Approximate pin`,
         }
       : activeBarangay
         ? {
@@ -159,7 +159,7 @@ export function CivicMap({
           {pin && (
             <button
               type="button"
-              aria-label={`${pin.name} (${pin.category}, ${pin.verified ? "verified" : "pending verification"})`}
+              aria-label={`${pin.name} (${pin.category}, ${pin.verified ? "verified facility, approximate pin" : "pending verification, approximate pin"})`}
               aria-pressed="true"
               onClick={() => setTouchPreviewSlug(null)}
               onPointerEnter={(event) => {
@@ -263,7 +263,9 @@ export function CivicMap({
                   <span className="text-muted">
                     {" "}
                     · {pin.category}
-                    {pin.verified ? " · Verified" : " · Verification pending"}
+                    {pin.verified
+                      ? " · Verified facility"
+                      : " · Verification pending"}
                     {pin.address ? ` · ${pin.address}` : ""}
                   </span>
                 </p>

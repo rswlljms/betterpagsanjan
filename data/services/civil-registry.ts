@@ -19,8 +19,13 @@ export const civilRegistryServices: GovernmentService[] = [
       "certified true copy of birth certificate",
       "local civil registry birth certificate",
       "lcr birth certificate",
-      "psa birth certificate",
       "birth record",
+    ],
+    relatedSearches: [
+      "psa birth",
+      "psa kapanganakan",
+      "birth registration",
+      "register birth",
     ],
     office: {
       name: "Local Civil Registry Office (Municipal Civil Registrar's Office)",
@@ -75,11 +80,14 @@ export const civilRegistryServices: GovernmentService[] = [
     category: "civil-registry",
     description:
       "The Local Civil Registry Office issues a certified true copy (CTC) of a marriage certificate registered in Pagsanjan. This guide covers the local copy; PSA-issued copies, marriage registration, and a Certificate of No Marriage (CENOMAR) follow separate procedures.",
-    aliases: [
-      "sertipiko ng kasal",
-      "certificate of marriage",
-      "psa marriage certificate",
+    aliases: ["sertipiko ng kasal", "certificate of marriage"],
+    relatedSearches: [
+      "psa marriage",
+      "psa kasal",
       "marriage registration",
+      "register marriage",
+      "marriage license",
+      "certificate of no marriage",
       "cenomar",
     ],
     office: {
@@ -133,11 +141,12 @@ export const civilRegistryServices: GovernmentService[] = [
     category: "civil-registry",
     description:
       "The Local Civil Registry Office issues a certified true copy (CTC) of a death certificate registered in Pagsanjan. This guide covers an existing local record; death registration and PSA-issued copies follow separate procedures.",
-    aliases: [
-      "sertipiko ng kamatayan",
-      "certificate of death",
-      "psa death certificate",
+    aliases: ["sertipiko ng kamatayan", "certificate of death"],
+    relatedSearches: [
+      "psa death",
+      "psa kamatayan",
       "death registration",
+      "register death",
     ],
     office: {
       name: "Local Civil Registry Office (Municipal Civil Registrar's Office)",
