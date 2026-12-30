@@ -23,7 +23,10 @@ try {
   });
   page.setDefaultTimeout(10000);
   const errors = [];
-  page.on("pageerror", (error) => errors.push(error.message));
+  function recordPageError(page, error) {
+    errors.push(`${page.url()}\n${error.stack ?? error.message}`);
+  }
+  page.on("pageerror", (error) => recordPageError(page, error));
   await page.route("https://**/*", (route) => route.abort());
   const observation = {
     time: "2000-01-01T11:30",
@@ -280,7 +283,7 @@ try {
     .waitFor();
 
   const offline = await browser.newPage({ baseURL, viewport });
-  offline.on("pageerror", (error) => errors.push(error.message));
+  offline.on("pageerror", (error) => recordPageError(offline, error));
   await offline.goto("/privacy");
   await offline.waitForFunction(
     () => navigator.serviceWorker.controller !== null,
