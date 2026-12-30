@@ -11,6 +11,8 @@ internal mechanics.
 
 ## [Unreleased]
 
+## [0.9.3] - 2026-12-30
+
 ### Changed
 
 - Refreshed 11 Pagsanjan DPWH contracts from BetterGov.PH’s DPWH API with
@@ -462,7 +464,8 @@ internal mechanics.
 - PWA foundation (web manifest, service worker, offline page)
 - SEO baseline (sitemap, robots, canonical URLs, Open Graph metadata)
 
-[Unreleased]: https://github.com/rswlljms/betterpagsanjan/compare/v0.9.2...HEAD
+[Unreleased]: https://github.com/rswlljms/betterpagsanjan/compare/v0.9.3...HEAD
+[0.9.3]: https://github.com/rswlljms/betterpagsanjan/compare/v0.9.2...v0.9.3
 [0.9.2]: https://github.com/rswlljms/betterpagsanjan/compare/v0.9.1...v0.9.2
 [0.9.1]: https://github.com/rswlljms/betterpagsanjan/compare/v0.9.0...v0.9.1
 [0.9.0]: https://github.com/rswlljms/betterpagsanjan/compare/v0.8.0...v0.9.0
