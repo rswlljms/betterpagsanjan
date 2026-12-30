@@ -13,6 +13,13 @@ internal mechanics.
 
 ### Fixed
 
+- Restored municipal PDFs for Appropriation Ordinance 04-2026, Municipal
+  Ordinance 11-2026 and Resolution 128-2026. Supplemental budget pages now
+  use the same document links as the ordinance directory.
+- The Local Government Code and disaster risk reduction law now open at
+  the relevant pages in Official Gazette PDFs. Two financial disclosures
+  uploaded in 2022 now flag limited archive access and link to Municipal
+  Hall contact details for copies.
 - The national emergency hotline now links to DILG CALABARZON’s Unified 911
   advisory. Project `25DH0012` links to the DPWH bidding documents hosted
   by InfraWatch.

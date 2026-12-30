@@ -337,12 +337,11 @@ It runs in CI and checks:
   at published precision;
 - unique procurement references, source rows, notice dates and amounts.
 
-`npm run check:links` is a **manual, report-only** audit of every URL cited in
-the civic data. It reports missing, blocked, and unreachable links with the
-records that use them, and never runs in CI — a government site being down or
-blocking bots must not fail a build. Review its findings by hand; add `--strict`
-to make missing or unreachable links exit non-zero. Its first run found 69
-reachable URLs, 8 that block automated requests, and 1 unreachable agency page.
+`npm run check:links` checks civic citations and lists the records that use
+each URL. It flags PDFs that redirect to a site's HTML homepage as missing.
+Review failures by hand. The audit runs outside CI because government sites
+can block automated requests. Add `--strict` to exit non-zero for missing or
+unreachable links and server errors. Blocked requests remain advisory.
 
 ## Project structure
 

@@ -39,21 +39,21 @@ export const sources: SourceRecord[] = [
     id: "ra-7160",
     name: "Local Government Code of 1991 (Republic Act No. 7160)",
     organization: "Official Gazette of the Republic of the Philippines",
-    url: "https://www.officialgazette.gov.ph/1991/10/10/republic-act-no-7160/",
+    url: "https://www.officialgazette.gov.ph/downloads/1991/10oct/19911010-RA-7160-CCA.pdf#page=184",
     sourceType: "statute",
     description:
-      "Defines the standard offices, functions, and powers of municipal governments in the Philippines, including business permitting and real property tax collection.",
-    accessedAt: LAST_CHECKED,
+      "Defines the powers and duties of local governments, including business permitting and real property tax collection. Section 443 lists municipal officials and offices (PDF page 184).",
+    accessedAt: "December 2026",
   },
   {
     id: "ra-10121",
     name: "Philippine Disaster Risk Reduction and Management Act of 2010 (Republic Act No. 10121)",
     organization: "Official Gazette of the Republic of the Philippines",
-    url: "https://www.officialgazette.gov.ph/2010/05/27/republic-act-no-10121/",
+    url: "https://www.officialgazette.gov.ph/downloads/2010/05may/20100527-RA-10121-GMA.pdf#page=22",
     sourceType: "statute",
     description:
-      "Requires every municipality to maintain a Disaster Risk Reduction and Management Office (MDRRMO).",
-    accessedAt: LAST_CHECKED,
+      "Section 12 requires every municipality to establish a Disaster Risk Reduction and Management Office (PDF page 22).",
+    accessedAt: "December 2026",
   },
   {
     id: "ra-9994",
@@ -111,7 +111,7 @@ export const sources: SourceRecord[] = [
     sourceType: "government",
     description:
       "Official statistics authority: censuses of population and geographic classifications.",
-    accessedAt: LAST_CHECKED,
+    accessedAt: "December 2026",
   },
   {
     id: "psa-psgc",
@@ -121,7 +121,7 @@ export const sources: SourceRecord[] = [
     sourceType: "government",
     description:
       "Official geographic code listing for Pagsanjan: barangays and official census population counts.",
-    accessedAt: LAST_CHECKED,
+    accessedAt: "December 2026",
   },
   unified911Source,
   {
@@ -140,7 +140,7 @@ export const sources: SourceRecord[] = [
     url: "https://pagsanjan.gov.ph",
     sourceType: "government",
     description:
-      "Earlier municipal website on the government-reserved .gov.ph domain. Still online and still the host of the 2022 Statement of Indebtedness, Payments and Balances and Statement of Receipts and Expenditures. The municipality's current official portal is pagsanjanlaguna.com.",
+      "The earlier municipal website listed two financial disclosures uploaded in 2022. We could not open the archive or the original images on December 30, 2026. The current municipal portal is pagsanjanlaguna.com.",
     accessedAt: "October 2026",
   },
   {
@@ -159,7 +159,7 @@ export const sources: SourceRecord[] = [
     url: "https://www.pagsanjanlaguna.com",
     sourceType: "government",
     description:
-      "Current official website of the Municipality of Pagsanjan, titled “Bayan ng Pagsanjan Laguna | Official Government Portal” and labeled “Official Portal” on its homepage (verified October 2026; re-checked December 2026). Runs the legislative information system: the searchable ordinance and resolution archive with official document PDFs, downloadable forms, the 2026 Citizen's Charter, the Executive and Legislative pages, municipal news, a site-wide emergency hotline directory, and a transparency seal. Content is stated to be in the public domain. Note: the portal uses a .com domain; the earlier .gov.ph site (pagsanjan.gov.ph) is still online as an archive of older disclosures.",
+      "The Municipality of Pagsanjan identifies this site as its official portal (verified October 2026, rechecked December 2026). It publishes searchable ordinances and resolutions with PDFs, downloadable forms, the 2026 Citizen's Charter, executive and legislative information, municipal news, emergency hotlines and a transparency seal. The portal states that its content is in the public domain. The municipality previously published financial disclosures on pagsanjan.gov.ph.",
     accessedAt: "December 2026",
   },
   {

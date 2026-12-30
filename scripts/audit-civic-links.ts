@@ -138,6 +138,21 @@ async function probe(url: string): Promise<ProbeResult> {
   for (const method of ["HEAD", "GET"] as const) {
     try {
       response = await request(url, method);
+      // The municipal portal redirects retired PDFs to its HTML homepage.
+      if (
+        response.ok &&
+        response.redirected &&
+        new URL(url).pathname.toLowerCase().endsWith(".pdf") &&
+        new URL(response.url).pathname === "/" &&
+        response.headers.get("content-type")?.startsWith("text/html")
+      ) {
+        await response.body?.cancel();
+        if (method === "HEAD") continue;
+        return {
+          status: "missing",
+          detail: `HTTP ${response.status} (PDF redirected to homepage)`,
+        };
+      }
       // Some official servers reject HEAD or return 5xx for it; retry with a
       // ranged GET before treating the link as broken.
       if (response.status >= 200 && response.status < 400) break;

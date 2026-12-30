@@ -193,6 +193,15 @@ export default async function TransparencyDetailPage({
                       : openDocumentLabel}
                     <ExternalLink className="size-4" aria-hidden />
                   </a>
+                  {source?.id === "pagsanjan-lgu-website" ? (
+                    <Link
+                      href="/government#municipal-hall"
+                      className={buttonStyles({ variant: "secondary" })}
+                    >
+                      Municipal Hall contact details
+                      <ArrowRight className="size-4" aria-hidden />
+                    </Link>
+                  ) : null}
                   {balanceSheet ? (
                     <a
                       href={coaPdfUrl(

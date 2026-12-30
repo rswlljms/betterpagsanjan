@@ -1,4 +1,4 @@
-import { LAST_CHECKED } from "@/data/sources";
+import { formatLongDate } from "@/lib/format";
 import type { LegislativeDocument } from "@/types/civic";
 
 /**
@@ -22,6 +22,7 @@ import type { LegislativeDocument } from "@/types/civic";
  * are indexed.
  */
 const SEED_VERIFICATION_SOURCE = "pagsanjan-legislative-portal" as const;
+const SEED_VERIFIED_AT = "2026-12-30";
 
 function seed(
   entry: Omit<LegislativeDocument, "verification" | "lastChecked"> & {
@@ -34,10 +35,10 @@ function seed(
       status: "verified",
       sourceId: SEED_VERIFICATION_SOURCE,
       sourceUrl: entry.sourceUrl,
-      verifiedAt: "2026-09",
+      verifiedAt: SEED_VERIFIED_AT,
       note: "Title, number, date, and authors as published on the Municipality of Pagsanjan legislative portal. Full text is in the linked official document PDF.",
     },
-    lastChecked: LAST_CHECKED,
+    lastChecked: formatLongDate(SEED_VERIFIED_AT),
   };
 }
 
@@ -62,7 +63,7 @@ const ordinances: LegislativeDocument[] = [
       "HON. DENNIS DALE V. GONZALES",
     ],
     sourceUrl:
-      "https://www.pagsanjanlaguna.com/uploads/documents/appropriation-ordinance-no-04-2026-1788329372.pdf",
+      "https://www.pagsanjanlaguna.com/uploads/documents/appropriation-ordinance-no-04-2026-1789612819.pdf",
   }),
   seed({
     id: "municipal-ordinance-no-11-2026",
@@ -79,7 +80,7 @@ const ordinances: LegislativeDocument[] = [
     year: "2026",
     authors: ["HON. RONIE S. LERON"],
     sourceUrl:
-      "https://www.pagsanjanlaguna.com/uploads/documents/municipal-ordinance-no-11-2026-1788329500.pdf",
+      "https://www.pagsanjanlaguna.com/uploads/documents/municipal-ordinance-no-11-2026-1789612883.pdf",
   }),
   seed({
     id: "municipal-ordinance-no-10-2026",
@@ -270,7 +271,7 @@ const resolutions: LegislativeDocument[] = [
     year: "2026",
     authors: ["HON. MELVIN B. MADRIAGA"],
     sourceUrl:
-      "https://www.pagsanjanlaguna.com/uploads/documents/resolution-no-128-2026-1788329694.pdf",
+      "https://www.pagsanjanlaguna.com/uploads/documents/resolution-no-128-2026-1789612938.pdf",
   }),
   seed({
     id: "kapasiyahan-blg-129-2026",
