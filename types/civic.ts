@@ -397,8 +397,9 @@ export interface TransparencyRecord {
   year?: string;
   municipalFinance?: MunicipalFinance;
   keywords?: string[];
-  /** Direct URL to the original official document. */
+  /** Direct document link, including site-relative paths for local copies. */
   documentUrl?: string;
+  /** Upstream document URL when BetterPagsanjan hosts a copy. */
   sourceUrl?: string;
   /**
    * Slug of the related ordinance/resolution detail page, when this record

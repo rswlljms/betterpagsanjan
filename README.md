@@ -153,6 +153,12 @@ COA audit opinions (2008–2025) and combined barangay finances (2010–2025)
 separately from municipal accounts. The financial information filter links
 to each annual breakdown at `/transparency/coa-<year>`. The same records
 appear in search and the `data` array of `/api/v1/transparency`.
+
+The 2020 debt statement and Q4 2021 receipts and expenditures statement
+use unaltered JPEGs in `public/images/disclosures/`. Resolve their
+`documentUrl` paths against the API origin. Each `sourceUrl` links to the
+archived scan and `verification.sourceUrl` links to the municipal listing.
+
 Only COA records include `municipalFinance`. Amount fields ending in `Php`
 are in pesos, including centavos when published. Treat `netResultPhp` as the
 reported figure. Expenses are positive costs and adjustments are signed.

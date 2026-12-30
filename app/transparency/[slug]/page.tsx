@@ -56,7 +56,7 @@ export async function generateMetadata({
 }
 
 function getHostname(url?: string): string | null {
-  if (!url) return null;
+  if (!url || url.startsWith("/")) return null;
   try {
     return new URL(url).hostname;
   } catch {
@@ -121,7 +121,7 @@ export default async function TransparencyDetailPage({
     documentFormat === "PDF"
       ? "Open original PDF"
       : documentFormat === "Image"
-        ? "Open original image"
+        ? "Open image"
         : documentFormat === "Web page"
           ? "Open official page"
           : "Open original document";
@@ -278,6 +278,19 @@ export default async function TransparencyDetailPage({
                         BetterGov.PH
                       </a>
                       . The official COA archive is linked below.
+                    </p>
+                  ) : isArchivedDisclosure && record.sourceUrl ? (
+                    <p className="w-full text-sm leading-relaxed text-muted">
+                      BetterPagsanjan hosts an unchanged copy of the{" "}
+                      <a
+                        href={record.sourceUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-medium text-link underline hover:text-primary-800"
+                      >
+                        original scan on the Internet Archive
+                      </a>
+                      .
                     </p>
                   ) : documentHost ? (
                     <span className="text-xs text-muted">

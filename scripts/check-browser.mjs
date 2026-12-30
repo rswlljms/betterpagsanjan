@@ -148,6 +148,16 @@ try {
     );
   }
 
+  for (const slug of ["sipb-2022", "sre-2022"]) {
+    await staticPage.goto(`/transparency/${slug}`);
+    const scan = staticPage.getByRole("link", { name: "Open image" });
+    const href = await scan.getAttribute("href");
+    assert.match(href, /^\/images\/disclosures\//);
+    const response = await staticPage.goto(href);
+    assert.equal(response.status(), 200);
+    assert.equal(response.headers()["content-type"], "image/jpeg");
+  }
+
   const offline = await browser.newPage({ baseURL, viewport });
   offline.on("pageerror", (error) => errors.push(error.message));
   await offline.goto("/privacy");

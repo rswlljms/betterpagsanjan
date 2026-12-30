@@ -12,6 +12,7 @@
  * `scripts/audit-civic-links.ts`, which is manual and report-only.
  */
 
+import { statSync } from "node:fs";
 import {
   ANNOUNCEMENT_STALE_AFTER_DAYS,
   announcements,
@@ -1138,7 +1139,21 @@ for (const record of transparencyRecords) {
   ) {
     error("transparency", `${context}: year must be four digits`);
   }
-  checkUrl(record.documentUrl, "transparency", context);
+  const { documentUrl } = record;
+  if (isNonEmptyString(documentUrl) && documentUrl.startsWith("/")) {
+    if (
+      !/^\/images\/disclosures\/[a-z0-9-]+\.jpg$/.test(documentUrl) ||
+      !statSync(`public${documentUrl}`, { throwIfNoEntry: false })?.isFile()
+    ) {
+      error(
+        "transparency",
+        `${context}: invalid or missing local scan ${documentUrl}`,
+      );
+    }
+    requireString(record.sourceUrl, "transparency", context, "sourceUrl");
+  } else {
+    checkUrl(documentUrl, "transparency", context);
+  }
   checkUrl(record.sourceUrl, "transparency", context);
   checkVerification(record, "transparency", context);
   checkDisplayDate(record.lastChecked, "transparency", context, "lastChecked");

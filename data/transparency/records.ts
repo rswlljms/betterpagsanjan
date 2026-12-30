@@ -79,7 +79,8 @@ export const transparencyRecords: TransparencyRecord[] = [
     description:
       "Pagsanjan’s debt statement reports payments and the outstanding loan balance as of December 31, 2020. The municipal treasurer issued it on March 14, 2022.",
     keywords: ["SIPB"],
-    documentUrl:
+    documentUrl: "/images/disclosures/sipb-2020.jpg",
+    sourceUrl:
       "https://web.archive.org/web/20220705053427if_/https://pagsanjan.gov.ph/wp-content/uploads/2022/03/SIPB-scaled.jpg",
   },
   {
@@ -91,7 +92,8 @@ export const transparencyRecords: TransparencyRecord[] = [
     description:
       "Pagsanjan’s statement for the fourth quarter of 2021 lists income, spending and closing cash balances.",
     keywords: ["SRE", "Q4 2021"],
-    documentUrl:
+    documentUrl: "/images/disclosures/sre-2021-q4.jpg",
+    sourceUrl:
       "https://web.archive.org/web/20220705053432if_/https://pagsanjan.gov.ph/wp-content/uploads/2022/03/SRE-scaled.jpg",
   },
   {
@@ -179,14 +181,16 @@ export type TransparencyDocumentFormat = "PDF" | "Image" | "Web page";
 
 /**
  * Derive a factual format label from a document URL's file extension so
- * visitors know whether an external link opens a PDF, image, or web page.
+ * visitors know whether a link opens a PDF, image, or web page.
  */
 export function getTransparencyDocumentFormat(
   url?: string,
 ): TransparencyDocumentFormat | null {
   if (!url) return null;
   try {
-    const pathname = new URL(url).pathname.toLowerCase();
+    const pathname = (
+      url.startsWith("/") ? url : new URL(url).pathname
+    ).toLowerCase();
     if (pathname.endsWith(".pdf")) return "PDF";
     if (/\.(jpe?g|png|webp)$/.test(pathname)) return "Image";
     return "Web page";
