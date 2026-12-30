@@ -1,5 +1,5 @@
 import { CivicNotice } from "@/components/civic/civic-notice";
-import { getSource, LAST_CHECKED } from "@/data/sources";
+import { getSource } from "@/data/sources";
 import type { Verification } from "@/types/civic";
 
 export function BarangaySources({
@@ -7,6 +7,7 @@ export function BarangaySources({
 }: {
   verification?: Verification;
 }) {
+  const psa = getSource("psa-psgc")!;
   return (
     <CivicNotice
       className="mt-8"
@@ -14,7 +15,7 @@ export function BarangaySources({
       links={[
         {
           label: "PSA barangay listing",
-          href: verification?.sourceUrl ?? getSource("psa-psgc")!.url!,
+          href: verification?.sourceUrl ?? psa.url!,
           external: true,
         },
         {
@@ -33,10 +34,10 @@ export function BarangaySources({
       ]}
     >
       <p>
-        Names, urban and rural classifications, and 2024 census counts come from
-        the Philippine Statistics Authority. Philippine Standard Geographic Code
-        (PSGC) numbers use the second quarter 2024 listing. Last checked in{" "}
-        {LAST_CHECKED}.
+        In {psa.accessedAt}, we checked all 16 names, geographic codes, urban
+        and rural classifications, and 2024 census counts against the Philippine
+        Statistics Authority (PSA) listing. The PSA lists Barangay I and
+        Barangay II. We add “Poblacion” to identify the town center.
       </p>
       <p>
         OpenStreetMap labels the two town center areas Uno and Dos. We matched

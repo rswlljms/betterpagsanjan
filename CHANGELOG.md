@@ -11,6 +11,11 @@ internal mechanics.
 
 ## [Unreleased]
 
+### Fixed
+
+- The barangay count now shows the date of the PSA listing. The directory
+  clarifies that BetterPagsanjan adds “Poblacion” to Barangay I and II.
+
 ## [0.9.2] - 2026-12-30
 
 ### Fixed

@@ -50,8 +50,8 @@ export const barangays: Barangay[] = [
       status: "verified",
       sourceId: "psa-psgc",
       sourceUrl: "https://psa.gov.ph/classification/psgc/barangays/0403419000",
-      verifiedAt: "2026-09-03",
-      note: "Barangay name per the PSA PSGC listing. The Municipal Hall location note is from the DTI CMCI LGU profile. 10-digit code per the PSGC Q2_2024 snapshot via the BetterGov classification mirror (PSA data).",
+      verifiedAt: "2026-12-30",
+      note: "The PSA lists Barangay I (0403419012). BetterPagsanjan adds “Poblacion” to identify the town center. The DTI CMCI municipal profile lists Municipal Hall in Poblacion I.",
     },
   },
   {
@@ -66,8 +66,8 @@ export const barangays: Barangay[] = [
       status: "verified",
       sourceId: "psa-psgc",
       sourceUrl: "https://psa.gov.ph/classification/psgc/barangays/0403419000",
-      verifiedAt: "2026-09-03",
-      note: "Barangay name per the PSA PSGC listing. 10-digit code per the PSGC Q2_2024 snapshot via the BetterGov classification mirror (PSA data).",
+      verifiedAt: "2026-12-30",
+      note: "The PSA lists Barangay II (0403419013). BetterPagsanjan adds “Poblacion” to identify the town center.",
     },
   },
   {

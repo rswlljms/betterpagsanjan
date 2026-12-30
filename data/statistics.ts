@@ -60,10 +60,10 @@ export const statistics: StatisticItem[] = [
     id: "barangays",
     label: "Barangays",
     value: "16",
-    year: "2026",
+    year: "2025",
     sourceId: "psa-psgc",
     sourceUrl: "https://psa.gov.ph/classification/psgc/barangays/0403419000",
-    note: "Count per the PSA listing, confirmed by 16 barangay records (codes 0403419001–0403419016) in the PSGC Q2_2024 snapshot via the BetterGov classification mirror.",
+    note: "The PSA lists 16 barangays as of July 31, 2025, with geographic codes 0403419001–0403419016.",
   },
   {
     id: "income-class",
