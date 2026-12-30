@@ -48,6 +48,9 @@ jobs:
       - name: Check assistant rate limiting
         run: npm run check:rate-limit
 
+      - name: Check snapshot review and apply
+        run: npm run check:sync
+
       - name: Check canonical URLs and 404s
         run: npm run check:seo
 
@@ -56,6 +59,9 @@ jobs:
 
       - name: Build
         run: npm run build
+
+      - name: Check production pages and offline emergency access
+        run: npm run check:browser
 
   commitlint:
     name: Commit messages

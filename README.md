@@ -32,6 +32,8 @@ npm run check:data       # validate civic data and source references
 npm run check:discovery  # test English and Filipino queries and emergency handling
 npm run check:rate-limit # verify the assistant's request limiter
 npm run check:seo        # verify canonical paths and 404 behaviour
+npm run check:sync       # exercise snapshot review in a temporary directory
+npm run check:browser    # after npm run build, using installed Google Chrome
 ```
 
 Set `NEXT_PUBLIC_SITE_URL` in production so canonical URLs, the sitemap, and
@@ -41,17 +43,19 @@ the robots file point at the real domain.
 
 See [DESIGN.md](DESIGN.md) for interaction patterns and visual tokens. The homepage shortcuts link directly to guides. Site search uses `/search?q=…&type=…` and Service Finder uses `/services?q=…&category=…`. Both use the local matcher in `lib/search-match.ts`. Search tries all terms first, keeps numeric identifiers strict and then tries meaningful terms and ranked suggestions. Office and location results link to the matching directory entry.
 
-The emergency directory, safety guides and emergency kit checklist work without JavaScript. Only verified contacts get call links. Older numbers stay separate and are hidden in print. The site does not store checklist selections.
+The emergency directory, safety guides and emergency kit checklist work without JavaScript. Only verified contacts get call links. Older numbers stay separate and are hidden in print. The site does not store checklist selections. The service worker serves cached emergency and fallback pages as static HTML so a missing JavaScript file cannot remove the call links. It skips navigations with query parameters.
+
+Search includes the public roster and links directly to the relevant directory entry. Arrow keys move focus to a result link. Escape returns to search. Document numbers match complete identifiers, with the original record first. Unconfirmed budget matches carry a warning and stay out of verified-only results. Without JavaScript, directories offer direct links to records, datasets or source documents.
 
 Ask uses the same local search and guided choices in the desktop widget and on `/ask`. Four shortcuts open common requests. All services reuses the tasks in `data/services/guide.ts`. Ambiguous requests prompt a choice, and follow-ups such as “How much?” use the selected guide. Emergency messages immediately show verified contacts. Questions and history stay in the page. Service checklists use browser checkboxes and print styles without submitting resident data.
 
-The assistant calls `POST /api/ask` only when a resident chooses a Gemini summary. The body contains `{ serviceId, section, language }` with a service ID from the data, one of `overview`, `requirements`, `steps` or `fees`, and `en` or `fil`. The server checks the guide’s verification, authoritative source, date and section before sending the public title and selected content to Gemini. Pending guides and weak matches have no AI action. Local results remain available during generation and on failure. Existing API clients can still send `{ message }` for deterministic lookup only. Mixed requests are rejected.
+The assistant calls `POST /api/ask` only when a resident chooses a Gemini summary. The body contains `{ serviceId, section, language }` with a service ID from the data, one of `overview`, `requirements`, `steps` or `fees`, and `en` or `fil`. The server checks the guide’s verification, authoritative source, date and section before sending the public title and selected content to Gemini. Conditional checklists stay local. Put related procedures outside the guide’s verified scope in `relatedSearches`. Ask labels those matches and withholds fees, requirements and summaries. Pending guides and weak matches have no AI action. Local results remain available during generation and on failure. Existing API clients can still send `{ message }` for deterministic lookup only. Mixed requests are rejected.
 
 Ask defaults to Gemini 3.5 Flash-Lite with minimal reasoning. A generation can retry a transient error once within an eight-second total timeout. Other models selected through `LLM_MODEL` retain the 25-second timeout. Residents can retry from the guide.
 
 Each server instance shares simultaneous requests for the same public guide section and language. It reuses complete, screened replies for up to an hour. A change to the model, source verification, title or section content forces a new summary. No questions, visitor identifiers or fallback responses are cached. A new server instance starts with an empty cache.
 
-To check live generation, start a fresh instance and request an English business permit overview and Filipino birth certificate requirements from the widget or `/ask`. Confirm both responses return `mode: "ai"` and show a complete summary. HTTP 200 also covers local fallback. When Gemini reports its public model version, the response includes `modelVersion` on both fresh and cached summaries. Check for `gemini-3.5-flash-lite` after deploying to Vercel. Repeat each request on that instance to check reuse. The automated checks use an offline provider stub.
+To check live generation, start a fresh instance and request an English business permit overview and Filipino senior citizen ID requirements from the widget or `/ask`. Confirm both responses return `mode: "ai"` and show a complete summary. HTTP 200 also covers local fallback. When Gemini reports its public model version, the response includes `modelVersion` on both fresh and cached summaries. Check for `gemini-3.5-flash-lite` after deploying to Vercel. Repeat each request on that instance to check reuse. The automated checks use an offline provider stub.
 
 On `/report`, residents can expand an issue to see the office, contact options, preparation tips and sources without JavaScript. Emergency and Municipal Hall calls stay available above the list. Pending guides ask residents to confirm the responsible office. BetterPagsanjan does not accept or forward reports.
 
@@ -71,8 +75,8 @@ never committed — only the documentation copy (`.env.example`) is tracked.
 
 ## Deployment
 
-The intended target is **Vercel** (AGENTS.md §9). Every page is prerendered at
-build time; only `/api/ask` and the read-only `/api/v1/*` routes run on demand.
+The intended target is **Vercel** (AGENTS.md §9). Pages and read-only
+`/api/v1/*` resources are prerendered. Only `/api/ask` runs on demand.
 The Next.js preset and its defaults are correct — no build or output directory
 overrides are needed.
 
@@ -106,8 +110,10 @@ tested for real. The deployment stays out of search results.
 5. Tag the release.
 
 Run `npm run lint`, `npm run typecheck`, `npm run check:data`,
-`npm run check:discovery`, `npm run check:rate-limit`, `npm run check:seo`, and `npm run build` before
-either stage.
+`npm run check:discovery`, `npm run check:rate-limit`, `npm run check:seo`,
+`npm run check:sync`, `npm run build` and `npm run check:browser` before either stage.
+The browser check uses Playwright with local Chrome and starts a temporary
+loopback server. It checks the production build, including offline access.
 
 The assistant's rate limit (`app/api/ask/route.ts`, `lib/rate-limit.ts`) keeps
 counters in module memory. That is a per-visitor limit on a single long-lived
@@ -279,7 +285,7 @@ and `npm run check:discovery` after review.
 
 `npm run sync:bettergov` (`scripts/sync-bettergov.ts`) is a manual, offline-capable
 review helper for BetterGov open-data snapshots covering Pagsanjan (`0403419000`).
-It never runs during Next.js builds, runtime rendering, or CI.
+Production data refreshes are manual. CI tests use temporary copies and a stubbed network response.
 
 ```bash
 npm run sync:bettergov -- --help
@@ -289,22 +295,24 @@ npm run sync:bettergov -- --dataset zonal-values --apply
 ```
 
 - **Dry-run by default:** Stages normalized JSON (`hgab-2027.staged.json`,
-  `zonal-values.staged.json`, `dpwh-status.staged.json`) and a Markdown diff
-  report (`sync-report.md`) in `--out-dir` (default `.sync-staging/`, ignored by
-  git and Prettier).
+  `zonal-values.staged.json`, `dpwh-status.staged.json`), a Markdown diff
+  (`sync-report.md`) and snapshot checksums (`sync-review.json`) in
+  `--out-dir` (default `.sync-staging/`, ignored by git and Prettier).
 - **Offline mode (`--input <dir>`):** Reads local `hgab-2027.json`,
   `zonal-0403419000.json`, and/or `dpwh-0403419000.json` exports without
   network requests.
 - **Strict validation:** Preserves `held: true` and `flags` on FY2027 NEP vs.
   House Bill 10858 proposals, percent-encodes `sourceAttachmentUrl`, keeps BIR
   DO 018-2020 `POBLACION` rows marked `unsplit-poblacion` (never splitting
-  Barangay I vs. Barangay II), logs `fy2026Count: 0` when DPWH has no FY2026
-  implementation contracts, and never invents amounts or overwrites
-  `data/projects/dpwh-records.json` with empty or fabricated rows.
-- **`--apply`:** Writes Prettier-formatted JSON to
-  `data/projects/proposals-records.json` and/or `data/zonal-values/records.json`
-  only after human review; follow with `npm run check:data` and
-  `npm run check:discovery`.
+  Barangay I vs. Barangay II) and rejects new proposals without a location.
+  The remote DPWH check reads only metadata and reports unknown counts.
+  Local DPWH counts require contract rows. DPWH stays report-only.
+- **Applying changes.** Inspect the staged files and verify their sources.
+  Run `--apply` with the same output directory and the dataset you reviewed.
+  This reads only staged snapshots, checks both staged and existing data
+  against the checksums and rejects removals. Stage and review again if
+  anything changed. Each file is replaced atomically after validation.
+  Run `npm run check:data` and `npm run check:discovery` before committing.
 
 ## Data integrity checks
 

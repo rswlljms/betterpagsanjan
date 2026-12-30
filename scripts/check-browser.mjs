@@ -1,0 +1,188 @@
+import assert from "node:assert/strict";
+import { createServer } from "node:http";
+import { once } from "node:events";
+import next from "next";
+import { chromium } from "playwright";
+
+// Run against the production output. Never connect to a deployed instance.
+const app = next({ dev: false, hostname: "127.0.0.1" });
+const server = createServer(app.getRequestHandler());
+const viewport = { width: 390, height: 844 };
+let browser;
+
+try {
+  browser = await chromium.launch({ channel: "chrome" });
+  await app.prepare();
+  server.listen(0, "127.0.0.1");
+  await once(server, "listening");
+  const baseURL = "http://127.0.0.1:" + server.address().port;
+  const page = await browser.newPage({
+    baseURL,
+    viewport,
+    serviceWorkers: "block",
+  });
+  page.setDefaultTimeout(10000);
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.route("https://**/*", (route) => route.abort());
+  const observation = {
+    time: "2000-01-01T11:30",
+    temperature_2m: 0,
+    apparent_temperature: 0,
+    relative_humidity_2m: 0,
+    wind_speed_10m: 0,
+    wind_direction_10m: 0,
+    visibility: 0,
+    weather_code: 999,
+  };
+  await page.route("https://api.open-meteo.com/**", (route) =>
+    route.fulfill({ json: { current: observation } }),
+  );
+  await page.goto("/");
+  await page.getByText("Weather unavailable").waitFor();
+  observation.weather_code = 0;
+  await page.getByRole("button", { name: "Try again" }).click();
+  await page.getByText(/Older observation .*2000/).waitFor();
+  await page.goto("/ask");
+  const question = page.locator("#ask-input");
+  await question.fill("Magkano ang CENOMAR?");
+  await question.press("Enter");
+  const answer = page.getByRole("region", { name: "Current answer" });
+  await answer.getByText("This guide covers a different service").waitFor();
+  assert.doesNotMatch(await answer.innerText(), /₱|Summarize with Gemini/);
+  await question.fill("Tulong po, may aksidente!");
+  await question.press("Enter");
+  await answer.locator('a[href="tel:911"]').waitFor();
+  await page.goto("/search?q=birth+certificate");
+  const input = page.locator("#site-search");
+  await input.press("ArrowDown");
+  assert.equal(
+    await page.locator("a:focus").getAttribute("href"),
+    "/services/birth-certificate",
+  );
+  await page.keyboard.press("Escape");
+  assert.equal(await page.locator(":focus").getAttribute("id"), "site-search");
+  await input.fill("Layugan Multi-Purpose 2027");
+  const held = page.locator('main a[href="/projects/prop-2027-dpwh-13189"]');
+  await held
+    .getByText("Possible match, unconfirmed", { exact: true })
+    .waitFor();
+  await page.selectOption('select[name="status"]', "verified");
+  await held.waitFor({ state: "detached" });
+  for (const [url, selector] of [
+    [
+      "/government?filter=officials#office-municipal-treasurer",
+      "#office-municipal-treasurer details[open]",
+    ],
+    [
+      "/government?filter=offices#official-sb-secretary",
+      "#official-sb-secretary details[open]",
+    ],
+    [
+      "/announcements?q=spes#pagsanjan-circular-energy-housing-moa",
+      "#pagsanjan-circular-energy-housing-moa[open]",
+    ],
+    [
+      "/map?category=government#location-binan-covered-court",
+      "#location-binan-covered-court",
+    ],
+  ]) {
+    await page.goto(url);
+    await page.waitForURL(
+      (current) =>
+        current.search === "" && current.hash === new URL(url, baseURL).hash,
+    );
+    await page.locator(selector).waitFor();
+  }
+  const budgetLink = page.locator(
+    '#location-binan-covered-court a[href*="budget.bettergov.ph"]',
+  );
+  assert.match(await budgetLink.innerText(), /BetterGov/i);
+  await page.getByText(/All pins are approximate/).waitFor();
+  await page.goto("/barangays/zonal-values?class=constructor");
+  await page.locator('select[name="class"]').waitFor();
+  await page.goto("/resolutions?q=23-2026");
+  await page.getByText("0 resolutions found").waitFor();
+  await page.goto("/ordinances?q=09-2026");
+  await page.locator("#ordinance-search").waitFor();
+  assert.equal(
+    await page
+      .locator('main li a[href^="/ordinances/"]')
+      .first()
+      .getAttribute("href"),
+    "/ordinances/municipal-ordinance-no-09-2026",
+  );
+  assert.deepEqual(errors, []);
+
+  const staticPage = await browser.newPage({
+    baseURL,
+    viewport,
+    javaScriptEnabled: false,
+  });
+  for (const [path, href] of [
+    ["/search?q=birth", "/services/birth-certificate"],
+    ["/projects", "/projects/"],
+    ["/ordinances", "/ordinances/"],
+    ["/resolutions", "/resolutions/"],
+    ["/transparency", "/transparency/coa-"],
+    ["/transparency/procurement", "/api/v1/procurement"],
+    ["/barangays/zonal-values", "/api/v1/zonal-values"],
+  ]) {
+    await staticPage.goto(path);
+    assert.ok(
+      await staticPage
+        .locator('main a[href^="' + href + '"]')
+        .first()
+        .isVisible(),
+      path,
+    );
+    assert.doesNotMatch(
+      await staticPage.locator("main").innerText(),
+      /Loading (content|records)/,
+    );
+  }
+
+  const offline = await browser.newPage({ baseURL, viewport });
+  offline.on("pageerror", (error) => errors.push(error.message));
+  await offline.goto("/privacy");
+  await offline.waitForFunction(
+    () => navigator.serviceWorker.controller !== null,
+  );
+  await offline.goto("/search?q=cache-regression");
+  await offline.locator("#site-search").waitFor();
+  await offline.goto("/services/birth-certificate");
+  await offline.waitForFunction(async () =>
+    Boolean(await caches.match("/services/birth-certificate")),
+  );
+  assert.equal(
+    await offline.evaluate(async () =>
+      Boolean(await caches.match("/search?q=cache-regression")),
+    ),
+    false,
+  );
+  await offline.context().setOffline(true);
+  for (const path of ["/uncached", "/offline", "/emergency"]) {
+    const response = await offline.goto(path);
+    assert.ok(response.fromServiceWorker(), path);
+    // Check after scripts have had a chance to replace the fallback HTML.
+    await offline.waitForLoadState("networkidle");
+    assert.equal(await offline.locator("script").count(), 0);
+    assert.ok(
+      await offline.locator('main a[href="tel:911"]').isVisible(),
+      path,
+    );
+    assert.ok(
+      (await offline.locator('main a[href^="tel:"]:visible').count()) > 1,
+      path,
+    );
+  }
+  assert.deepEqual(errors, []);
+  console.log("Production browser checks passed.");
+} catch (error) {
+  console.error(error);
+  process.exitCode = 1;
+} finally {
+  await browser?.close();
+  server.close();
+  await app.close();
+}
