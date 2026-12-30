@@ -11,15 +11,16 @@ internal mechanics.
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-30
+
 ### Added
 
-- Added an on-site suggestion and correction form at `/suggest` (backed by
-  server-side `POST /api/corrections` delivery) and linked it from
-  pending-verification notices and a full-width correction section on service
-  guides, emergency contacts, the government directory, civic map, reporting
-  guide, barangay profiles, public consultations, and the source registry.
-  Residents can see who reviews their suggestions and which details may
-  appear in the guide. No GitHub account is needed.
+- Residents can now suggest corrections, share official sources, or propose
+  improvements at `/suggest` without an account. Correction links on civic
+  pages fill in the topic and page for you.
+- BetterPagsanjan volunteers review suggestions privately. The form gives
+  you a reference number and explains which verified details may appear
+  in the guide. Submissions do not go to the Municipality of Pagsanjan.
 
 ### Fixed
 
@@ -480,7 +481,8 @@ internal mechanics.
 - PWA foundation (web manifest, service worker, offline page)
 - SEO baseline (sitemap, robots, canonical URLs, Open Graph metadata)
 
-[Unreleased]: https://github.com/rswlljms/betterpagsanjan/compare/v0.9.3...HEAD
+[Unreleased]: https://github.com/rswlljms/betterpagsanjan/compare/v0.10.0...HEAD
+[0.10.0]: https://github.com/rswlljms/betterpagsanjan/compare/v0.9.3...v0.10.0
 [0.9.3]: https://github.com/rswlljms/betterpagsanjan/compare/v0.9.2...v0.9.3
 [0.9.2]: https://github.com/rswlljms/betterpagsanjan/compare/v0.9.1...v0.9.2
 [0.9.1]: https://github.com/rswlljms/betterpagsanjan/compare/v0.9.0...v0.9.1
