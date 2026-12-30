@@ -420,8 +420,12 @@ assert.equal(
 assert.equal(projectResults("type=flood-control").contracts.length, 23);
 assert.equal(projectResults("type=water").contracts.length, 2);
 assert.equal(
+  projectResults("type=roads&year=2023&status=completed").contracts.length,
+  9,
+);
+assert.equal(
   projectResults("type=roads&year=2023&status=ongoing").contracts.length,
-  2,
+  0,
 );
 assert.equal(
   projectResults("q=covered+court+binan").contracts[0]?.dpwh?.contractId,
@@ -440,6 +444,12 @@ assert.equal(
   9,
 );
 assert.equal(projectResults("q=25dh0012").contracts[0]?.dpwh?.budgetPhp, null);
+assert.equal(projectResults("q=25dh0012").contracts[0]?.status, "cancelled");
+assert.equal(projectResults("q=25dh0011").contracts[0]?.status, "completed");
+assert.equal(
+  projectResults("q=25dh0010").contracts[0]?.dpwh?.progressPercent,
+  100,
+);
 assert.equal(projectResults("q=25dh0017").contracts[0]?.status, "ongoing");
 assert.equal(projectResults("q=21dh0053").contracts.length, 0); // Lumban section
 assert.equal(projectResults("q=21dh0009").contracts.length, 0); // Cavinti

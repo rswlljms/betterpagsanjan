@@ -14,7 +14,7 @@ import {
   projectStatusLabels,
   projects,
 } from "@/data/projects/projects";
-import { dpwhArchive, progressNote } from "@/data/projects/dpwh";
+import { progressNote } from "@/data/projects/dpwh";
 import {
   HGAB_METHODOLOGY_NOTICE,
   HGAB_METHODOLOGY_URL,
@@ -220,8 +220,8 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
           </h2>
           {dpwh ? (
             <p className="mt-2 text-sm leading-relaxed text-muted">
-              Status and progress reflect the {dpwhArchive} archive. Check DPWH
-              for updates.
+              Status and progress reflect BetterGov.PH’s DPWH records as of{" "}
+              {project.lastChecked}. Check DPWH PCMA-Web for updates.
             </p>
           ) : (
             <p className="mt-2 leading-relaxed text-graphite">

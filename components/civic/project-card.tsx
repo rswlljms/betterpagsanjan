@@ -33,7 +33,13 @@ export function ProjectCard({ project }: { project: PublicProject }) {
           </Badge>
         ) : (
           <Badge
-            variant={project.status === "completed" ? "neutral" : "primary"}
+            variant={
+              project.status === "completed"
+                ? "neutral"
+                : project.status === "cancelled"
+                  ? "warning"
+                  : "primary"
+            }
           >
             {dpwh ? <span className="sr-only">Reported status </span> : null}
             {projectStatusLabels[project.status]}

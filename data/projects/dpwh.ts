@@ -21,6 +21,7 @@ const statuses: Record<string, ProjectStatus> = {
   "For Procurement": "for-procurement",
   "On-Going": "ongoing",
   Completed: "completed",
+  Cancelled: "cancelled",
 };
 
 // Keep both fields as published, even when the percentage looks conclusive.
@@ -78,7 +79,7 @@ export const dpwhProjects: PublicProject[] = rows.map((row) => {
     // not distinguish a scheduled date from an actual completion date.
     targetCompletion: completionDate,
     description: [
-      `DPWH contract ${contractId} in ${location}. The ${dpwhArchive} archive lists “${reportedStatus}” and ${progressPercent}% progress.`,
+      `DPWH contract ${contractId} in ${location}. Status: “${reportedStatus}” and ${progressPercent}% progress (checked ${formatLongDate(reviewedOn)}).`,
       scope,
     ]
       .filter(Boolean)
@@ -90,7 +91,9 @@ export const dpwhProjects: PublicProject[] = rows.map((row) => {
       sourceUrl: archiveUrl,
       verifiedAt: reviewedOn,
       note: [
-        `We checked the published record for ${contractId} against the linked DPWH document and BetterGov.PH’s ${dpwhArchive} files. Progress comes from the archive.`,
+        reviewedOn >= "2026-12-30"
+          ? `We checked the published record for ${contractId} against the linked DPWH document and BetterGov.PH’s DPWH API on ${formatLongDate(reviewedOn)}.`
+          : `We checked the published record for ${contractId} against the linked DPWH document and BetterGov.PH’s ${dpwhArchive} files. Progress comes from the archive.`,
         progressNote(dpwh),
         dpwh.note,
       ]

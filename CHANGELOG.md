@@ -11,6 +11,18 @@ internal mechanics.
 
 ## [Unreleased]
 
+### Changed
+
+- Refreshed 11 Pagsanjan DPWH contracts from BetterGov.PH’s DPWH API with
+  updated completion statuses, completion dates, progress percentages, and
+  reported project budgets (`25DH0010`, `25DH0011`, `25DH0032`, `25DH0061`,
+  `24DH0010`, `24DH0026`, `24DH0031`, `24DH0034`, `23DH0051`, `23DH0111`,
+  `23DH0112`).
+- Marked DPWH contract `25DH0012` as cancelled and linked the official DPWH
+  Laguna 1st DEO BAC Resolution No. CW-2025-034 PDF (February 5, 2025),
+  noting that BetterGov.PH’s API still displays top-level status
+  `For Procurement` alongside procurement status `CP`.
+
 ### Fixed
 
 - Replaced 85 access-blocked government portal URLs across DPWH projects,

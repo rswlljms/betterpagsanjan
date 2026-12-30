@@ -963,6 +963,7 @@ for (const project of dpwhProjects) {
   }
   if (
     project.status !== "for-procurement" &&
+    project.status !== "cancelled" &&
     (!row.contractor || !row.awardAmountPhp || !row.budgetPhp)
   ) {
     error("projects", `${context}: review missing contract details`);

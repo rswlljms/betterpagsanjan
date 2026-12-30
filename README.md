@@ -256,8 +256,8 @@ running the app only requires the existing Node toolchain.
 [`/projects`](app/projects/page.tsx) lists 81 DPWH records for infrastructure
 years 2016–2025 and 15 national appropriations. Search by contract ID,
 contractor, place or component ID. For example,
-`/projects?dataset=implementations&type=roads&year=2023&status=ongoing`
-shows roads marked ongoing in that infrastructure year. The year can differ
+`/projects?dataset=implementations&type=roads&year=2023&status=completed`
+shows roads marked completed in that infrastructure year. The year can differ
 from the start date. The appropriation filter uses the GAA fiscal year.
 
 The December 17, 2026 review used [BetterGov dataset 19](https://data.bettergov.ph/datasets/19)
@@ -278,9 +278,12 @@ original flood-control URLs. Set the review date for each checked record.
 
 `/api/v1/projects` keeps `appropriations` and `implementations` separate.
 The `dpwh` object holds the source status, progress percentage, contractor,
-funding source and supporting document. For `25DH0012`, open `25DH0012.pdf`
-inside the linked DPWH bidding package (ZIP). The fields `budgetPhp`, `approvedBudgetPhp`
-and `awardAmountPhp` correspond to `budget`, `abc` and `awardAmount`.
+funding source and supporting document. For `25DH0012`, DPWH Laguna 1st DEO
+BAC Resolution No. CW-2025-034 (`cancelled_25dh0012.pdf`) recommended
+cancelling procurement for lack of FY2025 GAA funds; BetterGov.PH’s DPWH API
+still lists its top-level status as `For Procurement` with procurement status
+`CP`. The fields `budgetPhp`, `approvedBudgetPhp` and `awardAmountPhp`
+correspond to `budget`, `abc` and `awardAmount`.
 They are separate figures and cannot establish payments. For `25DH0012`
 the archive lists a zero project budget and no award. We use null for those
 amounts and retain the published ABC. The existing `targetCompletion` field

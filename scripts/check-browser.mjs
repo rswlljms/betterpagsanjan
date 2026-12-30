@@ -102,11 +102,12 @@ try {
   await page.goto("/barangays/zonal-values?class=constructor");
   await page.locator('select[name="class"]').waitFor();
   await page.goto("/projects/dpwh-25dh0012");
-  const biddingDocuments = page.locator(
-    'main a[href$="/25DH0012/25dh0012.zip"]',
+  const cancellationResolution = page.locator(
+    'main a[href$="/notice_of_award/cancelled_25dh0012.pdf"]',
   );
-  assert.match(await biddingDocuments.innerText(), /\(ZIP\)/);
-  await page.getByText(/Open 25DH0012\.pdf/).waitFor();
+  assert.match(await cancellationResolution.innerText(), /\(PDF\)/);
+  await page.getByText(/CW-2025-034/).waitFor();
+  await page.getByText("Cancelled", { exact: true }).first().waitFor();
   assert.equal(
     await page
       .getByRole("link", { name: "View project record on BetterGov.PH" })

@@ -7,8 +7,8 @@
     "location": "Maulawin, Pagsanjan, Laguna",
     "category": "Flood Control and Drainage",
     "reportedStatus": "On-Going",
-    "progressPercent": 77.19,
-    "budgetPhp": 93566448.63,
+    "progressPercent": 100,
+    "budgetPhp": 88224276.79,
     "approvedBudgetPhp": 96500000,
     "awardAmountPhp": 93566459.62,
     "contractor": "11-16 CONSTRUCTION",
@@ -16,7 +16,7 @@
     "startDate": "2025-02-18",
     "documentLabel": "Notice of award",
     "documentUrl": "https://dcs.infrawatch.ph/notice_of_award/25DH0010/award_25dh0010.pdf",
-    "reviewedOn": "2026-12-17"
+    "reviewedOn": "2026-12-30"
   },
   {
     "contractId": "25DH0011",
@@ -25,17 +25,18 @@
     "name": "CONSTRUCTION OF RIVER CONTROL STRUCTURE ALONG PAGSANJAN RIVER, BARANGAY PINAGSANJAN, PAGSANJAN, LAGUNA",
     "location": "Pinagsanjan, Pagsanjan, Laguna",
     "category": "Flood Control and Drainage",
-    "reportedStatus": "On-Going",
-    "progressPercent": 87.06,
+    "reportedStatus": "Completed",
+    "progressPercent": 100,
     "budgetPhp": 93553280.4,
     "approvedBudgetPhp": 96500000,
     "awardAmountPhp": 93556610.4,
     "contractor": "PROTECH CONSTRUCTION & DEVELOPMENT CORP. / JOBEL ENTERPRISES",
     "sourceOfFunds": "Regular Infra - GAA 2025 OO-2",
     "startDate": "2025-02-18",
+    "completionDate": "2026-02-03",
     "documentLabel": "Notice of award",
     "documentUrl": "https://dcs.infrawatch.ph/notice_of_award/25DH0011/award_25dh0011.pdf",
-    "reviewedOn": "2026-12-17"
+    "reviewedOn": "2026-12-30"
   },
   {
     "contractId": "25DH0012",
@@ -44,16 +45,16 @@
     "name": "CONSTRUCTION OF MULTI-PURPOSE BUILDING, BARANGAY SAMPALOCAN, PAGSANJAN, LAGUNA",
     "location": "Sampalocan, Pagsanjan, Laguna",
     "category": "Buildings",
-    "reportedStatus": "For Procurement",
+    "reportedStatus": "Cancelled",
     "progressPercent": 0,
     "budgetPhp": null,
     "approvedBudgetPhp": 4950000,
     "awardAmountPhp": null,
     "contractor": null,
     "sourceOfFunds": null,
-    "documentLabel": "Bidding documents",
-    "documentUrl": "https://dcs.infrawatch.ph/advertisement/25DH0012/25dh0012.zip",
-    "note": "Open 25DH0012.pdf in the ZIP to see the contract name and location on page 1. The bidding documents and archive use “Sampalocan”. The barangay directory lists Sampaloc. We have kept the published name and have not assigned a barangay code. The archive shows zero in its budget field and lists no contractor or award. The approved budget is a separate figure.",
+    "documentLabel": "BAC cancellation resolution",
+    "documentUrl": "https://www.dpwh.gov.ph/dpwh/sites/default/files/webform/civil_works/notice_of_award/cancelled_25dh0012.pdf",
+    "note": "DPWH Laguna 1st DEO BAC Resolution No. CW-2025-034 (February 5, 2025) recommended cancelling procurement for lack of available funds under the FY2025 GAA (RA 12116). BetterGov.PH’s DPWH API still lists the top-level status as “For Procurement” with procurement status “CP”. The resolution and archive use “Sampalocan”; the barangay directory lists Sampaloc, so no barangay code is assigned. The archive shows zero in its budget field and lists no contractor or award; the approved budget is a separate figure.",
     "reviewedOn": "2026-12-30"
   },
   {
@@ -82,7 +83,7 @@
     "name": "CONSTRUCTION OF MULTI-PURPOSE BUILDING, BARANGAY SABANG, PAGSANJAN, LAGUNA",
     "location": "Sabang, Pagsanjan, Laguna",
     "category": "Buildings and Facilities",
-    "reportedStatus": "On-Going",
+    "reportedStatus": "Completed",
     "progressPercent": 100,
     "budgetPhp": 4801108.88,
     "approvedBudgetPhp": 4950000,
@@ -90,9 +91,10 @@
     "contractor": "E. AGLAHI URBAN BUILDERS",
     "sourceOfFunds": "Regular Infra - GAA 2025 SSP",
     "startDate": "2025-05-15",
+    "completionDate": "2025-11-26",
     "documentLabel": "Notice of award",
     "documentUrl": "https://dcs.infrawatch.ph/notice_of_award/25DH0032/award_25dh0032.pdf",
-    "reviewedOn": "2026-12-17"
+    "reviewedOn": "2026-12-30"
   },
   {
     "contractId": "25DH0061",
@@ -102,8 +104,8 @@
     "location": "Sampaloc, Pagsanjan, Laguna",
     "category": "Buildings and Facilities",
     "reportedStatus": "On-Going",
-    "progressPercent": 18.67,
-    "budgetPhp": 9602120.14,
+    "progressPercent": 77.89,
+    "budgetPhp": 9602088.83,
     "approvedBudgetPhp": 9900000,
     "awardAmountPhp": 9602120.14,
     "contractor": "D.M. CATIGNAS ENTERPRISES",
@@ -111,7 +113,7 @@
     "startDate": "2025-08-21",
     "documentLabel": "Notice of award",
     "documentUrl": "https://dcs.infrawatch.ph/notice_of_award/25DH0061/award_25dh0061.pdf",
-    "reviewedOn": "2026-12-17"
+    "reviewedOn": "2026-12-30"
   },
   {
     "contractId": "24DH0002",
@@ -140,7 +142,7 @@
     "name": "CONSTRUCTION OF RIVER CONTROL ALONG BALANAC RIVER, BARANGAY SAMPALOC, PAGSANJAN, LAGUNA",
     "location": "Sampaloc, Pagsanjan, Laguna",
     "category": "Flood Control and Drainage",
-    "reportedStatus": "On-Going",
+    "reportedStatus": "Completed",
     "progressPercent": 100,
     "budgetPhp": 77888356.28,
     "approvedBudgetPhp": 77889010,
@@ -148,9 +150,10 @@
     "contractor": "11 DIAMOND EAGLE CONSTRUCTION CORPORATION",
     "sourceOfFunds": "Regular Infra - GAA 2024 OO-2",
     "startDate": "2024-02-23",
+    "completionDate": "2025-11-12",
     "documentLabel": "Notice of award",
     "documentUrl": "https://dcs.infrawatch.ph/notice_of_award/24DH0010/award_24dh0010.pdf",
-    "reviewedOn": "2026-12-17"
+    "reviewedOn": "2026-12-30"
   },
   {
     "contractId": "24DH0013",
@@ -219,17 +222,18 @@
     "name": "CONSTRUCTION OF MULTI PURPOSE BUILDING (COVERED COURT) AT BARANGAY MAULAWIN, PAGSANJAN, LAGUNA",
     "location": "Maulawin, Pagsanjan, Laguna",
     "category": "Buildings and Facilities",
-    "reportedStatus": "On-Going",
+    "reportedStatus": "Completed",
     "progressPercent": 100,
-    "budgetPhp": 14400194.75,
+    "budgetPhp": 14849982.69,
     "approvedBudgetPhp": 14850000,
     "awardAmountPhp": 14400194.75,
     "contractor": "D.M. CATIGNAS ENTERPRISES",
     "sourceOfFunds": "Regular Infra - GAA 2024 SSP",
     "startDate": "2024-03-15",
+    "completionDate": "2025-02-26",
     "documentLabel": "Notice of award",
     "documentUrl": "https://dcs.infrawatch.ph/notice_of_award/24DH0026/award_24dh0026.pdf",
-    "reviewedOn": "2026-12-17"
+    "reviewedOn": "2026-12-30"
   },
   {
     "contractId": "24DH0031",
@@ -240,8 +244,8 @@
     "location": "Pinagsanjan, Pagsanjan, Laguna",
     "category": "Flood Control and Drainage",
     "reportedStatus": "On-Going",
-    "progressPercent": 75.96,
-    "budgetPhp": 93566114.77,
+    "progressPercent": 100,
+    "budgetPhp": 93566077.37,
     "approvedBudgetPhp": 96500000,
     "awardAmountPhp": 93566130.78,
     "contractor": "11-16 CONSTRUCTION",
@@ -249,7 +253,7 @@
     "startDate": "2024-03-01",
     "documentLabel": "Notice of award",
     "documentUrl": "https://dcs.infrawatch.ph/notice_of_award/24DH0031/24dh0031-noa.pdf",
-    "reviewedOn": "2026-12-17"
+    "reviewedOn": "2026-12-30"
   },
   {
     "contractId": "24DH0033",
@@ -280,17 +284,18 @@
     "name": "CONSTRUCTION OF FLOOD CONTROL STRUCTURE ALONG BALANAC RIVER, BARANGAY POBLACION DOS, PAGSANJAN, LAGUNA",
     "location": "Poblacion Dos, Pagsanjan, Laguna",
     "category": "Flood Control and Drainage",
-    "reportedStatus": "On-Going",
-    "progressPercent": 65.44,
+    "reportedStatus": "Completed",
+    "progressPercent": 100,
     "budgetPhp": 57899695.61,
     "approvedBudgetPhp": 57900000,
     "awardAmountPhp": 56151359.62,
     "contractor": "11 DIAMOND EAGLE CONSTRUCTION CORPORATION",
     "sourceOfFunds": "Regular Infra - GAA 2024 SSP",
     "startDate": "2024-03-15",
+    "completionDate": "2025-12-17",
     "documentLabel": "Notice of award",
     "documentUrl": "https://dcs.infrawatch.ph/notice_of_award/24DH0034/_award_24dh0034.pdf",
-    "reviewedOn": "2026-12-17"
+    "reviewedOn": "2026-12-30"
   },
   {
     "contractId": "24DH0035",
@@ -424,7 +429,7 @@
     "category": "Flood Control and Drainage",
     "reportedStatus": "Completed",
     "progressPercent": 100,
-    "budgetPhp": 88893886,
+    "budgetPhp": 89847445.84,
     "approvedBudgetPhp": 91675000,
     "awardAmountPhp": 88893886,
     "contractor": "PROTECH CONSTRUCTION & DEVELOPMENT CORP.",
@@ -434,7 +439,7 @@
     "documentLabel": "Notice of award",
     "documentUrl": "https://dcs.infrawatch.ph/notice_of_award/23DH0051/notice-of-award-23dh0051-protech.pdf",
     "note": "The contract description spells the town “Pagsajan”. The DPWH project component and award notice identify Pinagsanjan, Pagsanjan, Laguna.",
-    "reviewedOn": "2026-12-17"
+    "reviewedOn": "2026-12-30"
   },
   {
     "contractId": "23DH0062",
@@ -624,7 +629,7 @@
     "name": "CONSTRUCTION OF ROAD, BARANGAY SAN ISIDRO-SITIO MAYAPA, PAGSANJAN, LAGUNA",
     "location": "San Isidro, Pagsanjan, Laguna",
     "category": "Roads",
-    "reportedStatus": "On-Going",
+    "reportedStatus": "Completed",
     "progressPercent": 100,
     "budgetPhp": 9879354.63,
     "approvedBudgetPhp": 9900000,
@@ -632,9 +637,10 @@
     "contractor": "R'CEL GENERAL CONTRACTOR & GEN MERCHANDISE",
     "sourceOfFunds": "Regular Infra - GAA 2023 CSSP",
     "startDate": "2024-04-18",
+    "completionDate": "2024-11-06",
     "documentLabel": "Notice of award",
     "documentUrl": "https://dcs.infrawatch.ph/notice_of_award/23DH0111/award_23dh0111.pdf",
-    "reviewedOn": "2026-12-17"
+    "reviewedOn": "2026-12-30"
   },
   {
     "contractId": "23DH0112",
@@ -643,7 +649,7 @@
     "name": "CONSTRUCTION OF ROAD, BARANGAY SAMPALOC-FAMILIA HOMES TO PUBLIC MARKET, PAGSANJAN, LAGUNA",
     "location": "Sampaloc, Pagsanjan, Laguna",
     "category": "Roads",
-    "reportedStatus": "On-Going",
+    "reportedStatus": "Completed",
     "progressPercent": 100,
     "budgetPhp": 9899932,
     "approvedBudgetPhp": 9900000,
@@ -651,9 +657,10 @@
     "contractor": "R'CEL GENERAL CONTRACTOR & GEN MERCHANDISE",
     "sourceOfFunds": "Regular Infra - GAA 2023 CSSP",
     "startDate": "2024-04-18",
+    "completionDate": "2024-12-13",
     "documentLabel": "Notice of award",
     "documentUrl": "https://dcs.infrawatch.ph/notice_of_award/23DH0112/award_23dh0112.pdf",
-    "reviewedOn": "2026-12-17"
+    "reviewedOn": "2026-12-30"
   },
   {
     "contractId": "22DH0003",

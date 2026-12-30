@@ -104,19 +104,19 @@ function collectUrls(): CollectedUrl[] {
   return [...found.values()].sort((a, b) => a.url.localeCompare(b.url));
 }
 
-async function request(url: string, method: "HEAD" | "GET"): Promise<Response> {
+async function request(url: string, ranged: boolean): Promise<Response> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
     return await fetch(url, {
-      method,
+      method: "GET",
       redirect: "follow",
       signal: controller.signal,
       headers: {
         "user-agent":
           "BetterPagsanjanLinkAudit/1.0 (independent civic project; manual broken-link review)",
         accept: "text/html,application/pdf,application/json;q=0.9,*/*;q=0.8",
-        ...(method === "GET" ? { range: "bytes=0-0" } : {}),
+        ...(ranged ? { range: "bytes=0-0" } : {}),
       },
     });
   } finally {
@@ -135,9 +135,11 @@ async function probe(url: string): Promise<ProbeResult> {
   let response: Response | undefined;
   let lastError: unknown;
 
-  for (const method of ["HEAD", "GET"] as const) {
+  // Use a ranged GET rather than HEAD: some official hosts reject HEAD and
+  // reset the HTTP/2 session before a fallback GET can run.
+  for (const ranged of [true, false]) {
     try {
-      response = await request(url, method);
+      response = await request(url, ranged);
       // The municipal portal redirects retired PDFs to its HTML homepage.
       if (
         response.ok &&
@@ -147,24 +149,18 @@ async function probe(url: string): Promise<ProbeResult> {
         response.headers.get("content-type")?.startsWith("text/html")
       ) {
         await response.body?.cancel();
-        if (method === "HEAD") continue;
         return {
           status: "missing",
           detail: `HTTP ${response.status} (PDF redirected to homepage)`,
         };
       }
-      // Some official servers reject HEAD or return 5xx for it; retry with a
-      // ranged GET before treating the link as broken.
-      if (response.status >= 200 && response.status < 400) break;
-      if (method === "HEAD") {
-        await response.body?.cancel();
-        continue;
-      }
-      break;
+      if ((response.status !== 416 && response.status < 500) || !ranged) break;
+      await response.body?.cancel();
     } catch (cause) {
       lastError = cause;
       await response?.body?.cancel();
       response = undefined;
+      if (!ranged) break;
     }
   }
 
