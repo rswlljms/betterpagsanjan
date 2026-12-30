@@ -11,6 +11,8 @@ internal mechanics.
 
 ## [Unreleased]
 
+## [0.9.1] - 2026-12-30
+
 ### Fixed
 
 - Offline emergency pages keep their call links when scripts cannot load.
@@ -417,7 +419,8 @@ internal mechanics.
 - PWA foundation (web manifest, service worker, offline page)
 - SEO baseline (sitemap, robots, canonical URLs, Open Graph metadata)
 
-[Unreleased]: https://github.com/rswlljms/betterpagsanjan/compare/v0.9.0...HEAD
+[Unreleased]: https://github.com/rswlljms/betterpagsanjan/compare/v0.9.1...HEAD
+[0.9.1]: https://github.com/rswlljms/betterpagsanjan/compare/v0.9.0...v0.9.1
 [0.9.0]: https://github.com/rswlljms/betterpagsanjan/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/rswlljms/betterpagsanjan/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/rswlljms/betterpagsanjan/compare/v0.6.0...v0.7.0
