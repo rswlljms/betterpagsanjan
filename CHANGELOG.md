@@ -11,6 +11,21 @@ internal mechanics.
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-30
+
+### Added
+
+- BetterPagsanjan is now publicly live at `https://betterpagsanjan.org`,
+  with automatic HTTPS, `www` and previous staging URL redirects to the
+  apex domain, and public search indexing enabled (`/robots.txt` and
+  `/sitemap.xml`).
+
+### Changed
+
+- Updated site metadata, canonical URLs, Open Graph links, and deployment
+  configuration to serve `https://betterpagsanjan.org` as the primary
+  public domain.
+
 ## [0.10.0] - 2026-12-30
 
 ### Added
@@ -481,7 +496,8 @@ internal mechanics.
 - PWA foundation (web manifest, service worker, offline page)
 - SEO baseline (sitemap, robots, canonical URLs, Open Graph metadata)
 
-[Unreleased]: https://github.com/rswlljms/betterpagsanjan/compare/v0.10.0...HEAD
+[Unreleased]: https://github.com/rswlljms/betterpagsanjan/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/rswlljms/betterpagsanjan/compare/v0.10.0...v1.0.0
 [0.10.0]: https://github.com/rswlljms/betterpagsanjan/compare/v0.9.3...v0.10.0
 [0.9.3]: https://github.com/rswlljms/betterpagsanjan/compare/v0.9.2...v0.9.3
 [0.9.2]: https://github.com/rswlljms/betterpagsanjan/compare/v0.9.1...v0.9.2

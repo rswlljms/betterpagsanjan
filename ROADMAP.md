@@ -121,8 +121,10 @@ passed for this content increment; the remaining quality-gate work is below.
 - [x] Document the production environment: `.env.example` lists every variable,
       a Vercel build warns while the canonical URL is unset, and the README
       describes the deploy and smoke-check steps.
-- [ ] Set `NEXT_PUBLIC_SITE_URL` and the server-side model key in the Vercel
-      project once the domain exists.
+- [x] Set `NEXT_PUBLIC_SITE_URL`, `SITE_LAUNCHED=true`, and the server-side
+      model key in Vercel Production (`https://betterpagsanjan.org` live with
+      public indexing, `gemini-3.5-flash-lite` summaries, private `/suggest`
+      delivery, and Google Search Console verified on December 30, 2026).
 - [x] Make assistant rate limits suitable for the chosen deployment topology:
       bounded key storage, no self-extending penalty window, a `Retry-After`
       response, and the serverless per-instance caveat documented in the README.
@@ -130,10 +132,10 @@ passed for this content increment; the remaining quality-gate work is below.
       Vercel KV) if traffic ever justifies a site-wide quota.
 - [x] Run lint, typecheck, civic-data check, and production build: October 31,
       2026, all passing.
-- [ ] Run browser-level deployed smoke checks — mobile layout, keyboard
-      navigation, service-worker install, and `/offline` with the network
-      disconnected. HTTP-level checks on the staging deployment passed on
-      October 31, 2026.
+- [x] Run browser-level deployed smoke checks — Playwright verified desktop
+      and mobile routes, keyboard navigation, service-worker install
+      (`https://betterpagsanjan.org/sw.js`), and offline `/emergency` and
+      `/offline` with 9 verified `tel:` links and 0 errors (December 30, 2026).
 - [x] Prepare v0.4.0: version bump and curated changelog entry.
 - [ ] Tag v0.4.0 after release review.
 
