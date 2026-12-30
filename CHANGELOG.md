@@ -11,6 +11,11 @@ internal mechanics.
 
 ## [Unreleased]
 
+### Fixed
+
+- Project imports preserve reviewed records and leave unknown offices blank.
+  The DPWH review reports a count only when it has contract records.
+
 ## [0.9.0] - 2026-12-29
 
 ### Changed

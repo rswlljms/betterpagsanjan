@@ -1,3 +1,4 @@
+import { proposalDatasets } from "@/data/projects/proposals";
 import Link from "next/link";
 import { ArrowRight, FileText, Info, MapPin } from "lucide-react";
 import { VerificationBadge } from "@/components/civic/verification-badge";
@@ -20,7 +21,7 @@ export function ProjectCard({ project }: { project: PublicProject }) {
           {dpwh
             ? `${project.year} · ${dpwh.contractId}`
             : proposal
-              ? `FY${project.year} · ${proposal.dataset === "fmr" ? "DA FMR" : "DPWH"}`
+              ? `FY${project.year} · ${proposalDatasets[proposal.dataset].short}`
               : `FY${project.year} · GAA`}
         </span>
         {proposal ? (
@@ -73,7 +74,7 @@ export function ProjectCard({ project }: { project: PublicProject }) {
           ) : null}
           <p className="text-xs leading-relaxed text-graphite [overflow-wrap:anywhere]">
             {proposal.program} ·{" "}
-            {proposal.office ?? "Department of Agriculture (FMR annex)"}
+            {proposal.office ?? "Implementing office unavailable"}
           </p>
           {proposal.held ? (
             <p className="flex items-center gap-1.5 text-xs font-medium text-amber-900">

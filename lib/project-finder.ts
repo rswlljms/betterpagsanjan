@@ -1,3 +1,4 @@
+import { proposalDatasets } from "@/data/projects/proposals";
 import { dpwhProjects } from "@/data/projects/dpwh";
 import {
   appropriations,
@@ -94,7 +95,7 @@ export function findProjects(params: URLSearchParams) {
         proposal?.office,
         proposal?.groupLabel,
         proposal?.statusLabel,
-        proposal?.dataset === "fmr" ? "DA FMR" : proposal ? "DPWH" : undefined,
+        proposal && proposalDatasets[proposal.dataset].short,
         contract
           ? "contract"
           : proposal

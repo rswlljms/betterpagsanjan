@@ -1,7 +1,7 @@
 /**
  * Offline BetterGov open-data sync & review script for BetterPagsanjan.
  *
- * Manual / offline only — never imported by Next.js routes or executed in CI.
+ * Manual refresh only. CI exercises this script on temporary fixtures.
  * Fetches or reads local BetterGov exports for Pagsanjan (PSGC 0403419000),
  * validates records without fabricating missing fields, diffs against the
  * reviewed static snapshots in `data/`, and writes staged JSON + a Markdown
@@ -12,7 +12,9 @@
  * `data/zonal-values/records.json`.
  */
 
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { createHash, randomUUID } from "node:crypto";
+import type { ProposalRecord } from "../data/projects/proposals";
+import { mkdir, readFile, writeFile, rename, rm } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import prettier from "prettier";
@@ -74,37 +76,6 @@ interface CliOptions {
   apply: boolean;
 }
 
-interface ProposalRecord {
-  id: string;
-  slug: string;
-  dataset: BudgetProposalDataset;
-  title: string;
-  displayName?: string;
-  location: string;
-  program: string;
-  pap: string | null;
-  office: string | null;
-  bridgeGroup: BudgetBridgeGroup;
-  groupLabel: string;
-  trace: string;
-  statusLabel: string;
-  held: boolean;
-  nepPhp: number | null;
-  houseSecondReadingPhp: number | null;
-  houseThirdReadingPhp: number | null;
-  nepPage: number | null;
-  houseSecondReadingPage: number | null;
-  houseThirdReadingPage: number | null;
-  pdfUrls: {
-    nep: string | null;
-    houseSecond: string | null;
-    houseThird: string | null;
-  };
-  flags: string[];
-  url: string;
-  note?: string;
-}
-
 interface ZonalRecordsFile {
   municipalityCode: string;
   municipalityName: string;
@@ -132,7 +103,7 @@ interface DpwhReviewResult {
   existingTotalCount: number;
   existingFy2026Count: number;
   upstreamTotalCount: number | null;
-  fy2026Count: number;
+  fy2026Count: number | null;
   notes: string[];
 }
 
@@ -148,11 +119,11 @@ Options:
   --input <dir>       Optional local directory containing offline JSON snapshots:
                         hgab-2027.json, zonal-0403419000.json, dpwh-0403419000.json
   --out-dir <dir>     Output staging directory for JSON + Markdown report (default: .sync-staging)
-  --apply             Write Prettier-formatted updates to data/ after validation (default: dry-run)
+  --apply             Apply only a previously reviewed snapshot in --out-dir. No downloads.
   -h, --help          Show this help message
 
 Notes:
-  - Runs manually offline/on-demand only; never called during Next.js build or CI.
+  - Refreshes run manually. CI checks use isolated fixtures.
   - Never fabricates missing amounts, dates, contracts, or Poblacion splits.
   - Never overwrites data/projects/dpwh-records.json with empty or fabricated data.
 `);
@@ -469,18 +440,14 @@ function normalizeProposalRow(
     deriveProposalSlug(datasetRaw, id);
   const displayName =
     asNonEmptyString(rawRow.displayName) ?? existing?.displayName;
-  const location =
-    asNonEmptyString(rawRow.location) ??
-    existing?.location ??
-    "Pagsanjan, Laguna";
+  const location = asNonEmptyString(rawRow.location) ?? existing?.location;
+  if (!location)
+    throw new Error("Missing reviewed location for proposal " + id);
   const pap =
     rawRow.pap === null
       ? null
       : (asNonEmptyString(rawRow.pap) ?? existing?.pap ?? null);
-  const office =
-    rawRow.office === null
-      ? null
-      : (asNonEmptyString(rawRow.office) ?? existing?.office ?? null);
+  const office = asNonEmptyString(rawRow.office);
   const note = asNonEmptyString(rawRow.note) ?? existing?.note;
 
   return {
@@ -527,7 +494,10 @@ function extractProposalRows(payload: unknown): unknown[] {
   );
 }
 
-async function syncHgab2027(inputDir: string | null): Promise<{
+async function syncHgab2027(
+  { inputDir, outDir, apply }: CliOptions,
+  existingPath: string,
+): Promise<{
   sourceMode: "local" | "remote";
   sourceDetail: string;
   normalized: ProposalRecord[];
@@ -535,12 +505,6 @@ async function syncHgab2027(inputDir: string | null): Promise<{
   diff: JsonDiffSummary;
   heldIds: string[];
 }> {
-  const existingPath = join(
-    REPO_ROOT,
-    "data",
-    "projects",
-    "proposals-records.json",
-  );
   const existing = (await readJsonFile(existingPath)) as ProposalRecord[];
   const existingById = new Map(existing.map((row) => [row.id, row]));
 
@@ -548,8 +512,10 @@ async function syncHgab2027(inputDir: string | null): Promise<{
   let sourceMode: "local" | "remote" = "remote";
   let sourceDetail = "";
 
-  if (inputDir) {
-    const filePath = join(inputDir, "hgab-2027.json");
+  if (inputDir || apply) {
+    const filePath = apply
+      ? join(outDir, "hgab-2027.staged.json")
+      : join(inputDir!, "hgab-2027.json");
     sourceMode = "local";
     sourceDetail = filePath;
     rawRows = extractProposalRows(await readJsonFile(filePath));
@@ -600,6 +566,8 @@ async function syncHgab2027(inputDir: string | null): Promise<{
     normalizeProposalRow(row, existingById),
   );
 
+  if (apply && stableJson(rawRows) !== stableJson(normalized))
+    throw new Error("Staged proposals changed since review");
   // Deduplicate check
   const seenIds = new Set<string>();
   const seenSlugs = new Set<string>();
@@ -973,7 +941,10 @@ function validateZonalCoverage(dataset: ZonalRecordsFile): {
   };
 }
 
-async function syncZonalValues(inputDir: string | null): Promise<{
+async function syncZonalValues(
+  { inputDir, outDir, apply }: CliOptions,
+  existingPath: string,
+): Promise<{
   sourceMode: "local" | "remote";
   sourceDetail: string;
   normalized: ZonalRecordsFile;
@@ -985,15 +956,16 @@ async function syncZonalValues(inputDir: string | null): Promise<{
     matchedEntries: number;
   };
 }> {
-  const existingPath = join(REPO_ROOT, "data", "zonal-values", "records.json");
   const existing = (await readJsonFile(existingPath)) as ZonalRecordsFile;
 
   let payload: unknown;
   let sourceMode: "local" | "remote" = "remote";
   let sourceDetail = "";
 
-  if (inputDir) {
-    const filePath = join(inputDir, "zonal-0403419000.json");
+  if (inputDir || apply) {
+    const filePath = apply
+      ? join(outDir, "zonal-values.staged.json")
+      : join(inputDir!, "zonal-0403419000.json");
     sourceMode = "local";
     sourceDetail = filePath;
     payload = await readJsonFile(filePath);
@@ -1014,6 +986,8 @@ async function syncZonalValues(inputDir: string | null): Promise<{
     ? normalizeAlreadyStructuredZonal(payload)
     : normalizePlaceCheckZonal(payload, existing.effectiveYear);
 
+  if (apply && stableJson(payload) !== stableJson(normalized))
+    throw new Error("Staged zonal values changed since review");
   const coverage = validateZonalCoverage(normalized);
 
   const existingById = new Map(existing.entries.map((e) => [e.id, e]));
@@ -1066,8 +1040,11 @@ async function syncZonalValues(inputDir: string | null): Promise<{
   };
 }
 
-async function checkDpwh(inputDir: string | null): Promise<DpwhReviewResult> {
-  const existingPath = join(REPO_ROOT, "data", "projects", "dpwh-records.json");
+async function checkDpwh(
+  inputDir: string | null,
+  root: string,
+): Promise<DpwhReviewResult> {
+  const existingPath = join(root, "data", "projects", "dpwh-records.json");
   const existing = (await readJsonFile(existingPath)) as Array<{
     contractId?: string;
     year?: string;
@@ -1083,33 +1060,34 @@ async function checkDpwh(inputDir: string | null): Promise<DpwhReviewResult> {
   if (inputDir) {
     const filePath = join(inputDir, "dpwh-0403419000.json");
     const payload = await readJsonFile(filePath);
-    let rows: unknown[] = [];
-    let latestVersionDate: string | null = null;
-
-    if (Array.isArray(payload)) {
-      rows = payload;
-    } else if (isRecord(payload)) {
-      if (Array.isArray(payload.records)) rows = payload.records;
-      else if (Array.isArray(payload.contracts)) rows = payload.contracts;
-      else if (Array.isArray(payload.data)) rows = payload.data;
-      else if (isRecord(payload.data)) {
-        latestVersionDate = asNonEmptyString(payload.data.latest_version_date);
-      }
-      latestVersionDate =
-        latestVersionDate ??
-        asNonEmptyString(
-          payload.latestVersionDate ?? payload.latest_version_date,
-        );
-    } else {
-      throw new Error("dpwh-0403419000.json must be an array or object");
-    }
-
-    const fy2026Count = rows.filter((row) => {
-      if (!isRecord(row)) return false;
-      const y = row.year ?? row.infraYear ?? row.infra_year;
-      return String(y) === "2026";
+    const data = isRecord(payload) ? payload.data : undefined;
+    const latestVersionDate = isRecord(payload)
+      ? asNonEmptyString(
+          payload.latestVersionDate ??
+            payload.latest_version_date ??
+            (isRecord(data) && data.latest_version_date),
+        )
+      : null;
+    const rows = Array.isArray(payload)
+      ? payload
+      : isRecord(payload)
+        ? (payload.records ??
+          payload.contracts ??
+          (isRecord(data) ? data.rows : data))
+        : null;
+    if (!Array.isArray(rows))
+      throw new Error("DPWH input must contain contract rows");
+    const fy2026Count = rows.filter((row, index) => {
+      const year = isRecord(row)
+        ? (row.year ?? row.infraYear ?? row.infra_year)
+        : null;
+      if (
+        (typeof year !== "number" && typeof year !== "string") ||
+        !/^\d{4}$/.test(String(year))
+      )
+        throw new Error("Missing or invalid DPWH year at row " + index);
+      return String(year) === "2026";
     }).length;
-
     if (fy2026Count === 0) {
       notes.push(
         "Local DPWH input contains 0 FY2026 Pagsanjan implementation contracts (fy2026Count: 0).",
@@ -1122,7 +1100,7 @@ async function checkDpwh(inputDir: string | null): Promise<DpwhReviewResult> {
       latestVersionDate,
       existingTotalCount: existing.length,
       existingFy2026Count,
-      upstreamTotalCount: rows.length > 0 ? rows.length : null,
+      upstreamTotalCount: rows.length,
       fy2026Count,
       notes,
     };
@@ -1139,7 +1117,7 @@ async function checkDpwh(inputDir: string | null): Promise<DpwhReviewResult> {
   }
 
   notes.push(
-    `BetterGov dataset 19 latest_version_date is ${latestVersionDate ?? "unknown"}; archived Pagsanjan contracts cover 2016–2025 with fy2026Count: 0.`,
+    "Remote review fetched metadata only. Contract counts require an export with rows.",
   );
 
   return {
@@ -1148,15 +1126,14 @@ async function checkDpwh(inputDir: string | null): Promise<DpwhReviewResult> {
     latestVersionDate,
     existingTotalCount: existing.length,
     existingFy2026Count,
-    upstreamTotalCount: existing.length,
-    fy2026Count: existingFy2026Count,
+    upstreamTotalCount: null,
+    fy2026Count: null,
     notes,
   };
 }
 
 function renderReportMarkdown(params: {
   generatedAt: string;
-  apply: boolean;
   dataset: DatasetScope;
   hgab?: Awaited<ReturnType<typeof syncHgab2027>>;
   zonal?: Awaited<ReturnType<typeof syncZonalValues>>;
@@ -1167,7 +1144,7 @@ function renderReportMarkdown(params: {
     "",
     `- Generated: ${params.generatedAt}`,
     `- Scope: \`${params.dataset}\``,
-    `- Mode: ${params.apply ? "APPLY (validated snapshots written to `data/`)" : "DRY-RUN (staged only; `data/` unchanged)"}`,
+    "- Mode: dry run. No published data changed.",
     "",
   ];
 
@@ -1214,7 +1191,7 @@ function renderReportMarkdown(params: {
       `- Source (${d.sourceMode}): \`${d.sourceDetail}\``,
       `- Upstream dataset latest_version_date: \`${d.latestVersionDate ?? "not specified"}\``,
       `- Existing reviewed contracts (2016–2025): **${d.existingTotalCount}**`,
-      `- \`fy2026Count\`: **${d.fy2026Count}**`,
+      `- \`fy2026Count\`: **${d.fy2026Count ?? "unknown"}**`,
       ...d.notes.map((n) => `- Note: ${n}`),
       "",
     );
@@ -1225,7 +1202,7 @@ function renderReportMarkdown(params: {
     "",
     "1. Inspect the staged JSON files in this output directory.",
     "2. Verify any new or modified rows against authoritative PDFs / BIR schedules before accepting.",
-    "3. Run `npm run sync:bettergov -- --apply` only when ready to update `data/projects/proposals-records.json` or `data/zonal-values/records.json`.",
+    "3. Reuse the same dataset and output directory with `--apply` to install the reviewed files. DPWH is report-only.",
     "4. Run `npm run check:data && npm run check:discovery && npm run typecheck` before committing.",
     "",
   );
@@ -1233,99 +1210,144 @@ function renderReportMarkdown(params: {
   return lines.join("\n");
 }
 
-async function main(): Promise<void> {
-  const options = parseArgs(process.argv.slice(2));
-  const wantHgab = options.dataset === "all" || options.dataset === "hgab-2027";
-  const wantZonal =
-    options.dataset === "all" || options.dataset === "zonal-values";
-  const wantDpwh = options.dataset === "all" || options.dataset === "dpwh";
-
-  await mkdir(options.outDir, { recursive: true });
-
-  const hgab = wantHgab ? await syncHgab2027(options.inputDir) : undefined;
-  const zonal = wantZonal ? await syncZonalValues(options.inputDir) : undefined;
-  const dpwh = wantDpwh ? await checkDpwh(options.inputDir) : undefined;
-
-  if (hgab) {
-    await writeFile(
-      join(options.outDir, "hgab-2027.staged.json"),
-      `${JSON.stringify(hgab.normalized, null, 2)}\n`,
-      "utf8",
-    );
-    console.log(
-      `[hgab-2027] ${hgab.normalized.length} proposals staged (diff: ${hgab.diff.unchanged ? "0 changes" : `+${hgab.diff.addedIds.length}/-${hgab.diff.removedIds.length}/~${hgab.diff.changedIds.length}`})`,
-    );
-  }
-
-  if (zonal) {
-    await writeFile(
-      join(options.outDir, "zonal-values.staged.json"),
-      `${JSON.stringify(zonal.normalized, null, 2)}\n`,
-      "utf8",
-    );
-    console.log(
-      `[zonal-values] ${zonal.normalized.entries.length} entries staged (${zonal.coverage.matchedBarangays} matched + ${zonal.coverage.unsplitPoblacionEntries} unsplit-poblacion; diff: ${zonal.diff.unchanged ? "0 changes" : `+${zonal.diff.addedIds.length}/-${zonal.diff.removedIds.length}/~${zonal.diff.changedIds.length}`})`,
-    );
-  }
-
-  if (dpwh) {
-    await writeFile(
-      join(options.outDir, "dpwh-status.staged.json"),
-      `${JSON.stringify(dpwh, null, 2)}\n`,
-      "utf8",
-    );
-    console.log(
-      `[dpwh] fy2026Count: ${dpwh.fy2026Count} (existing archive: ${dpwh.existingTotalCount} contracts; latest_version_date: ${dpwh.latestVersionDate ?? "unknown"})`,
-    );
-  }
-
-  const reportMd = renderReportMarkdown({
-    generatedAt: new Date().toISOString(),
-    apply: options.apply,
-    dataset: options.dataset,
-    hgab,
-    zonal,
-    dpwh,
-  });
-  const reportPath = join(options.outDir, "sync-report.md");
-  await writeFile(reportPath, reportMd, "utf8");
-  console.log(`Review report written to ${reportPath}`);
-
-  if (options.apply) {
-    if (hgab) {
-      if (hgab.normalized.length === 0) {
-        throw new Error("Refusing --apply: normalized HGAB dataset is empty");
-      }
-      const target = join(
-        REPO_ROOT,
-        "data",
-        "projects",
-        "proposals-records.json",
-      );
-      const formatted = await formatJsonWithPrettier(hgab.normalized, target);
-      await writeFile(target, formatted, "utf8");
-      console.log(`Applied normalized HGAB proposals to ${target}`);
-    }
-    if (zonal) {
-      if (zonal.normalized.entries.length === 0) {
-        throw new Error("Refusing --apply: normalized zonal dataset is empty");
-      }
-      const target = join(REPO_ROOT, "data", "zonal-values", "records.json");
-      const formatted = await formatJsonWithPrettier(zonal.normalized, target);
-      await writeFile(target, formatted, "utf8");
-      console.log(`Applied normalized BIR zonal values to ${target}`);
-    }
-    if (dpwh) {
-      console.log(
-        "DPWH check does not auto-overwrite data/projects/dpwh-records.json (no fabricated or empty writes).",
-      );
-    }
+async function atomicWrite(target: string, body: string) {
+  const temp = target + "." + randomUUID() + ".tmp";
+  try {
+    await writeFile(temp, body, { flag: "wx" });
+    await rename(temp, target);
+  } finally {
+    await rm(temp, { force: true });
   }
 }
 
-main().catch((error) => {
-  console.error(
-    `BetterGov sync failed: ${error instanceof Error ? error.message : String(error)}`,
+export async function runSync(argv: string[], root: string) {
+  const options = parseArgs(argv);
+  const { dataset, outDir, apply } = options;
+  const proposalsPath = join(
+    root,
+    "data",
+    "projects",
+    "proposals-records.json",
   );
-  process.exitCode = 1;
-});
+  const zonalPath = join(root, "data", "zonal-values", "records.json");
+  const manifestPath = join(outDir, "sync-review.json");
+  const hgab =
+    dataset === "all" || dataset === "hgab-2027"
+      ? await syncHgab2027(options, proposalsPath)
+      : undefined;
+  const zonal =
+    dataset === "all" || dataset === "zonal-values"
+      ? await syncZonalValues(options, zonalPath)
+      : undefined;
+  const targets = [
+    ...(hgab ? [{ name: "hgab-2027", path: proposalsPath, ...hgab }] : []),
+    ...(zonal ? [{ name: "zonal-values", path: zonalPath, ...zonal }] : []),
+  ];
+  // Bind the reviewed output to the exact source snapshot it would replace.
+  const review = Object.fromEntries(
+    targets.map(({ name, existing, normalized }) => [
+      name,
+      createHash("sha256")
+        .update(stableJson([existing, normalized]))
+        .digest("hex"),
+    ]),
+  );
+
+  if (apply) {
+    if (!targets.length)
+      throw new Error("DPWH is report-only. Run without --apply.");
+    const staged = await readJsonFile(manifestPath);
+    const changes = [];
+    for (const target of targets) {
+      const { name, path, diff, normalized, existing } = target;
+      if (!isRecord(staged) || staged[name] !== review[name]) {
+        throw new Error(
+          name + " changed since review. Stage and review again.",
+        );
+      }
+      if (
+        diff.removedIds.length ||
+        (Array.isArray(normalized) && !normalized.length)
+      ) {
+        throw new Error(
+          "Refusing --apply: missing reviewed records in " + name,
+        );
+      }
+      const before = await readFile(path, "utf8");
+      if (stableJson(JSON.parse(before)) !== stableJson(existing))
+        throw new Error(name + " changed during review");
+      changes.push({
+        path,
+        before,
+        after: await formatJsonWithPrettier(normalized, path),
+      });
+    }
+    // Validate and format the complete batch before replacing either file.
+    const installed = [];
+    try {
+      for (const change of changes) {
+        if ((await readFile(change.path, "utf8")) !== change.before)
+          throw new Error("Target changed during apply: " + change.path);
+        await atomicWrite(change.path, change.after);
+        installed.push(change);
+      }
+    } catch (error) {
+      for (const change of installed)
+        await atomicWrite(change.path, change.before);
+      throw error;
+    }
+    console.log(
+      "Applied reviewed snapshots: " + targets.map((t) => t.name).join(", "),
+    );
+    return;
+  }
+
+  const dpwh =
+    dataset === "all" || dataset === "dpwh"
+      ? await checkDpwh(options.inputDir, root)
+      : undefined;
+  await mkdir(outDir, { recursive: true });
+  for (const { name, normalized, diff } of targets) {
+    await atomicWrite(
+      join(outDir, name + ".staged.json"),
+      JSON.stringify(normalized, null, 2) + "\n",
+    );
+    console.log(
+      `[${name}] +${diff.addedIds.length}/-${diff.removedIds.length}/~${diff.changedIds.length}`,
+    );
+  }
+  if (dpwh) {
+    await atomicWrite(
+      join(outDir, "dpwh-status.staged.json"),
+      JSON.stringify(dpwh, null, 2) + "\n",
+    );
+    console.log(
+      `[dpwh] fy2026Count: ${dpwh.fy2026Count ?? "unknown"} (existing archive: ${dpwh.existingTotalCount} contracts)`,
+    );
+  }
+  const reportPath = join(outDir, "sync-report.md");
+  await atomicWrite(
+    reportPath,
+    renderReportMarkdown({
+      generatedAt: new Date().toISOString(),
+      dataset,
+      hgab,
+      zonal,
+      dpwh,
+    }),
+  );
+  await atomicWrite(manifestPath, JSON.stringify(review, null, 2) + "\n");
+  console.log("Review report written to " + reportPath);
+}
+
+if (
+  process.argv[1] &&
+  resolve(process.argv[1]) === fileURLToPath(import.meta.url)
+) {
+  runSync(process.argv.slice(2), REPO_ROOT).catch((error) => {
+    console.error(
+      `BetterGov sync failed: ${error instanceof Error ? error.message : String(error)}`,
+    );
+    process.exitCode = 1;
+  });
+}

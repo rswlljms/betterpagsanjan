@@ -18,6 +18,7 @@ import { dpwhArchive, progressNote } from "@/data/projects/dpwh";
 import {
   HGAB_METHODOLOGY_NOTICE,
   HGAB_METHODOLOGY_URL,
+  proposalDatasets,
 } from "@/data/projects/proposals";
 import { formatLongDate, formatPesos } from "@/lib/format";
 import { canonical } from "@/lib/metadata";
@@ -198,6 +199,8 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
             ) : null}
             {dpwh ? (
               <span>Archive checked {project.lastChecked}</span>
+            ) : proposal?.held ? (
+              <span>Source checked {project.lastChecked}</span>
             ) : (
               <VerificationBadge verification={verification} />
             )}
@@ -261,7 +264,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
             ) : null}
             {proposal ? (
               <Detail label="Implementing office">
-                {proposal.office ?? "Not recorded in FMR annex"}
+                {proposal.office ?? "Information not yet available."}
               </Detail>
             ) : project.implementingOffice ? (
               <Detail label="Implementing office">
@@ -288,9 +291,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
             ) : proposal ? (
               <>
                 <Detail label="Dataset">
-                  {proposal.dataset === "fmr"
-                    ? "Department of Agriculture — Farm-to-Market Roads annex"
-                    : "DPWH national infrastructure"}
+                  {proposalDatasets[proposal.dataset].label}
                 </Detail>
                 <Detail label="Upstream record ID">
                   {proposal.upstreamId}

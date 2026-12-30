@@ -1,6 +1,5 @@
 import { formatLongDate } from "@/lib/format";
 import type {
-  BudgetBridgeGroup,
   BudgetProposal,
   BudgetProposalDataset,
   PublicProject,
@@ -13,35 +12,23 @@ export const HGAB_METHODOLOGY_URL =
 export const HGAB_METHODOLOGY_NOTICE =
   "Provisional comparison between the FY2027 National Expenditure Program (NEP) and House Bill No. 10858 (No allegations). NEP and House Bill figures are two versions of one proposed budget — never add them together, and do not treat them as enacted GAA funding or DPWH implementation contracts.";
 
-interface ProposalRecord {
+export const proposalDatasets = {
+  dpwh: { short: "DPWH", label: "DPWH national infrastructure" },
+  fmr: {
+    short: "DA FMR",
+    label: "Department of Agriculture Farm-to-Market Roads annex",
+  },
+  hfep: { short: "DOH HFEP", label: "DOH HFEP" },
+  nia: { short: "NIA", label: "NIA irrigation" },
+} satisfies Record<BudgetProposalDataset, { short: string; label: string }>;
+
+export interface ProposalRecord extends Omit<BudgetProposal, "upstreamId"> {
   id: string;
   slug: string;
-  dataset: BudgetProposalDataset;
   title: string;
   displayName?: string;
   location: string;
-  program: string;
-  pap: string | null;
-  office: string | null;
-  bridgeGroup: BudgetBridgeGroup;
-  groupLabel: string;
-  trace: string;
-  statusLabel: string;
-  held: boolean;
-  nepPhp: number | null;
-  houseSecondReadingPhp: number | null;
-  houseThirdReadingPhp: number | null;
-  nepPage: number | null;
-  houseSecondReadingPage: number | null;
-  houseThirdReadingPage: number | null;
-  pdfUrls: {
-    nep: string | null;
-    houseSecond: string | null;
-    houseThird: string | null;
-  };
-  flags: string[];
   url: string;
-  note?: string;
 }
 
 const typedRows = rows as ProposalRecord[];
@@ -69,13 +56,10 @@ export const proposedProjects: PublicProject[] = typedRows.map((row) => {
     note: row.note,
   };
 
-  const datasetLabel =
-    row.dataset === "fmr"
-      ? "FY2027 Department of Agriculture Farm-to-Market Roads annex"
-      : "FY2027 DPWH national infrastructure";
+  const datasetLabel = proposalDatasets[row.dataset].label;
 
   const descriptionParts = [
-    `Proposed ${datasetLabel} line comparing the FY2027 NEP and House Bill No. 10858 (${row.statusLabel}).`,
+    `Proposed FY2027 ${datasetLabel} line comparing the FY2027 NEP and House Bill No. 10858 (${row.statusLabel}).`,
     row.held
       ? "Marked as an unconfirmed match (held: true) in BetterGov.PH."
       : null,
@@ -91,7 +75,7 @@ export const proposedProjects: PublicProject[] = typedRows.map((row) => {
     ...(row.displayName ? { displayName: row.displayName } : {}),
     description: descriptionParts.join(" "),
     location: row.location,
-    implementingOffice: row.office ?? "Department of Agriculture (FMR annex)",
+    implementingOffice: row.office ?? undefined,
     status: "proposed",
     sourceUrl: row.url,
     verification: {
